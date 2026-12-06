@@ -63,6 +63,9 @@ class GameStatePresenter
             'room' => [
                 'id' => $room->id,
                 'name' => $room->name,
+                // A Multiplayer Lobby room: before its match starts (WAITING_FOR_PLAYERS / READY = choosing
+                // and confirming seats) the client shows the lobby, not the game table.
+                'is_lobby' => $room->isLobby(),
                 'currency' => $room->currency->value,
                 'entry_amount' => Points::decimal($room->entry_amount),
                 'payout_mode' => $room->payout_mode->value,

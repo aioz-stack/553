@@ -2477,3 +2477,40 @@ On average the medium bot gives up about 0.05 bets of expected result per oppone
 - `tests/Feature/PracticeTest.php`:
   - Medium bots by default; the expert level is a config switch.
   - The existing 12-round test still proves every deal is the untouched shuffle of a fresh seed, whatever the results.
+
+## Multiplayer Lobby: a refresh never opens the game screen early
+
+**Bug:** refreshing a Multiplayer Lobby while seats were still being confirmed could land the player on the game screen, as if the match had started.
+
+**Root cause (client only):**
+- The server was already right: a lobby table stays `WAITING_FOR_PLAYERS` / `READY` through choosing seats, confirming, Start and the countdown. Only `BankerMatchService::maybeStart`, after the countdown, sets `IN_GAME`.
+- `/play/?table=ID` rendered the in-game table for any lobby table, whatever its status.
+- The Home "You have a seat… tap to return" banner linked every seat to `/play`.
+- So any route into `/play` before the start (that banner, an old URL, a refresh on `/play`) showed the game screen.
+
+**Fix: the screen follows the server's table status only.**
+- API: `GameStatePresenter` adds `room.is_lobby` (`GameRoom::isLobby()`) to the table state (`/tables/current`, `/tables/{id}`).
+- `mobile/src/lib/tableScreen.ts`:
+  - A lobby that is `WAITING_FOR_PLAYERS` / `READY` goes to `/lobby/room/?id=ROOM`.
+  - Everything else goes to `/play/?table=ID`, which restores the exact phase from the server: betting, ready, shuffling, dealing, arranging, results.
+  - Classic rooms always use `/play`, because their waiting room lives there.
+- `/play` guard: when the server says the lobby match has not started, it shows a "Returning to your lobby…" loader and `router.replace`s to the lobby room. The game table is never shown.
+  - While the table is loading, a loader shows; the screen is never guessed.
+- The Home banner uses `tableScreen(seat)`.
+- Unchanged, because they already route only on `IN_GAME`:
+  - `useResumeMatch`.
+  - The lobby room page's redirect, `is_seated && table_status === 'IN_GAME'`.
+- No DB changes. A refresh only reads (GET), so it cannot drop a seat, mark ready, reset the countdown, start, re-deal or duplicate anything.
+
+**Tests:**
+- `tests/Feature/LobbyRefreshTest.php` (repeated refreshes by several players):
+  - Confirming Seats: not `IN_GAME`, seats unchanged, one table, no session.
+  - Countdown: the end time is unchanged.
+  - After the start: `IN_GAME`, the same session and phase, no second deal.
+  - Classic room: `is_lobby` false.
+- `mobile/src/lib/tableScreen.test.ts`.
+- `mobile/src/app/play/page.test.tsx`: a lobby not yet started redirects and the game table is never rendered; `IN_GAME` shows the table; loading shows no guess.
+- `mobile/src/app/home/page.test.tsx`: the banner links to the lobby room.
+- Checked live: reloading `/lobby/room/?id=…` stays in the lobby, and opening `/play/?table=…` returns to it. Seat, confirmation and ready state were unchanged on the server.
+
+**Limit:** several players refreshing at once is covered by the backend test, not by a live multi-client run.

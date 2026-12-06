@@ -210,6 +210,8 @@ export interface TableState {
   room: {
     id: number;
     name: string;
+    /** A Multiplayer Lobby room (Round Bank / Banker Mode lobby), see lib/tableScreen. */
+    is_lobby?: boolean;
     currency: Currency;
     entry_amount: string;
     payout_mode: string;

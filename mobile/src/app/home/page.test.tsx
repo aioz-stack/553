@@ -166,4 +166,13 @@ describe('Home — reconnecting to a match in progress', () => {
     await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/tables/current'));
     expect(replace).not.toHaveBeenCalledWith(expect.stringContaining('/play/'));
   });
+
+  it('a lobby still Confirming Seats: the "tap to return" link goes to the lobby room, not the game screen', async () => {
+    currentTable = { id: 46, status: 'WAITING_FOR_PLAYERS', players: [], room: { id: 52, name: 'My Lobby', currency: 'CH', is_lobby: true } };
+    routes(gold({ out_of_gold: false }));
+    render(<Home />);
+    const link = await screen.findByRole('link', { name: /You have a seat at My Lobby/ });
+    expect(link.getAttribute('href')).toMatch(/^\/lobby\/room\/?\?id=52$/);
+    expect(replace).not.toHaveBeenCalledWith(expect.stringContaining('/play/'));
+  });
 });

@@ -17,6 +17,7 @@ import { useBalance } from '@/lib/useBalance';
 import { points, titleCase, useQueryParam } from '@/lib/hooks';
 import { play } from '@/lib/sound';
 import { LUCKY_LABELS, type SeatPlayer } from '@/lib/types';
+import { lobbyNotStarted, tableScreen } from '@/lib/tableScreen';
 import { useSecondsLeft, useTable } from '@/lib/useTable';
 
 /**
@@ -33,6 +34,14 @@ export default function Play() {
   const tableParam = useQueryParam('table');
   const tableId = tableParam ? Number(tableParam) : null;
   const { table, session, error, live, refresh, removed, kicked, clockOffset } = useTable(tableId, user?.id);
+
+  // A Multiplayer Lobby whose match has not started (the server says WAITING_FOR_PLAYERS / READY:
+  // choosing or confirming seats, Start, the countdown) belongs in the lobby room, never on the game
+  // table — e.g. after a refresh or an old link. Decided only from the server's table status.
+  const lobbyScreen = table && lobbyNotStarted(table) ? tableScreen(table) : null;
+  useEffect(() => {
+    if (lobbyScreen) router.replace(lobbyScreen);
+  }, [lobbyScreen, router]);
 
   // No longer seated here (removed after missing rounds while offline, or the table is gone):
   // say so briefly, then back to the Multiplayer Lobby — nothing to leave by hand.
@@ -119,6 +128,18 @@ export default function Play() {
     return (
       <Screen title="Table" back hud={false}>
         {error ? <Notice>{error}</Notice> : <div className="pt-24"><Spinner /></div>}
+      </Screen>
+    );
+  }
+
+  if (lobbyScreen) {
+    return (
+      <Screen title="Table" hud={false}>
+        <div className="pt-24 text-center" role="status" aria-label="Returning to your lobby">
+          <Spinner />
+          <p className="mt-4 font-display text-xl font-black">The game has not started yet</p>
+          <p className="mt-2 text-sm text-white/70">Returning to your lobby…</p>
+        </div>
       </Screen>
     );
   }

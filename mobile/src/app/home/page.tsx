@@ -23,6 +23,7 @@ import { useFetch } from '@/lib/hooks';
 import { play } from '@/lib/sound';
 import type { Level, TableState } from '@/lib/types';
 import { useBalance } from '@/lib/useBalance';
+import { tableScreen } from '@/lib/tableScreen';
 import { useResumeMatch } from '@/lib/useResumeMatch';
 import { useGoldWallet } from '@/lib/useGoldWallet';
 import { fetchGold, type GoldWallet } from '@/lib/gold';
@@ -329,7 +330,7 @@ export default function Home() {
 
         {/* Return to an active seat */}
         {seat && (
-          <Link href={`/play/?table=${seat.id}`} className="absolute left-[495px] top-[228px] z-10 flex h-[46px] w-[640px] items-center justify-center gap-3 rounded-full border-4 border-[#4ee36b] bg-[#0f2a1c]/90 font-display tx-26 font-black text-white">
+          <Link href={tableScreen(seat)} className="absolute left-[495px] top-[228px] z-10 flex h-[46px] w-[640px] items-center justify-center gap-3 rounded-full border-4 border-[#4ee36b] bg-[#0f2a1c]/90 font-display tx-26 font-black text-white">
             <span className="h-4 w-4 animate-ping rounded-full bg-[#4ee36b]" />
             You have a seat at {seat.room.name} — tap to return
           </Link>
