@@ -114,14 +114,40 @@ describe('Multiplayer in-game table', () => {
     expect(within(group).getByRole('status')).toHaveTextContent('You need 10 Chips (2× the smallest bet) to bet');
   });
 
-  it('betting timeout: says the minimum bet was placed automatically and marks it (auto)', async () => {
-    const auto = session({ can_bet: false, my_bet: '5.00', my_bet_type: 'AUTO', players: PLAYERS.map((p) => (p.user_id === 11 ? { ...p, bet: '15.00', bet_type: 'MANUAL' } : p.user_id === 12 ? { ...p, bet: '5.00', bet_type: 'AUTO' } : p)) });
-    render(<MultiplayerTable {...props(table(), auto)} betSecondsLeft={0} />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Time expired — minimum bet of 5 chips automatically placed.');
-    expect(screen.getByLabelText('Current bet')).toHaveTextContent('Bet: 5 Chips (auto)');
-    expect(screen.getByText(/minimum bet of 5 Chips placed automatically/)).toBeInTheDocument();
-    // Other players' manual bets are not marked.
-    expect(screen.getByText('Bet 15')).toBeInTheDocument();
+  it('Betting Phase: a prominent server-timed countdown with the live READY count', () => {
+    render(<MultiplayerTable {...props(table(), session({ ready_count: 1, ready_required: 4 }))} betSecondsLeft={105} />);
+    const timer = screen.getByRole('timer', { name: 'Betting Phase countdown' });
+    expect(timer).toHaveTextContent('1:45');
+    expect(timer).toHaveTextContent('1/4 READY');
+  });
+
+  it('after betting: READY is shown and sends the READY request once', async () => {
+    apiMock.mockResolvedValue({});
+    const p = props(table(), session({ can_bet: false, my_bet: '10.00', can_ready: true, must_ready: true }));
+    render(<MultiplayerTable {...p} />);
+    const ready = screen.getByRole('button', { name: 'READY' });
+    fireEvent.click(ready);
+    fireEvent.click(ready);
+    await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/games/50/ready', { method: 'POST' }));
+    expect(apiMock.mock.calls.filter(([path]) => path === '/games/50/ready')).toHaveLength(1);
+    expect(screen.getByRole('group', { name: 'Ready' })).toHaveTextContent('removed from the table');
+  });
+
+  it('the banker presses READY too; once READY there is no button, only the wait', () => {
+    const { unmount } = render(<MultiplayerTable {...props(table(), session({ banker_user_id: 12, can_bet: false, can_ready: true, must_ready: true }))} />);
+    expect(screen.getByRole('button', { name: 'READY' })).toBeEnabled();
+    unmount();
+    render(<MultiplayerTable {...props(table(), session({ can_bet: false, my_bet: '10.00', my_ready: true, must_ready: true, can_ready: false, ready_count: 2, ready_required: 4 }))} />);
+    expect(screen.queryByRole('button', { name: 'READY' })).toBeNull();
+    expect(screen.getByText('✓ READY — waiting for the others (2/4)')).toBeInTheDocument();
+  });
+
+  it("every seat shows READY or not ready live", () => {
+    const players = PLAYERS.map((p) => (p.user_id === 11 ? { ...p, bet: '15.00', round_ready: true } : p.user_id === 13 ? { ...p, round_ready: false } : p.user_id === 14 ? { ...p, bet: '5.00' } : p));
+    render(<MultiplayerTable {...props(table(), session({ players }))} />);
+    expect(screen.getByText('✓ READY · Bet 15')).toBeInTheDocument();
+    expect(screen.getByText('Banker · not ready')).toBeInTheDocument();
+    expect(screen.getByText('Bet 5 · not ready')).toBeInTheDocument();
   });
 
   it('betting timeout without enough Chips: no bet, and the player is told why', async () => {
@@ -299,7 +325,7 @@ describe('Multiplayer table — Leave Game only in the Betting Phase', () => {
     render(<MultiplayerTable {...p} />);
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     const dialog = screen.getByRole('dialog', { name: 'Leave table' });
-    expect(dialog).toHaveTextContent('You can leave now, during betting.');
+    expect(dialog).toHaveTextContent('You can leave now, before pressing READY. Any bet you placed is returned');
     const leave = within(dialog).getByRole('button', { name: 'Leave' });
     expect(leave).toBeEnabled();
     fireEvent.click(leave);
@@ -311,6 +337,14 @@ describe('Multiplayer table — Leave Game only in the Betting Phase', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     const dialog = screen.getByRole('dialog', { name: 'Leave table' });
     expect(within(dialog).getByRole('alert')).toHaveTextContent(BLOCKED);
+    expect(within(dialog).getByRole('button', { name: 'Leave' })).toBeDisabled();
+  });
+
+  it('after pressing READY: Leave is disabled at once with the READY message', () => {
+    render(<MultiplayerTable {...props(table({ leave: { allowed: true, reason: null } }), session({ can_bet: false, my_bet: '5.00', my_ready: true }))} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    const dialog = screen.getByRole('dialog', { name: 'Leave table' });
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('You pressed READY for this round.');
     expect(within(dialog).getByRole('button', { name: 'Leave' })).toBeDisabled();
   });
 

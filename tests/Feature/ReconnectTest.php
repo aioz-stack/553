@@ -35,6 +35,7 @@ function rcDeal(GameTable $table): GameSession
             app(BankerMatchService::class)->placeBet(User::find($uid), $session->fresh(), $session->config['min_bet']);
         }
     }
+    readyRound($session);
 
     return $session->fresh();
 }

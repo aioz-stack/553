@@ -217,8 +217,10 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
       return r ? <span className={tone(num(r.net))}>{signed(num(r.net))}</span> : null;
     }
     if (phase === 'BETTING') {
-      if (p.user_id === bankerId) return <span className="text-[#9fe0ff]">Covering bets</span>;
-      return p.bet ? <span className="text-[#7dffa0]">Bet {fmt(num(p.bet))}{p.bet_type === 'AUTO' ? ' (auto)' : ''}</span> : <span className="text-white/80">Betting…</span>;
+      // READY is live for every seat (player.round_ready); the banker presses it too.
+      if (p.round_ready) return <span className="text-[#7dffa0]">✓ READY{p.user_id !== bankerId && p.bet ? ` · Bet ${fmt(num(p.bet))}` : ''}</span>;
+      if (p.user_id === bankerId) return <span className="text-[#ffd34d]">Banker · not ready</span>;
+      return p.bet ? <span className="text-[#ffd34d]">Bet {fmt(num(p.bet))} · not ready</span> : <span className="text-white/80">Betting…</span>;
     }
     if (phase === 'ARRANGING' || phase === 'SUBMITTED') {
       return p.has_submitted ? <span className="text-[#7dffa0]">✓ Ready</span> : <span className="text-white/80">Arranging…</span>;
@@ -241,6 +243,29 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
       setToast({ ok: false, text: errorText(e) });
     } finally {
       pendingBet.current = false;
+      setBusy(false);
+    }
+  };
+
+  // READY: once, never undone (the server refuses a second one). Players bet first; the banker too.
+  const pendingReady = useRef(false);
+  const ready = async () => {
+    if (!session || pendingReady.current || !session.can_ready) return;
+    pendingReady.current = true;
+    setBusy(true);
+    try {
+      await api(`/games/${session.id}/ready`, { method: 'POST' });
+      play('chip');
+      await refresh();
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code !== 'already_ready') {
+        play('lose');
+        setToast({ ok: false, text: errorText(e) });
+      }
+      await refresh();
+    } finally {
+      pendingReady.current = false;
       setBusy(false);
     }
   };
@@ -374,8 +399,12 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
   // Leave Game only in the Betting Phase — the server decides (table.leave, the same check a leave request
   // runs). Locally the betting is over at its deadline already, before the next refresh says so.
   const LEAVE_BLOCKED = 'You cannot leave the game once the betting phase has ended. Please wait until the round is complete.';
-  const leaveAllowed = matchOver || (table.leave?.allowed === true && !(phase === 'BETTING' && betSecondsLeft <= 0));
-  const leaveReason = leaveAllowed ? null : table.leave?.reason ?? LEAVE_BLOCKED;
+  const LEAVE_AFTER_READY = 'You pressed READY for this round. You can leave once the round is complete.';
+  const leaveAllowed = matchOver || (table.leave?.allowed === true && !(phase === 'BETTING' && (betSecondsLeft <= 0 || session?.my_ready)));
+  const bettingOpen = phase === 'BETTING' && betSecondsLeft > 0;
+  const mustReady = bettingOpen && !!session?.must_ready && !session?.my_ready;
+  const clock = `${Math.floor(Math.max(0, betSecondsLeft) / 60)}:${String(Math.max(0, betSecondsLeft) % 60).padStart(2, '0')}`;
+  const leaveReason = leaveAllowed ? null : table.leave?.reason ?? (session?.my_ready ? LEAVE_AFTER_READY : LEAVE_BLOCKED);
   // Android back button / browser back on this screen: the same Leave panel, never a silent exit.
   useEffect(() => {
     const onBack = () => setPanel('leave');
@@ -439,6 +468,21 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
           <p className="mt-1 text-[21px] font-bold text-white/85">{table.paused.message}</p>
         </div>
       )}
+      {/* Betting Phase countdown: the server's deadline (clock-aligned), the same on every device. */}
+      {phase === 'BETTING' && !matchOver && (
+        <div
+          role="timer"
+          aria-label="Betting Phase countdown"
+          aria-live="off"
+          className={`absolute left-1/2 top-[150px] z-30 flex -translate-x-1/2 items-center gap-4 rounded-full border-4 px-7 py-1.5 font-display font-black shadow-[0_8px_0_rgb(0_0_0/0.35)] ${betSecondsLeft <= 15 ? 'border-[#ff8a8a] bg-[#5a0609]/95' : 'border-[#ffd34d] bg-[#2a1402]/90'}`}
+        >
+          <span className="text-[20px] uppercase tracking-wide text-[#ffe14d]">Betting Phase</span>
+          <span className={`text-[52px] leading-none tabular-nums ${betSecondsLeft <= 15 ? 'animate-pulse text-[#ffb4b4]' : 'text-white'}`}>{clock}</span>
+          <span className="text-[20px] text-white/85" aria-label="Players ready">
+            {session?.ready_count ?? 0}/{session?.ready_required ?? 0} READY
+          </span>
+        </div>
+      )}
       <div className="absolute right-[22px] top-[100px] z-20 flex flex-col items-end gap-1 font-display font-black">
         <span className="rounded-full bg-black/55 px-4 py-1 text-[22px] text-white" aria-label="Round">
           Round {Math.min(round, total)} / {total} · <span className="text-[#ffe14d]">{bankerName === 'You' ? 'You bank' : `${bankerName} banks`}</span>
@@ -489,7 +533,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
             {phase === 'STARTING'
               ? 'Get ready — seating players and shuffling…'
               : phase === 'BETTING'
-                ? `${iBank ? 'You are the banker' : `${bankerName} is the banker`} · ${betSecondsLeft <= 0 ? 'betting closed' : session?.can_bet ? 'place your bet' : iBank ? 'you cover the bets' : session?.my_bet ? 'bet placed' : 'you sit out'} · ${Math.max(0, betSecondsLeft)}s`
+                ? `${iBank ? 'You are the banker' : `${bankerName} is the banker`} · ${betSecondsLeft <= 0 ? 'betting closed' : session?.my_ready ? 'you are READY' : session?.can_bet ? 'place your bet, then READY' : session?.can_ready ? 'press READY' : 'you sit out'}`
                 : phase === 'ARRANGING' || phase === 'SUBMITTED'
                   ? `${session?.my_submission ? 'Hand locked in' : session?.my_cards ? 'Arrange your hand' : 'Dealt in next round'} · ${players.filter((x) => x.has_submitted).length} / ${players.length} ready · ${arrangeSecondsLeft}s`
                   : phase === 'CANCELLED'
@@ -544,7 +588,24 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
                     ? 'Placing bet…'
                     : affordable.length === 0
                       ? `You need ${fmt(Math.min(...chipsList) * 2)} Chips (2× the smallest bet) to bet`
-                      : `Tap a chip to bet (hold 2× your bet) · ${betSecondsLeft}s`}
+                      : 'Tap a chip to bet (hold 2× your bet), then press READY'}
+                </span>
+              </div>
+            ) : mustReady ? (
+              <div className="flex flex-col items-start gap-2" role="group" aria-label="Ready">
+                <span className="font-display text-[22px] font-bold leading-snug text-white/85">
+                  {iBank ? `You are the banker — covering ${fmt(covering)} Chips` : `Bet ${fmt(num(session?.my_bet))} Chips placed`}
+                </span>
+                <button
+                  type="button"
+                  onClick={ready}
+                  disabled={busy || !session?.can_ready}
+                  className="lx-tile h-[84px] min-w-[300px] rounded-full border-4 border-[#d9ffe3] bg-gradient-to-b from-[#5cf08a] to-[#13a04a] px-12 font-display text-[44px] font-black tracking-wider text-[#06351a] shadow-[0_7px_0_#0b5f2c] transition active:translate-y-[3px] disabled:opacity-60"
+                >
+                  {busy ? '…' : 'READY'}
+                </button>
+                <span className={`font-display text-[19px] font-black leading-tight ${betSecondsLeft <= 15 ? 'text-[#ffb4b4]' : 'text-white/80'}`} role="status">
+                  Press READY to play this round. Not READY at 0:00 — you are removed from the table.
                 </span>
               </div>
             ) : (
@@ -553,7 +614,9 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
                   {matchOver
                     ? 'Match over'
                     : phase === 'BETTING'
-                      ? iBank
+                      ? session?.my_ready && betSecondsLeft > 0
+                        ? `✓ READY — waiting for the others (${session.ready_count ?? 0}/${session.ready_required ?? 0})`
+                        : iBank
                         ? `You are the banker — covering ${fmt(covering)} Chips`
                         : session?.my_bet
                           ? autoBet
@@ -709,7 +772,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
               {panel === 'leave' && (
                 <div className="space-y-6 text-center">
                   <h2 className="font-display text-[40px] font-black">Leave the table?</h2>
-                  <p role={leaveAllowed ? undefined : 'alert'} className="text-[24px] text-white/85">{leaveAllowed ? (matchOver ? 'The match is over.' : 'You can leave now, during betting. The match continues for the others.') : leaveReason}</p>
+                  <p role={leaveAllowed ? undefined : 'alert'} className="text-[24px] text-white/85">{leaveAllowed ? (matchOver ? 'The match is over.' : 'You can leave now, before pressing READY. Any bet you placed is returned, and the match continues for the others.') : leaveReason}</p>
                   <div className="flex justify-center gap-4">
                     <button type="button" onClick={() => setPanel(null)} className="h-[72px] rounded-full border-4 border-white/60 bg-black/30 px-8 font-display text-[28px] font-black">
                       Stay

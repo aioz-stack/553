@@ -162,6 +162,9 @@ return [
         // Lucky Hand (six pairs / three flushes / three straights) pays this multiple.
         'lucky_multiplier' => 2,
         'default_betting_seconds' => (int) env('BANKER_BETTING_SECONDS', 15),
+        // Every Betting Phase lasts this long (server clock), whatever the room's betting_seconds:
+        // bet, press READY, or be removed from the table when it reaches 0.
+        'betting_phase_seconds' => (int) env('BANKER_BETTING_PHASE_SECONDS', 120),
         // Pause between rounds so players can see the result.
         // Pause between rounds: long enough for the reveal show (cards turn lane by lane, PUSOY! effects).
         'intermission_seconds' => (int) env('BANKER_INTERMISSION_SECONDS', 14),

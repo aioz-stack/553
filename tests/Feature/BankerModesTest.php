@@ -88,6 +88,7 @@ function playRound(GameTable $table, int $bet = 1_000): GameSession
             $match->placeBet(User::find($userId), $session, $bet);
         }
     }
+    readyRound($session);
 
     foreach (GameCard::query()->where('game_session_id', $session->id)->get() as $card) {
         if (! $session->submissions()->where('user_id', $card->user_id)->exists()) {
@@ -201,27 +202,29 @@ test('bets are validated server side', function () {
 
     expect(balance($banker))->toBe(30_000 - 10_000 - 10_000)
         ->and(balance($p1))->toBe(100_000 - 10_000)
-        ->and($session->fresh()->status)->toBe(GameStatus::Arranging) // everyone bet → dealt
+        ->and($session->fresh()->status)->toBe(GameStatus::Betting); // betting alone no longer deals
+
+    readyRound($session);
+    expect($session->fresh()->status)->toBe(GameStatus::Arranging) // everyone READY → dealt
         ->and(GameCard::query()->where('game_session_id', $session->id)->count())->toBe(3);
 });
 
-test('closing betting auto-bets the minimum for connected players and sits out the offline', function () {
+test('at the end of the countdown players who are not READY are removed; the READY ones are dealt', function () {
     $room = bankerRoom(GameMode::RoundBank);
     [$table, [$a, $b, $c]] = startMatch($room, 3);
     $session = currentRound($table);
-    $offline = collect([$b, $c])->first(fn (User $u) => $u->id !== $session->banker_user_id && in_array($u->id, $session->config['participants'], true));
+    [$ready, $idle] = array_map(fn ($id) => User::find($id), $session->config['participants']);
 
-    DB::table('game_players')->where('game_table_id', $table->id)->where('user_id', $offline->id)->update(['is_connected' => false]);
-    $this->travel(20)->seconds();
+    $this->match->placeBet($ready, $session, 1_000);
+    $this->match->markReady($ready, $session);
+    $this->match->markReady(User::find($session->banker_user_id), $session);
+    $this->travel(121)->seconds();
     $this->match->closeBetting($session);
 
-    $bets = GameBet::query()->where('game_session_id', $session->id)->get();
-
     expect($session->fresh()->status)->toBe(GameStatus::Arranging)
-        ->and($bets)->toHaveCount(1)
-        ->and($bets->first()->is_auto)->toBeTrue()
-        ->and($bets->first()->amount)->toBe(1_000)
-        ->and(GameCard::query()->where('game_session_id', $session->id)->where('user_id', $offline->id)->exists())->toBeFalse();
+        ->and(GameBet::query()->where('game_session_id', $session->id)->count())->toBe(1)
+        ->and(GameCard::query()->where('game_session_id', $session->id)->where('user_id', $idle->id)->exists())->toBeFalse()
+        ->and($table->fresh()->players()->where('user_id', $idle->id)->exists())->toBeFalse();
 });
 
 test('lucky hand: validated against the dealt cards; valid pays 2× bet, a false declaration costs 2× bet', function () {
@@ -230,6 +233,7 @@ test('lucky hand: validated against the dealt cards; valid pays 2× bet, a false
     $session = currentRound($table);
     $this->match->placeBet($p1, $session, 2_000);
     $this->match->placeBet($p2, $session, 1_000);
+    readyRound($session);
 
     // Fake a lucky deal for p1 (3-Straight), keeping the 52-card deck unique within the round.
     $lucky = ['AC', '2D', '3H', '4S', '5C', '6D', '7H', '8S', '9C', 'TD', 'JH', 'QS', 'KC'];
@@ -272,15 +276,16 @@ test('lucky hand: validated against the dealt cards; valid pays 2× bet, a false
         ->and((int) WalletTransaction::query()->where('type', TransactionType::LuckyBonus->value)->where('game_session_id', $session->id)->sum('amount'))->toBe(4_000 + 4_000);
 });
 
-test('leaving only in the Betting Phase: not with a bet placed, not after betting, not between rounds', function () {
+test('leaving only in the Betting Phase before READY: not after READY, not after betting, not between rounds', function () {
     $room = bankerRoom(GameMode::RoundBank);
     [$table, $players] = startMatch($room, 3);
     $session = currentRound($table);
     $bettor = User::find($session->config['participants'][0]);
     $this->match->placeBet($bettor, $session, 1_000);
+    $this->match->markReady($bettor, $session);
 
-    // Betting, but Chips are at stake: stays for the round (no refund on leaving).
-    expect(fn () => $this->tables->leave($bettor, $table->fresh()))->toThrow(BusinessRuleException::class, 'placed a bet');
+    // READY is a commitment to the round.
+    expect(fn () => $this->tables->leave($bettor, $table->fresh()))->toThrow(BusinessRuleException::class, 'pressed READY');
 
     playRound($table);
     // Results / the pause before the next round: nobody leaves yet.
@@ -330,6 +335,7 @@ test('cards stay private before the reveal and balances are never in the table s
     $session = currentRound($table);
     $this->match->placeBet($p1, $session, 1_000);
     $this->match->placeBet($p2, $session, 1_000);
+    readyRound($session);
 
     $view = app(GameStatePresenter::class)->session($session->fresh(), $p1);
     $json = json_encode($view + ['table' => app(GameStatePresenter::class)->table($table->fresh(), $p1)]);
@@ -382,7 +388,9 @@ test('API: host a banker table, bet, and read round stats', function () {
     $this->actingAs($guest, 'sanctum')->postJson("/api/v1/games/{$sessionId}/bet", ['amount' => '41'])->assertStatus(422);
     $this->actingAs($host, 'sanctum')->postJson("/api/v1/games/{$sessionId}/bet", ['amount' => '10'])->assertStatus(409);
     $this->actingAs($guest, 'sanctum')->postJson("/api/v1/games/{$sessionId}/bet", ['amount' => '20'])
-        ->assertCreated()->assertJsonPath('data.status', 'ARRANGING')->assertJsonPath('data.my_bet', '20.00');
+        ->assertCreated()->assertJsonPath('data.status', 'BETTING')->assertJsonPath('data.my_bet', '20.00')->assertJsonPath('data.can_ready', true);
+    $this->actingAs($guest, 'sanctum')->postJson("/api/v1/games/{$sessionId}/ready")->assertOk()->assertJsonPath('data.my_ready', true);
+    $this->actingAs($host, 'sanctum')->postJson("/api/v1/games/{$sessionId}/ready")->assertOk()->assertJsonPath('data.status', 'ARRANGING');
 
     playRound(GameTable::find($tableId));
 

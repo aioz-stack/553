@@ -48,6 +48,12 @@ final class GameEvents
 
     public const BETTING_CLOSED = 'betting.closed';
 
+    // Betting Phase READY (payload: session_id, user_id, ready_user_ids, ready_count, ready_required)
+    // and a seat removed at 0 for not being READY (also sent as player.left with reason not_ready).
+    public const PLAYER_ROUND_READY = 'player.round_ready';
+
+    public const PLAYER_KICKED = 'player.kicked';
+
     public const PLAYER_LUCKY = 'player.lucky';
 
     public const ROUND_COMPLETED = 'round.completed';

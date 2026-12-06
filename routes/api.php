@@ -128,6 +128,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
             Route::post('games/{session}/preview', [GameController::class, 'preview']);
             Route::put('games/{session}/draft', [GameController::class, 'draft'])->middleware('throttle:120,1');
             Route::post('games/{session}/bet', [GameController::class, 'bet'])->middleware('throttle:game-actions');
+            Route::post('games/{session}/ready', [GameController::class, 'ready'])->middleware('throttle:game-actions');
             Route::post('games/{session}/lucky', [GameController::class, 'lucky'])->middleware('throttle:game-actions');
 
             // Single Player: Round Bank Pusoy vs one bot (12 rounds, alternating banker)

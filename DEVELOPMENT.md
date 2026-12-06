@@ -2240,3 +2240,54 @@ So an Administrator never sees or approves another Administrator's applicants, o
   A registration outside the caller's scope answers 404. Players and Loaders cannot reach these routes (403).
 - **Web:** `/admin/accounts/pending-users` and `/agent/accounts/pending-users` (sidebar **Registration Approvals**, with the pending badge) render `AdminPanel/Registrations.tsx`. It has Pending / Approved / Rejected tabs with counts, search, From/To dates, an applicant-role filter and pagination. Columns: applicant name and username, applicant role, registration date and time, registration link (owner, link type, code), approver or rejecter with date and rejection reason, and status. Approve / Reject buttons show only where `can_review` is true; the server checks again on every action.
 - **Tests:** `tests/Feature/RegistrationApprovalTest.php` covers every role's scope, cross-admin, cross-incorporator and cross-master refusals, Players and Loaders, Super Admin, rejection (reason, final, login blocked, audit), duplicate approval, request-body tampering, re-assignment, level-change escalation, an inactive link owner, scoped counts, and filters and pagination. Updated: `AdminPanelTest.php` (an ability no longer lets an Administrator approve another owner's registration) and `WebPagesTest.php`.
+
+## Betting Phase: 2-minute countdown, READY, removal at 0, leave before READY
+
+Replaces two earlier rules. "Betting timeout: automatic minimum bet" no longer happens: nobody is auto-bet. In "Leave Game only in the Betting Phase", leaving is now decided by READY rather than by whether Chips are at stake.
+
+**Countdown.** Every Betting Phase lasts `pusoy.banker.betting_phase_seconds` (env `BANKER_BETTING_PHASE_SECONDS`, default **120**), whatever the room's own `betting_seconds`. The deadline is stored on the round (`game_sessions.betting_deadline`, and `config.betting_seconds = 120`) when the round opens. A refresh, reconnect or heartbeat never changes it. Clients show it against the server clock (`server_time`).
+
+**READY** (`POST /api/v1/games/{session}/ready`, `BankerMatchService::markReady`):
+- Who must press it: the banker and every participant still seated (`requiredReady`). Players sitting the round out don't.
+- A player must bet first (422 `bet_required`). Pressing READY locks the bet; bets could already never be changed. The banker presses READY without betting.
+- Once only, never undone: there's a unique row in `game_round_readies` (409 `already_ready`). It's refused after the deadline (409 `betting_closed`), and for anyone not in the round (403).
+- Broadcast as `player.round_ready` with `ready_user_ids`, `ready_count` and `ready_required`. The game state has `round_ready` per player, plus `ready_user_ids`, `ready_count`, `ready_required`, `my_ready`, `must_ready` and `can_ready`.
+- When the banker and every player still in are READY, the round is dealt at once. Betting alone no longer deals.
+
+**At 0** (`closeBetting`, run by the `CloseBetting` job, the `pusoy:sweep` fallback or `TableClock`; idempotent): everyone who had to press READY and didn't is **removed from the table**. That includes the banker.
+- A removed player's bet, and the banker's cover for it, are refunded from escrow. These are `GAME_REFUND` ledger entries, once per hold.
+- The seat is freed and `player.left` is sent with `reason: not_ready`. The player gets `player.kicked` on their private channel, with `BankerMatchService::KICKED_MESSAGE`.
+- If the banker and at least one player remain, the round is dealt to them.
+- If the banker was removed, or no player remains, the round is **void**: every bet is refunded, the round is `CANCELLED` with `banker_not_ready` / `no_players_ready` and isn't counted, and the next round starts with another banker.
+- **Fewer than 2 players left seated: the match ends** (`not_enough_players`). The existing end-of-match rules apply, including the Keys refund when no round was completed.
+
+**Leaving** (`leaveBlock`):
+- During Betting and **before READY**, a player may leave. Their bet, if any, is refunded with the banker's cover, and the round deals once everyone still in is READY.
+- A banker leaving before READY voids the round: all bets are refunded and the next round starts, or the match ends below 2 players.
+- After READY, leaving is refused with 409 `leave_not_allowed` and `LEAVE_AFTER_READY`.
+- After the deadline, and in every later phase, the existing `LEAVE_BLOCKED` applies.
+
+**Apps:**
+- **`mobile`** (`MultiplayerTable.tsx`, `useTable.ts`, `play/page.tsx`):
+  - A large "BETTING PHASE m:ss · n/N READY" countdown that turns red in the last 15 s.
+  - A green **READY** button after betting (and for the banker); it sends once.
+  - "✓ READY — waiting for the others (n/N)" after pressing it.
+  - Each seat shows "✓ READY" or "not ready" live.
+  - Leave is disabled right after READY.
+  - The removal message is shown on the way back to the lobby.
+- **`mobile2`** (`Play.kt`, `Models.kt`): the same changes, ported. Note: `mobile2` on `main` did not compile before this change (duplicate `toneColor` and similar definitions, a missing `DealAnimation`, `SeatCards` and `handBadges`, an old `HandPanel` signature). None of the compile errors point at the new lines, but the port can't be compiled until that's fixed.
+- The demo bots (`pusoy:demo-bots`) press READY after betting.
+
+**Tests:**
+- New: `tests/Feature/BettingReadyTest.php`. It covers:
+  - the 120 s server countdown surviving a heartbeat and re-read
+  - bet-before-READY, once only, and bet locked after READY
+  - banker READY, the live broadcast, and READY shown in state
+  - all READY deals early
+  - removal at 0, with refunds, events and idempotency
+  - a banker not READY voids the round
+  - the match ending below 2 players
+  - outsiders refused
+- Rewritten: `LeaveRulesTest.php` (before / after READY).
+- Updated: `BankerModesTest.php`, the shared `readyRound()` helper in `tests/Pest.php` (used by the round helpers), `LobbyMinPlayersTest`, `MultiplayerDealTest`, `CardRulesTest`, `ReconnectTest`, and `MultiplayerTable.test.tsx` (countdown, READY button, seat READY marks, leave after READY).
+- Removed: the two LobbyEntryTest auto-bet timeout tests (feature retired).

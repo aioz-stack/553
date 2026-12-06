@@ -79,6 +79,8 @@ private val TABLE_EVENTS = setOf(
     "game.revealed", "game.scored", "game.results", "player.disconnected", "player.reconnected", "game.cancelled", "player.updated",
     "match.started", "round.started", "banker.assigned", "player.bet", "betting.closed", "player.lucky", "round.completed",
     "match.completed", "match.paused", "match.resumed",
+    // Betting Phase READY (live readiness of every seat)
+    "player.round_ready",
 )
 
 private val END_REASON = mapOf(
@@ -107,6 +109,8 @@ fun PlayScreen(tableId: Int) {
     var session by remember { mutableStateOf<SessionState?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var removed by remember { mutableStateOf(false) }
+    /** Why the server removed you (not READY when the Betting Phase ended), when it said so. */
+    var kicked by remember { mutableStateOf<String?>(null) }
     var offset by remember { mutableLongStateOf(0L) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var busy by remember { mutableStateOf(false) }
@@ -155,7 +159,16 @@ fun PlayScreen(tableId: Int) {
         val uid = user?.id
         val h1 = Echo.listen(Echo.presence("table.$tableId"), "*") { e, _ -> if (e in TABLE_EVENTS) refreshSoon() }
         val h2 = uid?.let { Echo.listen(Echo.private("user.$it"), "cards.dealt") { _, _ -> refreshSoon() } }
-        onDispose { h1.remove(); h2?.remove() }
+        // Removed at the end of the Betting Phase for not pressing READY: keep the reason to show it.
+        val h3 = uid?.let {
+            Echo.listen(Echo.private("user.$it"), "player.kicked") { _, d ->
+                if (d == null || !d.has("table_id") || d.optInt("table_id") == tableId) {
+                    kicked = d?.optString("message")?.takeIf { m -> m.isNotBlank() } ?: "You were removed from the table."
+                    refreshSoon()
+                }
+            }
+        }
+        onDispose { h1.remove(); h2?.remove(); h3?.remove() }
     }
     // Heartbeat (right away, every 10 s, on resume) and polling (4 s without a socket, 30 s with one).
     LaunchedEffect(tableId) {
@@ -194,7 +207,7 @@ fun PlayScreen(tableId: Int) {
     }
     LaunchedEffect(arrangeLeft) { if (phase == "ARRANGING" && arrangeLeft in 1..5) Sound.play("tick") }
     // No longer seated / ended by the administrator: say so, then leave.
-    LaunchedEffect(removed) { if (removed) { delay(2500); Nav.replace(Route.Lobby) } }
+    LaunchedEffect(removed) { if (removed) { delay(if (kicked != null) 4500 else 2500); Nav.replace(Route.Lobby) } }
     val terminated = t?.status == "CLOSED" && t.endReason == "terminated_by_admin"
     LaunchedEffect(terminated) { if (terminated) { Session.walletChanged(); delay(2500); Nav.reset(Route.Home()) } }
 
@@ -279,6 +292,25 @@ fun PlayScreen(tableId: Int) {
             }
         }
     }
+    // READY: once, never undone (the server refuses a second one). Players bet first; the banker too.
+    val ready: () -> Unit = {
+        if (s != null && !busy && s.canReady) {
+            busy = true
+            scope.launch {
+                try {
+                    Api.post("/games/${s.id}/ready")
+                    Sound.play("chip")
+                } catch (e: Exception) {
+                    if ((e as? ApiException)?.code != "already_ready") {
+                        Sound.play("lose")
+                        toast.show(false, errorText(e))
+                    }
+                }
+                refresh()
+                busy = false
+            }
+        }
+    }
     var draftJob by remember { mutableStateOf<Job?>(null) }
     val saveDraft: (Rows) -> Unit = { rows ->
         if (s != null) {
@@ -340,15 +372,21 @@ fun PlayScreen(tableId: Int) {
     }
 
     // Leave Game only in the Betting Phase (the server decides: table.leave).
-    val leaveAllowed = matchOver || (t?.leaveAllowed == true && !(phase == "BETTING" && betLeft <= 0))
-    val leaveReason = if (leaveAllowed) null else t?.leaveReason ?: "You cannot leave the game once the betting phase has ended. Please wait until the round is complete."
+    // Before READY only: after READY (or at 0) Leave is off at once, before the next refresh says so.
+    val leaveAllowed = matchOver || (t?.leaveAllowed == true && !(phase == "BETTING" && (betLeft <= 0 || s?.myReady == true)))
+    val leaveReason = if (leaveAllowed) null else t?.leaveReason ?: if (s?.myReady == true) "You pressed READY for this round. You can leave once the round is complete." else "You cannot leave the game once the betting phase has ended. Please wait until the round is complete."
+    val mustReady = phase == "BETTING" && betLeft > 0 && s?.mustReady == true && !s.myReady
+    val clock = "${maxOf(0, betLeft) / 60}:${(maxOf(0, betLeft) % 60).toString().padStart(2, '0')}"
     BackHandler { panel = "leave" }
     val bankerName = banker?.let { if (it.isYou) "You" else it.name } ?: "…"
 
     Stage(background = { Scene("lantern") }) {
         ph.pusoy13.game.ui.Art("table", Modifier.fillMaxSize())
         when {
-            removed -> Centered("You are no longer seated at this table.\nYour finished rounds are settled. Returning to the Multiplayer Lobby…")
+            removed -> Centered(
+                kicked?.let { "$it\nAny bet you placed this round is back in your Chips. Returning to the Multiplayer Lobby…" }
+                    ?: "You are no longer seated at this table.\nYour finished rounds are settled. Returning to the Multiplayer Lobby…",
+            )
             terminated -> Centered("This game was ended by the administrator.\nAny Chips held for the round are back in your wallet. Returning to Game Home…")
             t == null -> Centered(error ?: "Joining the table…")
             else -> {
@@ -385,6 +423,18 @@ fun PlayScreen(tableId: Int) {
                     }
                 }
 
+                // Betting Phase countdown: the server's deadline (clock-aligned), the same on every device.
+                if (phase == "BETTING" && !matchOver) {
+                    val urgent = betLeft <= 15
+                    GoldFrame(Modifier.at(540, 150, 520, 84), radius = 42, rim = 4, fill = Brush.verticalGradient(if (urgent) listOf(Color(0xF25A0609), Color(0xF22A0204)) else listOf(Color(0xF22A1402), Color(0xF21A0A00)))) {
+                        Row(Modifier.fillMaxSize().padding(horizontal = 20.u), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Txt("BETTING PHASE", 19, color = C.Gold)
+                            Txt(clock, 50, color = if (urgent) Color(0xFFFFB4B4) else C.White)
+                            Txt("${s?.readyCount ?: 0}/${s?.readyRequired ?: 0} READY", 19)
+                        }
+                    }
+                }
+
                 // The other three seats, clockwise from you: left, top, right.
                 listOf(Spot.Left, Spot.Top, Spot.Right).forEachIndexed { i, spot ->
                     val p = around[i]
@@ -415,7 +465,7 @@ fun PlayScreen(tableId: Int) {
                     round, total,
                     if (revealing) null else when {
                         phase == "STARTING" -> "Get ready — seating players and shuffling…"
-                        phase == "BETTING" -> "${if (iBank) "You are the banker" else "$bankerName is the banker"} · ${if (betLeft <= 0) "betting closed" else if (s?.canBet == true) "place your bet" else if (iBank) "you cover the bets" else if (s?.myBet != null) "bet placed" else "you sit out"} · ${betLeft}s"
+                        phase == "BETTING" -> "${if (iBank) "You are the banker" else "$bankerName is the banker"} · ${if (betLeft <= 0) "betting closed" else if (s?.myReady == true) "you are READY" else if (s?.canBet == true) "place your bet, then READY" else if (s?.canReady == true) "press READY" else "you sit out"}"
                         phase == "ARRANGING" || phase == "SUBMITTED" -> "${if (s?.mySubmission != null) "Hand locked in" else if (s?.myCards != null) "Arrange your hand" else "Dealt in next round"} · ${players.count { it.hasSubmitted }} / ${players.size} ready · ${arrangeLeft}s"
                         phase == "CANCELLED" -> "Round cancelled (${s?.cancelReason?.replace('_', ' ')}) — reserved Chips returned"
                         revealed && !matchOver && phase == "COMPLETED" -> if (round >= total) "Final round played" else if (nextIn > 0) "Next round in ${nextIn}s" else "Dealing the next round…"
@@ -445,14 +495,21 @@ fun PlayScreen(tableId: Int) {
                                     BetChip(fmt(c), i, 96, Modifier.alpha(if (canCover(c)) 1f else 0.4f).tap(enabled = !busy && canCover(c), sound = null, label = "Bet ${fmt(c)}") { bet(c) })
                                 }
                                 Txt(
-                                    if (busy) "Placing bet…" else if (chipsList.none(canCover)) "You need ${fmt((chipsList.minOrNull() ?: 0.0) * 2)} Chips (2× the smallest bet) to bet" else "Tap a chip to bet (hold 2× your bet) · ${betLeft}s",
+                                    if (busy) "Placing bet…" else if (chipsList.none(canCover)) "You need ${fmt((chipsList.minOrNull() ?: 0.0) * 2)} Chips (2× the smallest bet) to bet" else "Tap a chip to bet (hold 2× your bet), then press READY",
                                     19, color = C.White.copy(alpha = 0.85f), modifier = Modifier.weight(1f),
                                 )
+                            }
+                        } else if (mustReady) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.u)) {
+                                Txt(if (iBank) "You are the banker — covering ${fmt(covering)} Chips" else "Bet ${fmt(s?.myBet ?: 0.0)} Chips placed", 21, color = C.White.copy(alpha = 0.85f))
+                                CandyButton(if (busy) "…" else "READY", Modifier.size(320.u, 84.u), Tone.Green, size = 42, enabled = !busy && s?.canReady == true, sound = null) { ready() }
+                                Txt("Press READY to play this round. Not READY at 0:00 — you are removed from the table.", 18, color = if (betLeft <= 15) Color(0xFFFFB4B4) else C.White.copy(alpha = 0.8f))
                             }
                         } else if (mine == null) {
                             Txt(
                                 when {
                                     matchOver -> "Match over"
+                                    phase == "BETTING" && s?.myReady == true && betLeft > 0 -> "✓ READY — waiting for the others (${s.readyCount}/${s.readyRequired})"
                                     phase == "BETTING" -> if (iBank) "You are the banker — covering ${fmt(covering)} Chips" else s?.myBet?.let { b -> if (s.myBetType == "AUTO") "Time expired — minimum bet of ${fmt(b)} Chips placed automatically" else "Bet ${fmt(b)} Chips — waiting for the deal" } ?: if (betLeft <= 0) "Betting closed — dealing…" else "Sitting out this round"
                                     revealed -> "Match total ${signed(standingOf(user?.id)?.net ?: 0.0)} Chips · round $round of $total"
                                     s?.mySubmission != null -> "Hand locked in — waiting for the others"
@@ -526,7 +583,7 @@ fun PlayScreen(tableId: Int) {
                     }
                     "leave" -> Modal("Leave the table?", { panel = null }, width = 820) {
                         if (leaveAllowed) {
-                            Txt(if (matchOver) "The match is over." else "You can leave during the Betting Phase. Your finished rounds stay settled.", 24, align = TextAlign.Center)
+                            Txt(if (matchOver) "The match is over." else "You can leave now, before pressing READY. Any bet you placed is returned, and the match continues for the others.", 24, align = TextAlign.Center)
                             Row(Modifier.padding(top = 22.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
                                 CandyButton("Stay", Modifier.size(240.u, 78.u), Tone.Dark, size = 30) { panel = null }
                                 CandyButton("Leave", Modifier.size(260.u, 78.u), Tone.Red, size = 30, enabled = !busy) {
@@ -566,7 +623,13 @@ private fun seatStatus(p: SeatPlayer, s: SessionState?, phase: String, revealed:
     s == null -> (matchNet?.let { signed(it) } ?: "") to toneColor(matchNet ?: 0.0)
     revealed && revealing -> "Revealing…" to C.White.copy(alpha = 0.8f)
     revealed -> (net?.let { signed(it) } ?: "") to toneColor(net ?: 0.0)
-    phase == "BETTING" -> if (p.userId == bankerId) "Covering bets" to Color(0xFF9FE0FF) else if (p.bet > 0) "Bet ${fmt(p.bet)}${if (p.betType == "AUTO") " (auto)" else ""}" to C.Mint else "Betting…" to C.White.copy(alpha = 0.8f)
+    // READY is live for every seat (player.round_ready); the banker presses it too.
+    phase == "BETTING" -> when {
+        p.roundReady -> "✓ READY${if (p.userId != bankerId && p.bet > 0) " · Bet ${fmt(p.bet)}" else ""}" to C.Mint
+        p.userId == bankerId -> "Banker · not ready" to C.Gold
+        p.bet > 0 -> "Bet ${fmt(p.bet)} · not ready" to C.Gold
+        else -> "Betting…" to C.White.copy(alpha = 0.8f)
+    }
     phase == "ARRANGING" || phase == "SUBMITTED" -> if (p.hasSubmitted) "✓ Ready" to C.Mint else "Arranging…" to C.White.copy(alpha = 0.8f)
     else -> (matchNet?.let { signed(it) } ?: "") to toneColor(matchNet ?: 0.0)
 }

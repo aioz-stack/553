@@ -22,6 +22,7 @@ test('multiplayer deals like Single Player: clockwise from the seat after the ba
             app(BankerMatchService::class)->placeBet(User::find($userId), $session, $session->config['min_bet']);
         }
     }
+    readyRound($session);
     $session->refresh();
     expect($session->status->value)->toBe('ARRANGING');
 

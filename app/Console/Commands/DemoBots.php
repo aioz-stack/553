@@ -99,6 +99,14 @@ class DemoBots extends Command
                         $this->line("{$bot->username} bet round {$session->round_number}");
                     }
 
+                    // READY after betting (and as banker), or the bot is removed when the countdown ends.
+                    if ($session->status === GameStatus::Betting && in_array($bot->id, $match->requiredReady($session), true)
+                        && ! in_array($bot->id, $match->readyIds($session), true)
+                        && ($bot->id === $session->banker_user_id || GameBet::query()->where('game_session_id', $session->id)->where('user_id', $bot->id)->exists())) {
+                        $match->markReady($bot, $session);
+                        $this->line("{$bot->username} READY round {$session->round_number}");
+                    }
+
                     if ($session->status === GameStatus::Arranging
                         && ! GameSubmission::query()->where('game_session_id', $session->id)->where('user_id', $bot->id)->exists()
                         && ($cards = GameCard::query()->where('game_session_id', $session->id)->where('user_id', $bot->id)->value('cards'))) {

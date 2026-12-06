@@ -15,13 +15,14 @@ use App\Events\Game\TableEvent;
 use App\Events\Game\UserEvent;
 use App\Exceptions\BusinessRuleException;
 use App\Game\Arrangement;
+use App\Game\ArrangementValidator;
 use App\Game\Banker\BankerRound;
 use App\Game\Deck;
+use App\Game\Exceptions\InvalidArrangementException;
 use App\Game\LuckyHand;
 use App\Jobs\CloseBetting;
 use App\Jobs\ExpireArrangement;
 use App\Jobs\StartNextRound;
-use App\Services\Game\LobbyEntryService;
 use App\Models\GameBet;
 use App\Models\GameCard;
 use App\Models\GameHandResult;
@@ -38,6 +39,7 @@ use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletHold;
 use App\Notifications\GameStarted;
+use App\Notifications\RemovedFromMatch;
 use App\Services\Agent\CommissionService;
 use App\Services\Wallet\LedgerService;
 use App\Services\Wallet\TransferRequest;
@@ -165,7 +167,7 @@ class BankerMatchService
                     // app takes them back to the lobby when they return).
                     $player->delete();
                     event(new TableEvent($table->id, GameEvents::PLAYER_LEFT, ['user_id' => $player->user_id, 'reason' => 'inactive']));
-                    $player->user?->notify((new \App\Notifications\RemovedFromMatch($table, $table->rounds_played))->afterCommit());
+                    $player->user?->notify((new RemovedFromMatch($table, $table->rounds_played))->afterCommit());
                 }
             }
 
@@ -217,7 +219,10 @@ class BankerMatchService
             GamePlayer::query()->whereIn('id', $eligible->pluck('id'))->update(['missed_rounds' => 0]);
 
             $seed = Deck::newSeed();
-            $deadline = now()->addSeconds(max(5, (int) $config['betting_seconds']));
+            // Every Betting Phase: the same server-timed countdown (2 minutes), stored with the round so a
+            // refresh or reconnect never restarts it. The room's own betting_seconds no longer applies.
+            $config['betting_seconds'] = max(5, (int) config('pusoy.banker.betting_phase_seconds', 120));
+            $deadline = now()->addSeconds($config['betting_seconds']);
             $round = $table->rounds_played + 1;
 
             $session = GameSession::create([
@@ -474,17 +479,69 @@ class BankerMatchService
             ]));
             $this->walletUpdated([$user->id, $banker->id], $currency);
 
-            if (! $auto && $this->allBet($session)) {
-                $this->deal($session);
-            }
-
+            // Betting no longer deals by itself: the round moves on when everyone presses READY
+            // (markReady) or the countdown ends (closeBetting).
             return $bet;
         });
     }
 
+    /** Sent to a player removed at the end of the Betting Phase for not pressing READY. */
+    public const KICKED_MESSAGE = 'You were removed from the table because you did not press READY before the Betting Phase ended.';
+
     /**
-     * Betting deadline (or everyone has bet): connected players who did not bet
-     * get the minimum bet when affordable; the others sit this round out.
+     * READY in the Betting Phase. Players must have placed their bet first (READY locks it); the
+     * banker presses READY too. Once only, never undone (unique row). When the banker and every
+     * participant still seated are READY, the round is dealt at once.
+     */
+    public function markReady(User $user, GameSession $session): void
+    {
+        DB::transaction(function () use ($user, $session) {
+            $session = GameSession::query()->whereKey($session->id)->lockForUpdate()->firstOrFail();
+
+            if (! $session->isBankerRound()) {
+                throw new BusinessRuleException('This game has no betting phase.', 409, 'invalid_state');
+            }
+
+            if ($session->status !== GameStatus::Betting || $session->betting_deadline?->isPast()) {
+                throw new BusinessRuleException('The Betting Phase has ended.', 409, 'betting_closed');
+            }
+
+            if (! in_array($user->id, $this->requiredReady($session), true)) {
+                throw new BusinessRuleException('You are not playing this round. You will be dealt in next round.', 403, 'not_participant');
+            }
+
+            if (in_array($user->id, $this->readyIds($session), true)) {
+                throw new BusinessRuleException('You are already READY for this round.', 409, 'already_ready');
+            }
+
+            if ($user->id !== $session->banker_user_id && ! GameBet::query()->where('game_session_id', $session->id)->where('user_id', $user->id)->exists()) {
+                throw new BusinessRuleException('Place your bet before pressing READY.', 422, 'bet_required');
+            }
+
+            DB::table('game_round_readies')->insert(['game_session_id' => $session->id, 'user_id' => $user->id, 'ready_at' => now()]);
+
+            $ready = $this->readyIds($session);
+            $required = $this->requiredReady($session);
+            event(new TableEvent($session->game_table_id, GameEvents::PLAYER_ROUND_READY, [
+                'session_id' => $session->id,
+                'user_id' => $user->id,
+                'ready_user_ids' => $ready,
+                'ready_count' => count(array_intersect($required, $ready)),
+                'ready_required' => count($required),
+            ]));
+
+            if ($this->allReady($session)) {
+                $this->deal($session);
+            }
+        });
+    }
+
+    /**
+     * End of the Betting Phase (the server's countdown reached 0; `$force` = treat it as reached).
+     * Everyone who had to press READY and did not — the banker included — is removed from the
+     * table; a removed player's bet (and the banker's cover for it) is refunded. Then the round is
+     * dealt to those READY, or, when the banker or every player is gone, voided; the match ends
+     * when fewer than 2 players remain seated.
      */
     public function closeBetting(GameSession $session, bool $force = false): void
     {
@@ -495,50 +552,137 @@ class BankerMatchService
                 return;
             }
 
-            if (! $force && $session->betting_deadline?->isFuture() && ! $this->allBet($session)) {
-                return;
-            }
-
-            $bet = GameBet::query()->where('game_session_id', $session->id)->pluck('user_id')->all();
-            $connected = GamePlayer::query()->where('game_table_id', $session->game_table_id)->where('is_connected', true)->pluck('user_id')->all();
-            $skipped = [];
-
-            foreach (array_diff($session->config['participants'] ?? [], $bet) as $userId) {
-                if (! in_array($userId, $connected, true)) {
-                    continue;
-                }
-
-                // Timeout: the minimum bet of the table's entry tier (100 → 5 · 500 → 20 · 1,000 → 50),
-                // checked like any bet (2× in the wallet, the banker's cover). Once per player and round:
-                // the session row is locked and placeBet refuses a second bet.
-                $auto = (int) $session->config['min_bet'];
-                try {
-                    $this->placeBet(User::query()->findOrFail($userId), $session, $auto, auto: true);
-                } catch (BusinessRuleException $e) {
-                    // Cannot afford it / the banker cannot cover it: the player sits this round out, and is told why.
-                    $skipped[$userId] = $e->getMessage();
-                }
-            }
-
-            $session->refresh();
-            if ($skipped !== []) {
-                // Kept with the round, so each player's screen can say why no automatic bet was placed.
-                $session->forceFill(['config' => $session->config + ['auto_bet_skipped' => $skipped]])->save();
-                foreach ($skipped as $userId => $why) {
-                    event(new \App\Events\Game\UserEvent((int) $userId, 'bet.auto_skipped', ['session_id' => $session->id, 'message' => $why]));
-                }
-            }
-
-            if (! GameBet::query()->where('game_session_id', $session->id)->exists()) {
-                $session->forceFill(['status' => GameStatus::Cancelled, 'cancelled_at' => now(), 'cancel_reason' => 'no_bets', 'seed_revealed' => true])->save();
-                event(new TableEvent($session->game_table_id, GameEvents::GAME_CANCELLED, ['session_id' => $session->id, 'reason' => 'no_bets']));
-                $this->end(GameTable::query()->whereKey($session->game_table_id)->lockForUpdate()->firstOrFail(), 'no_bets');
+            if ($this->allReady($session)) {
+                $this->deal($session);
 
                 return;
             }
 
-            $this->deal($session);
+            if (! $force && $session->betting_deadline?->isFuture()) {
+                return;
+            }
+
+            $table = GameTable::query()->whereKey($session->game_table_id)->lockForUpdate()->firstOrFail();
+            $ready = $this->readyIds($session);
+
+            foreach ($this->requiredReady($session) as $userId) {
+                if (! in_array($userId, $ready, true)) {
+                    $this->kick($table, $session, $userId);
+                }
+            }
+
+            $this->reconcileBetting($table, $session->refresh(), $session->banker_user_id !== null && ! in_array($session->banker_user_id, $ready, true) ? 'banker_not_ready' : 'no_players_ready');
         });
+    }
+
+    /**
+     * Who must press READY this round: the banker and the participants still seated.
+     *
+     * @return list<int>
+     */
+    public function requiredReady(GameSession $session): array
+    {
+        $seated = GamePlayer::query()->where('game_table_id', $session->game_table_id)->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+        $round = array_map('intval', [$session->banker_user_id, ...($session->config['participants'] ?? [])]);
+
+        return array_values(array_intersect(array_unique($round), $seated));
+    }
+
+    /** @return list<int> */
+    public function readyIds(GameSession $session): array
+    {
+        return DB::table('game_round_readies')->where('game_session_id', $session->id)->orderBy('id')->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /** The banker and every participant still seated are READY (and at least one player is in). */
+    private function allReady(GameSession $session): bool
+    {
+        $required = $this->requiredReady($session);
+
+        return in_array((int) $session->banker_user_id, $required, true)
+            && count($required) >= 2
+            && array_diff($required, $this->readyIds($session)) === [];
+    }
+
+    /** Remove a player who did not press READY in time: refund their bet, free the seat, tell them. */
+    private function kick(GameTable $table, GameSession $session, int $userId): void
+    {
+        if ($bet = GameBet::query()->where('game_session_id', $session->id)->where('user_id', $userId)->first()) {
+            $this->refundBet($session, $bet, 'not READY');
+        }
+
+        GamePlayer::query()->where('game_table_id', $table->id)->where('user_id', $userId)->delete();
+
+        event(new TableEvent($table->id, GameEvents::PLAYER_LEFT, ['user_id' => $userId, 'reason' => 'not_ready']));
+        event(new UserEvent($userId, GameEvents::PLAYER_KICKED, ['table_id' => $table->id, 'session_id' => $session->id, 'reason' => 'not_ready', 'message' => self::KICKED_MESSAGE]));
+    }
+
+    /**
+     * Give a bet back: both 2× holds (the player's and the banker's cover) return from escrow
+     * (idempotent per hold), and the bet no longer counts in this round.
+     */
+    private function refundBet(GameSession $session, GameBet $bet, string $why): void
+    {
+        foreach (WalletHold::query()->whereIn('id', array_filter([$bet->player_hold_id, $bet->banker_hold_id]))->where('status', HoldStatus::Held->value)->lockForUpdate()->get() as $hold) {
+            $refund = $this->ledger->transfer(new TransferRequest(
+                type: TransactionType::GameRefund,
+                currency: $hold->currency,
+                source: $this->wallets->escrow($hold->currency),
+                destination: $hold->wallet,
+                amount: $hold->amount,
+                reason: "Bet refunded ({$why}) round {$session->round_number}",
+                idempotencyKey: "refund:hold:{$hold->id}",
+                relatedPlayerId: $hold->user_id,
+                gameSessionId: $session->id,
+            ));
+            $hold->forceFill(['status' => HoldStatus::Released, 'release_transaction_id' => $refund->id])->save();
+        }
+
+        $session->forceFill(['pot' => max(0, $session->pot - 2 * $bet->reserve)])->save();
+        $bet->delete();
+        $this->walletUpdated([$bet->user_id, $bet->banker_user_id], $session->currency);
+    }
+
+    /**
+     * Void a round still in Betting: every bet and cover is refunded, the round is cancelled and not
+     * counted. Unlike GameEngine::cancel() the match itself goes on (reconcileBetting decides).
+     */
+    private function voidRound(GameSession $session, string $reason): void
+    {
+        foreach (GameBet::query()->where('game_session_id', $session->id)->get() as $bet) {
+            $this->refundBet($session, $bet, $reason === 'banker_left' ? 'banker left' : 'round void');
+        }
+
+        $session->forceFill(['status' => GameStatus::Cancelled, 'cancelled_at' => now(), 'cancel_reason' => $reason, 'seed_revealed' => true])->save();
+        event(new TableEvent($session->game_table_id, GameEvents::GAME_CANCELLED, ['session_id' => $session->id, 'reason' => $reason]));
+    }
+
+    /**
+     * After seats were freed during Betting: with the banker and at least one player still in, deal
+     * once everyone left is READY; otherwise void the round (everything refunded) and start the next
+     * one — or end the match when fewer than 2 players remain seated.
+     */
+    private function reconcileBetting(GameTable $table, GameSession $session, string $voidReason): void
+    {
+        $required = $this->requiredReady($session);
+
+        if (in_array((int) $session->banker_user_id, $required, true) && count($required) >= 2) {
+            if ($this->allReady($session)) {
+                $this->deal($session);
+            }
+
+            return;
+        }
+
+        $this->voidRound($session, $voidReason);
+
+        if (GamePlayer::query()->where('game_table_id', $table->id)->count() < 2) {
+            $this->end($table, 'not_enough_players');
+
+            return;
+        }
+
+        $this->startRound($table);
     }
 
     /**
@@ -673,13 +817,13 @@ class BankerMatchService
     }
 
     /** The player's rows as they are: the ones just sent, else the saved draft, else as dealt. */
-    private function currentRows(GameCard $card, ?array $rows): \App\Game\Arrangement
+    private function currentRows(GameCard $card, ?array $rows): Arrangement
     {
         foreach ([$rows, is_array($card->draft) ? $card->draft : null] as $candidate) {
             if ($candidate) {
                 try {
-                    return \App\Game\ArrangementValidator::build($card->cards, $candidate['front'] ?? null, $candidate['middle'] ?? null, $candidate['back'] ?? null);
-                } catch (\App\Game\Exceptions\InvalidArrangementException) {
+                    return ArrangementValidator::build($card->cards, $candidate['front'] ?? null, $candidate['middle'] ?? null, $candidate['back'] ?? null);
+                } catch (InvalidArrangementException) {
                     // not this one
                 }
             }
@@ -966,6 +1110,9 @@ class BankerMatchService
     /** Shown whenever a leave is refused because the round is past its Betting Phase. */
     public const LEAVE_BLOCKED = 'You cannot leave the game once the betting phase has ended. Please wait until the round is complete.';
 
+    /** Shown when a player (or the banker) who pressed READY tries to leave during Betting. */
+    public const LEAVE_AFTER_READY = 'You pressed READY for this round. You can leave once the round is complete.';
+
     /**
      * Leave a match only in the Betting Phase: CanLeaveGame = (current round is BETTING), from the
      * authoritative round state. Null = you may leave now; otherwise why not.
@@ -994,17 +1141,14 @@ class BankerMatchService
         }
 
         if ($session->status === GameStatus::Betting) {
-            // Past the deadline the betting is over even if the auto-bets / deal have not run yet.
+            // Past the deadline the betting is over even if the kick / deal have not run yet.
             if ($session->betting_deadline?->isPast()) {
                 return self::LEAVE_BLOCKED;
             }
-            // The banker has Chips at stake only once a bet is covered; before that the round is simply
-            // re-dealt with another banker (afterLeave).
-            if ($session->banker_user_id === $user->id && GameBet::query()->where('game_session_id', $session->id)->exists()) {
-                return 'You are the banker this round and bets are already covered. You can leave once the round is complete.';
-            }
-            if (GameBet::query()->where('game_session_id', $session->id)->where('user_id', $user->id)->exists()) {
-                return 'You have placed a bet this round. You can leave once the round is complete.';
+            // READY is a commitment to play the round: no leaving after it. Before READY you may leave;
+            // a bet you placed (and the banker's cover for it) is refunded (afterLeave).
+            if (in_array($user->id, $this->readyIds($session), true)) {
+                return self::LEAVE_AFTER_READY;
             }
 
             return null;
@@ -1030,19 +1174,19 @@ class BankerMatchService
     {
         $remaining = GamePlayer::query()->where('game_table_id', $table->id)->orderBy('seat')->get();
 
-        // The banker left during Betting before any bet (leaveBlock allows only that): nothing is held,
-        // so this round is void (not counted) and the next one starts now with another banker.
+        // Someone left during Betting before pressing READY (leaveBlock allows only that): their bet,
+        // if any, is refunded. If the banker or the last player left, the round is void (refunded,
+        // not counted) and the next one starts with another banker — or the match ends below 2.
+        // Otherwise the round deals as soon as everyone still in is READY.
         if ($leftUserId !== null && $table->status === TableStatus::InGame && $table->current_session_id) {
             $session = GameSession::query()->whereKey($table->current_session_id)->lockForUpdate()->first();
-            if ($session?->status === GameStatus::Betting && $session->banker_user_id === $leftUserId
-                && ! GameBet::query()->where('game_session_id', $session->id)->exists()) {
-                $session->forceFill(['status' => GameStatus::Cancelled, 'cancelled_at' => now(), 'cancel_reason' => 'banker_left'])->save();
-                event(new TableEvent($table->id, GameEvents::GAME_CANCELLED, ['session_id' => $session->id, 'reason' => 'banker_left']));
-                if ($remaining->count() >= 2) {
-                    $this->startRound($table);
-
-                    return;
+            if ($session?->status === GameStatus::Betting) {
+                if ($bet = GameBet::query()->where('game_session_id', $session->id)->where('user_id', $leftUserId)->first()) {
+                    $this->refundBet($session, $bet, 'left the table');
                 }
+                $this->reconcileBetting($table, $session->refresh(), $session->banker_user_id === $leftUserId ? 'banker_left' : 'no_players');
+
+                return;
             }
         }
 
@@ -1169,15 +1313,6 @@ class BankerMatchService
         }
 
         return $mine;
-    }
-
-    private function allBet(GameSession $session): bool
-    {
-        $seated = GamePlayer::query()->where('game_table_id', $session->game_table_id)->pluck('user_id')->all();
-        $waiting = array_intersect($session->config['participants'] ?? [], $seated);
-        $bet = GameBet::query()->where('game_session_id', $session->id)->pluck('user_id')->all();
-
-        return $waiting !== [] && array_diff($waiting, $bet) === [];
     }
 
     private function isSeated(int $tableId, int $userId): bool

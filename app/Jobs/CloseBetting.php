@@ -8,8 +8,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * Fires at the betting deadline of a banker-mode round: auto-bets the
- * minimum for connected players who did not bet, then deals. Idempotent;
+ * Fires when the Betting Phase countdown ends: removes everyone who did not press
+ * READY (bets refunded), then deals to those READY or voids the round. Idempotent;
  * `pusoy:sweep` is the safety net.
  */
 class CloseBetting implements ShouldQueue

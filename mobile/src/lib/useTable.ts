@@ -12,6 +12,8 @@ const EVENTS = [
   // banker modes
   'match.started', 'round.started', 'banker.assigned', 'player.bet', 'betting.closed', 'player.lucky',
   'round.completed', 'match.completed', 'match.paused', 'match.resumed',
+  // Betting Phase READY (live readiness of every seat)
+  'player.round_ready',
 ];
 
 /**
@@ -26,6 +28,8 @@ export function useTable(tableId: number | null, userId: number | undefined) {
   const [live, setLive] = useState(false);
   /** The server no longer seats you here (removed after missing rounds, or the table is gone). */
   const [removed, setRemoved] = useState(false);
+  /** Why the server removed you from this table (not READY when the Betting Phase ended), if it said. */
+  const [kicked, setKicked] = useState<string | null>(null);
   const offset = useRef(0);
   const busy = useRef(false);
   /** Asked again while a refresh was running: run once more afterwards (nothing is ever dropped). */
@@ -104,10 +108,18 @@ export function useTable(tableId: number | null, userId: number | undefined) {
       // never leave the channel itself.
       const mine = echo.private(`user.${userId}`);
       mine.listen('.cards.dealt', refreshSoon);
+      // Removed at the end of the Betting Phase for not pressing READY: keep the reason to show it.
+      const onKicked = (e: { table_id?: number; message?: string }) => {
+        if (e?.table_id !== undefined && e.table_id !== tableId) return;
+        setKicked(e?.message ?? 'You were removed from the table.');
+        refreshSoon();
+      };
+      mine.listen('.player.kicked', onKicked);
 
       cleanup = () => {
         echo.leave(`table.${tableId}`);
         mine.stopListening('.cards.dealt', refreshSoon);
+        mine.stopListening('.player.kicked', onKicked);
       };
     });
 
@@ -150,7 +162,7 @@ export function useTable(tableId: number | null, userId: number | undefined) {
     };
   }, [tableId, refresh, live]);
 
-  return { table, session, error, live, refresh, removed, clockOffset: offset.current };
+  return { table, session, error, live, refresh, removed, kicked, clockOffset: offset.current };
 }
 
 /**

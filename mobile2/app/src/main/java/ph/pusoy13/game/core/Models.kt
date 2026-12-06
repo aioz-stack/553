@@ -75,11 +75,13 @@ data class SeatPlayer(
     val isBanker: Boolean,
     val bet: Double,
     val betType: String?,
+    /** Pressed READY in this round's Betting Phase (live: player.round_ready). */
+    val roundReady: Boolean = false,
 ) {
     companion object {
         fun of(o: JSONObject) = SeatPlayer(
             o.int("user_id"), o.text("name"), o.str("avatar"), o.int("seat"), o.bool("is_ready"), o.bool("is_connected", true), o.bool("is_you"),
-            o.bool("has_submitted"), o.bool("is_banker"), o.num("bet"), o.str("bet_type"),
+            o.bool("has_submitted"), o.bool("is_banker"), o.num("bet"), o.str("bet_type"), o.bool("round_ready"),
         )
     }
 }
@@ -127,6 +129,12 @@ data class SessionState(
     val myBetType: String?,
     val myAutoBetSkipped: String?,
     val canBet: Boolean,
+    /** Betting Phase READY: how many of those who must have pressed it; whether you may / must / did. */
+    val readyCount: Int,
+    val readyRequired: Int,
+    val myReady: Boolean,
+    val mustReady: Boolean,
+    val canReady: Boolean,
     val players: List<SeatPlayer>,
     val myCards: List<String>?,
     val myDraft: Rows?,
@@ -145,6 +153,7 @@ data class SessionState(
                 o.int("round_number", 1), o.intOrNull("banker_user_id"),
                 o.obj("banker_selection")?.objs("checks")?.map { it.int("user_id") to it.bool("eligible", true) } ?: emptyList(),
                 o.numOrNull("my_bet"), o.str("my_bet_type"), o.str("my_auto_bet_skipped"), o.bool("can_bet"),
+                o.int("ready_count"), o.int("ready_required"), o.bool("my_ready"), o.bool("must_ready"), o.bool("can_ready"),
                 o.objs("players").map(SeatPlayer::of), o.strs("my_cards"), rowsOf(o.obj("my_draft")), o.obj("my_submission"),
                 o.arr("arrangements")?.objects()?.map(Arrangement::of), o.arr("results")?.objects()?.map(GameResult::of), o.str("cancel_reason"),
             )

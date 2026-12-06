@@ -88,6 +88,8 @@ export interface SeatPlayer {
   /** AUTO: placed by the server at the betting timeout (the tier's minimum); MANUAL: chosen. */
   bet_type?: 'AUTO' | 'MANUAL' | null;
   declared_lucky?: boolean;
+  /** Pressed READY in this round's Betting Phase. */
+  round_ready?: boolean;
   banker_rounds?: number;
 }
 
@@ -184,6 +186,13 @@ export interface SessionState {
   my_auto_bet_skipped?: string | null;
   my_lucky?: { type: string; label: string } | null;
   can_bet?: boolean;
+  /** Betting Phase READY: who pressed it, how many of those who must, and whether you may / must now. */
+  ready_user_ids?: number[];
+  ready_count?: number;
+  ready_required?: number;
+  my_ready?: boolean;
+  must_ready?: boolean;
+  can_ready?: boolean;
   pot: string;
   players: SeatPlayer[];
   my_cards: string[] | null;

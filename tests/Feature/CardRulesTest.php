@@ -36,6 +36,7 @@ function crRound($test): array
             app(BankerMatchService::class)->placeBet($p, $session, $session->config['min_bet']);
         }
     }
+    readyRound($session);
 
     return [$banker, $players, $session->fresh()];
 }

@@ -32,15 +32,15 @@ export default function Play() {
   const router = useRouter();
   const tableParam = useQueryParam('table');
   const tableId = tableParam ? Number(tableParam) : null;
-  const { table, session, error, live, refresh, removed, clockOffset } = useTable(tableId, user?.id);
+  const { table, session, error, live, refresh, removed, kicked, clockOffset } = useTable(tableId, user?.id);
 
   // No longer seated here (removed after missing rounds while offline, or the table is gone):
   // say so briefly, then back to the Multiplayer Lobby — nothing to leave by hand.
   useEffect(() => {
     if (!removed) return undefined;
-    const t = setTimeout(() => router.replace('/lobby/'), 2500);
+    const t = setTimeout(() => router.replace('/lobby/'), kicked ? 4500 : 2500);
     return () => clearTimeout(t);
-  }, [removed, router]);
+  }, [removed, kicked, router]);
   // The administrator ended this table's game (pusoy:terminate-table): held Chips are back in the
   // wallets; say so briefly, then back to Game Home.
   const terminated = table?.status === 'CLOSED' && table.end_reason === 'terminated_by_admin';
@@ -97,8 +97,8 @@ export default function Play() {
     return (
       <Screen title="Table" hud={false}>
         <div className="pt-24 text-center" role="status">
-          <p className="font-display text-xl font-black">You are no longer seated at this table.</p>
-          <p className="mt-2 text-sm text-white/70">Your finished rounds are settled. Returning to the Multiplayer Lobby…</p>
+          <p className="font-display text-xl font-black">{kicked ?? 'You are no longer seated at this table.'}</p>
+          <p className="mt-2 text-sm text-white/70">{kicked ? 'Any bet you placed this round is back in your Chips.' : 'Your finished rounds are settled.'} Returning to the Multiplayer Lobby…</p>
         </div>
       </Screen>
     );

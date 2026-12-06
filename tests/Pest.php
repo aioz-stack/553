@@ -1,18 +1,19 @@
 <?php
 
 use App\Enums\Currency;
+use App\Enums\GameStatus;
+use App\Enums\TransactionType;
 use App\Enums\WalletType;
+use App\Game\AutoArranger;
+use App\Models\GameBet;
+use App\Models\GameCard;
 use App\Models\GameRoom;
 use App\Models\GameSession;
 use App\Models\GameTable;
 use App\Models\User;
-use App\Services\Game\TableService;
-use App\Game\AutoArranger;
-use App\Models\GameBet;
-use App\Models\GameCard;
 use App\Services\Game\BankerMatchService;
 use App\Services\Game\GameEngine;
-use App\Enums\TransactionType;
+use App\Services\Game\TableService;
 use App\Services\Wallet\AllocationService;
 use App\Services\Wallet\LedgerService;
 use App\Services\Wallet\TransferRequest;
@@ -114,8 +115,8 @@ function lbPlayer(int $diamonds = 10_000, int $keys = 50): User
 
 function fundKeys(User $u, int $keys): void
 {
-    $wallets = app(\App\Services\Wallet\WalletService::class);
-    app(\App\Services\Wallet\LedgerService::class)->transfer(new \App\Services\Wallet\TransferRequest(\App\Enums\TransactionType::ManualAdjustment, \App\Enums\Currency::KY, null, $wallets->for($u, \App\Enums\Currency::KY), $keys * 100, 'test keys'));
+    $wallets = app(WalletService::class);
+    app(LedgerService::class)->transfer(new TransferRequest(TransactionType::ManualAdjustment, Currency::KY, null, $wallets->for($u, Currency::KY), $keys * 100, 'test keys'));
 }
 
 function lbPlayerOnly(int $diamonds = 10_000): User
@@ -173,10 +174,34 @@ function lbPlayRound(GameTable $table): GameSession
             app(BankerMatchService::class)->placeBet(User::find($userId), $session, $session->config['min_bet']);
         }
     }
+    readyRound($session);
     foreach (GameCard::query()->where('game_session_id', $session->id)->get() as $card) {
         if (! $session->submissions()->where('user_id', $card->user_id)->exists()) {
             $a = AutoArranger::arrange($card->cards);
             app(GameEngine::class)->submit(User::find($card->user_id), $session->fresh(), $a->front, $a->middle, $a->back);
+        }
+    }
+
+    return $session->fresh();
+}
+
+/**
+ * Betting Phase READY for everyone who can press it now (the banker, and every player who has bet).
+ * Once the banker and all players still in are READY, the round is dealt.
+ */
+function readyRound(GameSession $session): GameSession
+{
+    $match = app(BankerMatchService::class);
+    $session = $session->fresh();
+
+    foreach ($match->requiredReady($session) as $userId) {
+        $session = $session->fresh();
+        if ($session->status !== GameStatus::Betting) {
+            break;
+        }
+        $hasBet = GameBet::query()->where('game_session_id', $session->id)->where('user_id', $userId)->exists();
+        if (($userId === $session->banker_user_id || $hasBet) && ! in_array($userId, $match->readyIds($session), true)) {
+            $match->markReady(User::findOrFail($userId), $session);
         }
     }
 

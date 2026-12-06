@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\GameStatus;
 use App\Game\ArrangementPreview;
+use App\Game\LuckyHand;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubmitArrangementRequest;
 use App\Models\GameCard;
@@ -11,6 +12,7 @@ use App\Models\GameSession;
 use App\Services\Game\BankerMatchService;
 use App\Services\Game\GameEngine;
 use App\Services\Game\GameStatePresenter;
+use App\Services\Game\TableClock;
 use App\Support\Points;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +22,7 @@ class GameController extends Controller
     /**
      * Full state for the viewer (also the reconnection / recovery endpoint).
      */
-    public function show(Request $request, GameSession $session, GameStatePresenter $presenter, \App\Services\Game\TableClock $clock): JsonResponse
+    public function show(Request $request, GameSession $session, GameStatePresenter $presenter, TableClock $clock): JsonResponse
     {
         $this->authorize('view', $session);
         if ($session->table) {
@@ -93,6 +95,20 @@ class GameController extends Controller
     }
 
     /**
+     * Betting Phase READY (once, irreversible; players need a bet first, the banker presses it too).
+     */
+    public function ready(Request $request, GameSession $session, BankerMatchService $match, GameStatePresenter $presenter): JsonResponse
+    {
+        $this->authorize('bet', $session);
+        $match->markReady($request->user(), $session);
+
+        return response()->json([
+            'message' => 'You are READY.',
+            'data' => $presenter->session($session->refresh(), $request->user()),
+        ]);
+    }
+
+    /**
      * Banker rounds: place this round's bet (minor-unit validation server side).
      */
     public function bet(Request $request, GameSession $session, BankerMatchService $match, GameStatePresenter $presenter): JsonResponse
@@ -123,7 +139,7 @@ class GameController extends Controller
         return response()->json([
             'message' => $submission->lucky_failed
                 ? 'No qualifying Lucky Hand — a false declaration costs 2× your bet.'
-                : \App\Game\LuckyHand::announcement($submission->lucky_type).'!',
+                : LuckyHand::announcement($submission->lucky_type).'!',
             'data' => $presenter->session($session->refresh(), $request->user()),
         ], 201);
     }

@@ -59,6 +59,7 @@ test('two players start a match: 2/4 seats, cards dealt to the two only, Keys ch
     // The player bets; the round is dealt to exactly the two seated players.
     $player = $session->config['participants'][0];
     app(\App\Services\Game\BankerMatchService::class)->placeBet(\App\Models\User::find($player), $session, $session->config['min_bet']);
+    readyRound($session);
     $session->refresh();
     expect($session->status->value)->toBe('ARRANGING');
     $cards = GameCard::query()->where('game_session_id', $session->id)->get();

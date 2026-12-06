@@ -106,6 +106,11 @@ class GameStatePresenter
         $bets = $isBanker ? GameBet::query()->where('game_session_id', $session->id)->pluck('amount', 'user_id') : collect();
         $autoBets = $isBanker ? GameBet::query()->where('game_session_id', $session->id)->where('is_auto', true)->pluck('user_id')->all() : [];
         $luckyIds = $isBanker ? GameSubmission::query()->where('game_session_id', $session->id)->where(fn ($q) => $q->whereNotNull('lucky_type')->orWhere('lucky_failed', true))->pluck('user_id')->all() : [];
+        // Betting Phase READY: who pressed it, and who has to (the banker + the participants still seated).
+        $readyIds = $isBanker ? $this->match->readyIds($session) : [];
+        $betting = $isBanker && $session->status === GameStatus::Betting;
+        $bettingOpen = $betting && ! $session->betting_deadline?->isPast();
+        $required = $betting ? $this->match->requiredReady($session) : [];
 
         // Before the deal (betting) the round's players are the banker plus the
         // eligible participants; afterwards, whoever was dealt cards.
@@ -121,7 +126,7 @@ class GameStatePresenter
         // Connection state for every seat in one query (not one per player).
         $connected = GamePlayer::query()->where('game_table_id', $session->game_table_id)->pluck('is_connected', 'user_id');
 
-        $players = $roster->map(function (array $row) use ($viewer, $submittedIds, $session, $bets, $luckyIds, $autoBets, $connected) {
+        $players = $roster->map(function (array $row) use ($viewer, $submittedIds, $session, $bets, $luckyIds, $autoBets, $connected, $readyIds) {
             $user = $row['user'];
 
             return [
@@ -138,6 +143,8 @@ class GameStatePresenter
                 'bet_type' => isset($bets[$user->id]) ? (in_array($user->id, $autoBets, true) ? 'AUTO' : 'MANUAL') : null,
                 // A declaration is announced live; its cards stay hidden until the reveal.
                 'declared_lucky' => in_array($user->id, $luckyIds, true),
+                // Pressed READY in this round's Betting Phase (live, broadcast as player.round_ready).
+                'round_ready' => in_array($user->id, $readyIds, true),
             ];
         })->values();
 
@@ -168,8 +175,16 @@ class GameStatePresenter
             // Why no automatic bet was placed for you at the timeout (e.g. not 2× the minimum bet in Chips).
             'my_auto_bet_skipped' => $config['auto_bet_skipped'][$viewer->id] ?? $config['auto_bet_skipped'][(string) $viewer->id] ?? null,
             'my_lucky' => $myLucky,
-            'can_bet' => $isBanker && $session->status === GameStatus::Betting && $viewer->id !== $session->banker_user_id
-                && in_array($viewer->id, $config['participants'] ?? [], true) && ! isset($bets[$viewer->id]),
+            'can_bet' => $bettingOpen && $viewer->id !== $session->banker_user_id
+                && in_array($viewer->id, $required, true) && ! isset($bets[$viewer->id]),
+            // READY: players after betting, the banker any time in the phase; once only.
+            'ready_user_ids' => $readyIds,
+            'ready_count' => count(array_intersect($required, $readyIds)),
+            'ready_required' => count($required),
+            'my_ready' => in_array($viewer->id, $readyIds, true),
+            'must_ready' => in_array($viewer->id, $required, true),
+            'can_ready' => $bettingOpen && in_array($viewer->id, $required, true) && ! in_array($viewer->id, $readyIds, true)
+                && ($viewer->id === $session->banker_user_id || isset($bets[$viewer->id])),
             'deck_commitment' => $session->deck_commitment,
             'server_seed' => $session->seed_revealed ? $session->server_seed : null,
             'config' => [

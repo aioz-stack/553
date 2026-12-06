@@ -16,7 +16,7 @@ use Throwable;
  * running (local development without `queue:work` / `schedule:work`). Every step is the same
  * idempotent, row-locked service call the queued jobs and `pusoy:sweep` make, so whichever runs
  * first wins and the others change nothing:
- *  - betting deadline passed      → BankerMatchService::closeBetting (auto-bets, deal)
+ *  - betting deadline passed      → BankerMatchService::closeBetting (remove players not READY, deal)
  *  - arranging time + grace over  → GameEngine::expire (rows as they are), then the reveal
  *  - all submitted                → GameEngine::resolve (reveal, score, settle)
  *  - intermission over            → BankerMatchService::startRound
