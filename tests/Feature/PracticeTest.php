@@ -2,18 +2,21 @@
 
 use App\Enums\Currency;
 use App\Enums\TransactionType;
+use App\Game\Arrangement;
 use App\Game\AutoArranger;
+use App\Game\BotArranger;
 use App\Game\Deck;
 use App\Game\LuckyHand;
+use App\Game\MediumBot;
 use App\Models\AuditLog;
 use App\Models\PracticeGame;
 use App\Models\PracticeMatch;
 use App\Models\User;
 use App\Models\WalletTransaction;
-use App\Services\Game\PracticeService;
 use App\Services\Wallet\LedgerService;
 use App\Services\Wallet\TransferRequest;
 use App\Services\Wallet\WalletService;
+use App\Support\Points;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -145,7 +148,6 @@ test('four seats: you and three bots each get 13 of the 52 cards; bots stay hidd
         ->assertJsonPath('data.next_round', 1)->assertJsonPath('data.next_banker', 1)->assertJsonPath('data.next_banker_name', 'You')
         ->assertJsonCount(4, 'data.standings');
 
-
     $res = spDealRound($this, $me, $match, 100, 'req-1')->assertCreated()
         ->assertJsonPath('data.round', 1)->assertJsonPath('data.banker', 1)->assertJsonPath('data.bet', 0) // the banker places no bet
         ->assertJsonPath('data.result', null)->assertJsonPath('data.server_seed', null)->assertJsonCount(4, 'data.players');
@@ -267,7 +269,7 @@ test('Declared Luck: server-detected (No Faces / 3-Straight / 3-Flushes), settle
         ->assertJsonPath('data.status', 'completed')->assertJsonPath('data.lucky', null)
         ->assertJsonPath('data.result.lucky_failed', true)->assertJsonPath('data.result.multiple', -2)->assertJsonPath('data.result.gold', -100);
     expect(collect($failed->json('data.players'))->sum('gold'))->toBe(0)
-        ->and(\App\Models\PracticeGame::find($id2)->arrangements[1])->toBe($rows);
+        ->and(PracticeGame::find($id2)->arrangements[1])->toBe($rows);
     // Settled once: no second declaration, submission or deduction.
     $this->actingAs($me, 'sanctum')->postJson("/api/v1/practice/{$id2}/lucky")->assertStatus(409);
     spSubmitAuto($this, $me, $id2)->assertStatus(409);
@@ -350,7 +352,7 @@ test('Gold Wallet: your worst case is reserved per round, results credit or dedu
     expect(balance($me, Currency::GD))->toBe($before - 1_000_00)->and($escrow())->toBe(0);
     // The match reports the live Gold wallet.
     $this->actingAs($me, 'sanctum')->getJson("/api/v1/practice/matches/{$match}")
-        ->assertJsonPath('data.currency', 'GD')->assertJsonPath('data.gold_wallet.gold', \App\Support\Points::decimal($before - 1_000_00));
+        ->assertJsonPath('data.currency', 'GD')->assertJsonPath('data.gold_wallet.gold', Points::decimal($before - 1_000_00));
 
     // Abandoning a match with an open round returns both reserves.
     $before = balance($me, Currency::GD);
@@ -366,14 +368,36 @@ test('the fixed test hands are not Lucky Hands', function () {
     expect(LuckyHand::detect(PAIRS))->toBeNull()->and(LuckyHand::detect(PAIRS_COPY))->toBeNull();
 });
 
-test('every bot at every level arranges with the strategy: the stored arrangement is BotArranger\'s', function () {
+test('medium bots (default): each arranges only its own dealt cards, never fouls, and plays near its best', function () {
     $me = practicePlayer(10_000_000);
 
     foreach (['beginner', 'mastery'] as $tier) {
         $match = spStartMatch($this, $me, $tier);
         $game = PracticeGame::query()->findOrFail(spDealRound($this, $me, $match)->json('data.id'));
         foreach ([2, 3, 4] as $seat) {
-            $best = \App\Game\BotArranger::arrange($game->hands[$seat]);
+            $stored = $game->arrangements[$seat];
+            $a = new Arrangement($stored['front'], $stored['middle'], $stored['back']);
+            $mine = [...$stored['front'], ...$stored['middle'], ...$stored['back']];
+            $dealt = $game->hands[$seat];
+            sort($mine);
+            sort($dealt);
+            expect($mine)->toBe($dealt)->and($a->isFoul())->toBeFalse();
+            // At worst a reasonable slip: within MISTAKE_MAX (plus a personality tilt) of the expert's best.
+            $best = BotArranger::score(BotArranger::arrange($game->hands[$seat]));
+            expect($best - BotArranger::score($a))->toBeLessThanOrEqual(MediumBot::MISTAKE_MAX + 0.1);
+        }
+    }
+});
+
+test('expert bots (pusoy.practice.bot_level = expert): the stored arrangement is the BotArranger one', function () {
+    config(['pusoy.practice.bot_level' => 'expert']);
+    $me = practicePlayer(10_000_000);
+
+    foreach (['beginner', 'mastery'] as $tier) {
+        $match = spStartMatch($this, $me, $tier);
+        $game = PracticeGame::query()->findOrFail(spDealRound($this, $me, $match)->json('data.id'));
+        foreach ([2, 3, 4] as $seat) {
+            $best = BotArranger::arrange($game->hands[$seat]);
             expect($game->arrangements[$seat])->toBe(['front' => $best->front, 'middle' => $best->middle, 'back' => $best->back]);
         }
     }

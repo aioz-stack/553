@@ -9,12 +9,12 @@ use App\Exceptions\InsufficientBalanceException;
 use App\Game\Arrangement;
 use App\Game\ArrangementPreview;
 use App\Game\ArrangementValidator;
-use App\Game\AutoArranger;
 use App\Game\Banker\BankerRound;
 use App\Game\BotArranger;
 use App\Game\Deck;
 use App\Game\Exceptions\InvalidArrangementException;
 use App\Game\LuckyHand;
+use App\Game\MediumBot;
 use App\Models\PracticeGame;
 use App\Models\PracticeMatch;
 use App\Models\User;
@@ -25,6 +25,7 @@ use App\Services\Wallet\WalletService;
 use App\Support\Points;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+
 /**
  * Single Player — Round Bank Pusoy (Chinese Poker): the player and three bots
  * (LuckyBot, CardBot, AceBot) at one four-seat table.
@@ -33,8 +34,8 @@ use Illuminate\Support\Facades\DB;
  * then LuckyBot, CardBot, AceBot, and around again (each seat banks 3 times).
  * The banker places no bet: it covers every other seat. Each non-banker bets
  * — you with a chip from the tier's options, each bot with its own pick. The
- * server deals all 52 cards (13 to each seat), arranges the bots (BotArranger
- * or casual by tier) and validates the player's Front (3) / Middle (5) /
+ * server deals all 52 cards (13 to each seat), arranges the bots (MediumBot, or
+ * BotArranger when pusoy.practice.bot_level is expert) and validates the player's Front (3) / Middle (5) /
  * Back (5). A misplaced (fouled) arrangement may be submitted and pays the
  * 2 × bet penalty (it loses every lane: to the banker, or as banker to every
  * opponent).
@@ -217,10 +218,12 @@ class PracticeService
                 self::assertFullDeal($deck, $hands);
                 $arrangements = [];
 
-                // Every bot, at every level, arranges with BotArranger: an exhaustive search of all valid
-                // Front / Middle / Back splits for the best expected Round Bank result. Never random, never fouled.
+                // The cards are already dealt; the bots only arrange what they were given. Medium bots
+                // (MediumBot: each with its own personality and occasional realistic mistakes, never a foul)
+                // or, when configured, the expert search (BotArranger). Neither can touch the deck.
+                $expert = config('pusoy.practice.bot_level', 'medium') === 'expert';
                 foreach (array_keys(self::BOTS) as $seat) {
-                    $a = BotArranger::arrange($hands[$seat]);
+                    $a = $expert ? BotArranger::arrange($hands[$seat]) : MediumBot::arrange($hands[$seat], $seat);
                     $arrangements[$seat] = ['front' => $a->front, 'middle' => $a->middle, 'back' => $a->back];
                 }
 

@@ -2432,3 +2432,48 @@ Multiplayer uses the same plan and components. It was not run live, because loca
 - The remove-player ✕ is a 48 px target.
 
 Checked at 800×360, 360×780 (rotated) and 1280×720, both unseated and seated. `page.test.tsx` now checks the labelled figures.
+
+## Single Player: medium-difficulty bots and fair dealing
+
+**Dealing was already fair, and it is unchanged** (`app/Game/Deck.php`, `SeededRandom.php`, `PracticeService::deal`).
+- Every round draws a fresh 32-byte seed from the OS CSPRNG (`random_bytes`).
+- The deck is a Fisher–Yates shuffle whose indices come from HMAC-SHA256(seed, counter), with rejection sampling, so there is no modulo bias.
+- All 52 cards are dealt one at a time, clockwise from the seat after the banker, 13 to each seat. `assertFullDeal` checks the deal.
+- A commitment (sha256 of seed and deck) is stored before play. The seed is revealed after the round, so anyone can recompute the deal.
+- Nothing in the deal reads the tier, the bot level, past results or streaks. The bots run only after the cards are dealt.
+
+**Medium bots** (`app/Game/MediumBot.php`, the default; `SINGLE_PLAYER_BOT_LEVEL=expert` restores the old always-optimal `BotArranger`).
+- A bot only arranges the 13 cards it was dealt.
+- Like the expert, it scores every valid Back/Middle/Front split (never a foul) by its expected Round Bank result, using `BotStrength`. It usually plays the best one.
+- At its mistake rate it "misreads" the hand. It then plays a split that is 0.10–0.40 bets of expected result weaker but still reasonable.
+- Each bot has its own habits:
+
+  | Bot | Style | Mistake rate | When it slips |
+  |---|---|---|---|
+  | LuckyBot | gambler | 25 % | over-stacks the Back |
+  | CardBot | steady | 18 % | anywhere |
+  | AceBot | front-runner | 22 % | over-builds the Front |
+
+  Small lane tilts also change their close calls.
+- Mistake dice use `random_int`, separate from the deck's seed stream, so a bot's choice can never affect what is dealt.
+
+On average the medium bot gives up about 0.05 bets of expected result per opponent compared with the expert. A naive arranger gives up about 0.7. So the bots are competitive but beatable.
+- Timing: about 40 ms per bot (one more scan on a mistake), far inside the round timers.
+- Multiplayer is unchanged.
+
+**Tests**
+- `tests/Unit/Game/FairDealTest.php`:
+  - 2,000 deals: full and duplicate-free.
+  - 4,000 deals: card-to-seat chi-square, plus Aces per seat.
+  - 5,200 shuffles: chi-square for the top and last deck positions.
+  - Uniformity of the index stream.
+  - A fresh seed every round, and each deck is a pure function of its seed.
+- `tests/Unit/Game/MediumBotTest.php`:
+  - Bots use their own cards and never foul.
+  - With no slip, a bot plays at expert strength.
+  - A slip's cost stays inside its bounds, and slips happen at each bot's rate.
+  - The personalities slip differently.
+  - Medium sits between naive and expert.
+- `tests/Feature/PracticeTest.php`:
+  - Medium bots by default; the expert level is a config switch.
+  - The existing 12-round test still proves every deal is the untouched shuffle of a fresh seed, whatever the results.

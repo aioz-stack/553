@@ -62,6 +62,9 @@ return [
     'practice' => [
         'rounds' => (int) env('SINGLE_PLAYER_ROUNDS', 12),
         'out_of_gold_reward' => (int) env('SINGLE_PLAYER_GOLD_REWARD', 1_000),
+        // How the bots arrange their cards: 'medium' (MediumBot: personalities, occasional mistakes) or
+        // 'expert' (BotArranger: always the best expected result). Never affects which cards are dealt.
+        'bot_level' => env('SINGLE_PLAYER_BOT_LEVEL', 'medium'),
         // Banker advantage: an identical lane goes to the banker (no ties).
         'banker_wins_ties' => true,
         'tiers' => [
