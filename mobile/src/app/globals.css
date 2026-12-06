@@ -680,3 +680,19 @@ body {
 @keyframes og-twinkle { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
 @keyframes og-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 [data-quality="low"] .og-rays, [data-motion="reduce"] .og-rays, [data-motion="reduce"] .og-float, [data-motion="reduce"] .og-twinkle, [data-motion="reduce"] .og-claim { animation: none; }
+
+/*
+ * Readable stage text. The landscape screens are drawn on a 1600×900 stage that is scaled to fit
+ * the device (LandscapeStage sets --ss to that scale), so a 16px label on a phone (scale ≈ 0.4) would
+ * show at ≈ 6px. `tx-N` keeps N stage px as the design size but never lets the text appear smaller
+ * than (9.5 + 0.12·N) real px — about 11px for small labels, 15px for 44px titles. On tablets and
+ * desktops (larger scale) it is exactly N px, so the composition there is unchanged.
+ */
+@utility tx-* {
+  font-size: max(calc(--value(integer) * 1px), calc((9.5px + --value(integer) * 0.12px) / var(--ss, 1)));
+}
+
+/* Same as tx-*, with a lower floor (≈ 9.5px on a phone) for dense labels packed beside cards. */
+@utility txs-* {
+  font-size: max(calc(--value(integer) * 1px), calc((8.5px + --value(integer) * 0.08px) / var(--ss, 1)));
+}

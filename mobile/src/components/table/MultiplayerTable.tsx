@@ -77,9 +77,9 @@ function HandBadges({ lucky, foul, failed }: { lucky?: string | null; foul?: boo
   if (!lucky && !foul && !failed) return null;
   return (
     <span className="flex gap-2">
-      {lucky && <span className="rounded-full bg-gradient-to-b from-[#a24dff] to-[#4a0f9a] px-3 font-display text-[15px] font-black text-[#ffe14d]">{luckyAnnouncement(LUCKY_LABELS[lucky] ?? lucky)} · +2× BET</span>}
-      {failed && <span className="rounded-full bg-[#d81e3c] px-3 font-display text-[15px] font-black text-white">FALSE LUCKY −2× BET</span>}
-      {foul && !failed && <span className="rounded-full bg-[#d81e3c] px-3 font-display text-[15px] font-black text-white">MISARRANGED −2× BET</span>}
+      {lucky && <span className="rounded-full border-2 border-[#ffd34d] bg-gradient-to-b from-[#a24dff] to-[#4a0f9a] px-3 py-0.5 font-display tx-15 font-black text-[#ffe14d] shadow-[0_3px_0_rgb(0_0_0/0.4)]">{luckyAnnouncement(LUCKY_LABELS[lucky] ?? lucky)} · +2× BET</span>}
+      {failed && <span className="rounded-full border-2 border-[#ffd34d] bg-gradient-to-b from-[#ff4a5e] to-[#b3121a] px-3 py-0.5 font-display tx-15 font-black text-white shadow-[0_3px_0_rgb(0_0_0/0.4)]">FALSE LUCKY −2× BET</span>}
+      {foul && !failed && <span className="rounded-full border-2 border-[#ffd34d] bg-gradient-to-b from-[#ff4a5e] to-[#b3121a] px-3 py-0.5 font-display tx-15 font-black text-white shadow-[0_3px_0_rgb(0_0_0/0.4)]">MISARRANGED −2× BET</span>}
     </span>
   );
 }
@@ -435,7 +435,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
         </svg>
       </RoundButton>
       <RoundButton label="How to play" x={196} onClick={() => setPanel('help')}>
-        <span className="font-display text-[44px] font-black leading-none">?</span>
+        <span className="font-display tx-44 font-black leading-none">?</span>
       </RoundButton>
       <div className="pointer-events-none absolute left-[290px] top-[4px] z-20">
         <MiniCrest />
@@ -445,8 +445,8 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
       <div className="lx-gold absolute right-[365px] top-[12px] z-20 w-[330px] rounded-[26px] p-[4px] shadow-[0_6px_0_#7a3e00]" role="group" aria-label="Chips wallet">
         <div className="flex h-[68px] items-center gap-2 rounded-[22px] bg-gradient-to-b from-[#5a0609] to-[#2a0204] px-3">
           <ChipIcon size={50} />
-          <span className="font-display text-[16px] font-black uppercase tracking-wide text-[#ffe14d]">Total Chips</span>
-          <span className="ml-auto font-display text-[34px] font-black tabular-nums text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.5)]" aria-label="Your Chips">
+          <span className="font-display tx-16 font-black uppercase tracking-wide text-[#ffe14d]">Total Chips</span>
+          <span className="ml-auto font-display tx-34 font-black tabular-nums text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.5)]" aria-label="Your Chips">
             {chips !== undefined ? fmt(Math.floor(num(chips))) : '…'}
           </span>
         </div>
@@ -456,7 +456,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
       <div className="lx-gold absolute right-[20px] top-[18px] z-20 h-[76px] w-[330px] rounded-[24px] p-[5px] shadow-[0_6px_0_#7a3e00]">
         <div className="flex h-full items-center gap-2 rounded-[19px] bg-gradient-to-b from-[#b3141b] to-[#5a0609] px-3">
           <ChipIcon size={50} />
-          <span className="flex-1 truncate text-center font-display text-[28px] font-black text-white drop-shadow-[0_2px_0_#3a0204]" aria-label="Current bet">
+          <span className="flex-1 truncate text-center font-display tx-28 font-black text-white drop-shadow-[0_2px_0_#3a0204]" aria-label="Current bet">
             {iBank ? (covering > 0 ? `Covering ${fmt(covering)}` : 'Banker · no bet') : session?.my_bet ? `Bet: ${fmt(num(session.my_bet))} Chips${autoBet ? ' (auto)' : ''}` : 'Bet: —'}
           </span>
         </div>
@@ -464,8 +464,8 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
       {/* No eligible banker: the match is paused until a player holds 6× the maximum bet. */}
       {table.paused && table.status === 'IN_GAME' && (
         <div role="alert" className="absolute left-1/2 top-[190px] z-30 w-[820px] -translate-x-1/2 rounded-[26px] border-4 border-[#ffd34d] bg-[#2a1402]/95 px-8 py-4 text-center shadow-[0_10px_30px_rgb(0_0_0/0.5)]">
-          <p className="font-display text-[32px] font-black text-[#ffe14d]">Game paused — no eligible banker</p>
-          <p className="mt-1 text-[21px] font-bold text-white/85">{table.paused.message}</p>
+          <p className="font-display tx-32 font-black text-[#ffe14d]">Game paused — no eligible banker</p>
+          <p className="mt-1 tx-21 font-bold text-white/85">{table.paused.message}</p>
         </div>
       )}
       {/* Betting Phase countdown: the server's deadline (clock-aligned), the same on every device. */}
@@ -476,18 +476,18 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
           aria-live="off"
           className={`absolute left-1/2 top-[150px] z-30 flex -translate-x-1/2 items-center gap-4 rounded-full border-4 px-7 py-1.5 font-display font-black shadow-[0_8px_0_rgb(0_0_0/0.35)] ${betSecondsLeft <= 15 ? 'border-[#ff8a8a] bg-[#5a0609]/95' : 'border-[#ffd34d] bg-[#2a1402]/90'}`}
         >
-          <span className="text-[20px] uppercase tracking-wide text-[#ffe14d]">Betting Phase</span>
+          <span className="tx-20 uppercase tracking-wide text-[#ffe14d]">Betting Phase</span>
           <span className={`text-[52px] leading-none tabular-nums ${betSecondsLeft <= 15 ? 'animate-pulse text-[#ffb4b4]' : 'text-white'}`}>{clock}</span>
-          <span className="text-[20px] text-white/85" aria-label="Players ready">
+          <span className="tx-20 text-white/85" aria-label="Players ready">
             {session?.ready_count ?? 0}/{session?.ready_required ?? 0} READY
           </span>
         </div>
       )}
       <div className="absolute right-[22px] top-[100px] z-20 flex flex-col items-end gap-1 font-display font-black">
-        <span className="rounded-full bg-black/55 px-4 py-1 text-[22px] text-white" aria-label="Round">
+        <span className="rounded-full bg-black/55 px-4 py-1 tx-22 text-white" aria-label="Round">
           Round {Math.min(round, total)} / {total} · <span className="text-[#ffe14d]">{bankerName === 'You' ? 'You bank' : `${bankerName} banks`}</span>
         </span>
-        <span className="flex items-center gap-2 rounded-full bg-black/45 px-4 py-0.5 text-[18px] text-white/90" aria-label="Room">
+        <span className="flex items-center gap-2 rounded-full bg-black/45 px-4 py-0.5 tx-18 text-white/90" aria-label="Room">
           <span className={`h-3 w-3 rounded-full ${live ? 'bg-[#45e0a5] shadow-[0_0_8px_#45e0a5]' : 'animate-pulse bg-[#ffd34d]'}`} title={live ? 'Live' : 'Syncing'} />
           {table.room.name} · Min Entry {fmt(minEntry)} · {table.game_mode === 'banker' ? 'Banker Mode' : 'Round Bank'}
         </span>
@@ -497,7 +497,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
       {around.map((p, i) => {
         const spot = SPOT_ORDER[i];
         if (!p) {
-          return <HandPanel key={i} spot={spot} name="Empty seat" label="Empty seat" avatar={<div className="flex h-[116px] w-[116px] items-center justify-center bg-black/30 font-display text-[18px] font-black text-white/60">Empty</div>} cards={{ kind: 'empty' }} />;
+          return <HandPanel key={i} spot={spot} name="Empty seat" label="Empty seat" avatar={<div className="flex h-[116px] w-[116px] items-center justify-center bg-black/30 font-display tx-18 font-black text-white/60">Empty</div>} cards={{ kind: 'empty' }} />;
         }
         const a = revealed ? arrangementOf(p.user_id) : undefined;
         const r = resultOf(p.user_id);
@@ -511,7 +511,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
             status={
               <span className="flex flex-col items-center">
                 {status(p)}
-                {cantBank.has(p.user_id) && <span className="rounded-full bg-black/55 px-2 text-[13px] font-bold text-white/75">Can&apos;t bank · low Chips</span>}
+                {cantBank.has(p.user_id) && <span className="rounded-full bg-black/55 px-2 tx-13 font-bold text-white/75">Can&apos;t bank · low Chips</span>}
               </span>
             }
             banker={p.user_id === bankerId}
@@ -529,7 +529,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
         total={total}
         status={
           // Hidden during the reveal show (as in Single Player): the centre banner tells the story.
-          revealing ? null : <span role="status" aria-label="Game status" className="inline-block rounded-full bg-black/45 px-4 py-0.5 font-display text-[19px] font-black leading-snug text-white">
+          revealing ? null : <span role="status" aria-label="Game status" className="inline-block rounded-full bg-black/45 px-4 py-0.5 font-display tx-19 font-black leading-snug text-white">
             {phase === 'STARTING'
               ? 'Get ready — seating players and shuffling…'
               : phase === 'BETTING'
@@ -583,7 +583,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
                     </button>
                   ))}
                 </div>
-                <span className="font-display text-[20px] font-black leading-tight text-white/85" role="status">
+                <span className="font-display tx-20 font-black leading-tight text-white/85" role="status">
                   {busy
                     ? 'Placing bet…'
                     : affordable.length === 0
@@ -593,24 +593,24 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
               </div>
             ) : mustReady ? (
               <div className="flex flex-col items-start gap-2" role="group" aria-label="Ready">
-                <span className="font-display text-[22px] font-bold leading-snug text-white/85">
+                <span className="font-display tx-22 font-bold leading-snug text-white/85">
                   {iBank ? `You are the banker — covering ${fmt(covering)} Chips` : `Bet ${fmt(num(session?.my_bet))} Chips placed`}
                 </span>
                 <button
                   type="button"
                   onClick={ready}
                   disabled={busy || !session?.can_ready}
-                  className="lx-tile h-[84px] min-w-[300px] rounded-full border-4 border-[#d9ffe3] bg-gradient-to-b from-[#5cf08a] to-[#13a04a] px-12 font-display text-[44px] font-black tracking-wider text-[#06351a] shadow-[0_7px_0_#0b5f2c] transition active:translate-y-[3px] disabled:opacity-60"
+                  className="lx-tile h-[84px] min-w-[300px] rounded-full border-4 border-[#d9ffe3] bg-gradient-to-b from-[#5cf08a] to-[#13a04a] px-12 font-display tx-44 font-black tracking-wider text-[#06351a] shadow-[0_7px_0_#0b5f2c] transition active:translate-y-[3px] disabled:opacity-60"
                 >
                   {busy ? '…' : 'READY'}
                 </button>
-                <span className={`font-display text-[19px] font-black leading-tight ${betSecondsLeft <= 15 ? 'text-[#ffb4b4]' : 'text-white/80'}`} role="status">
+                <span className={`font-display txs-19 font-black leading-tight ${betSecondsLeft <= 15 ? 'text-[#ffb4b4]' : 'text-white/80'}`} role="status">
                   Press READY to play this round. Not READY at 0:00 — you are removed from the table.
                 </span>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
-                <span className="font-display text-[22px] font-bold leading-snug text-white/85">
+                <span className="font-display tx-22 font-bold leading-snug text-white/85">
                   {matchOver
                     ? 'Match over'
                     : phase === 'BETTING'
@@ -683,8 +683,8 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
             <div className="lx-gold absolute left-[1080px] top-[668px] z-10 w-[330px] rounded-[26px] p-[4px]" aria-label="Chips wallet">
               <div className="flex h-[68px] items-center gap-2 rounded-[22px] bg-gradient-to-b from-[#5a0609] to-[#2a0204] px-3">
                 <ChipIcon size={48} />
-                <span className="font-display text-[16px] font-black uppercase text-[#ffe14d]">Total Chips</span>
-                <span className="ml-auto font-display text-[32px] font-black text-white">{chips !== undefined ? fmt(Math.floor(num(chips))) : '…'}</span>
+                <span className="font-display tx-16 font-black uppercase text-[#ffe14d]">Total Chips</span>
+                <span className="ml-auto font-display tx-32 font-black text-white">{chips !== undefined ? fmt(Math.floor(num(chips))) : '…'}</span>
               </div>
             </div>
           }
@@ -706,20 +706,20 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
                 const mine = ranked.find((s) => s.user_id === userId);
                 return (
                   <>
-                    <span className="inline-block -rotate-2 rounded-2xl bg-gradient-to-b from-[#fff3a0] via-[#ffd13a] to-[#e08a00] px-8 py-2 font-display text-[44px] font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
+                    <span className="inline-block -rotate-2 rounded-2xl bg-gradient-to-b from-[#fff3a0] via-[#ffd13a] to-[#e08a00] px-8 py-2 font-display tx-44 font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
                       {mine?.rank === 1 ? 'YOU WIN THE MATCH!' : mine ? `#${mine.rank} PLACE` : 'MATCH OVER'}
                     </span>
-                    {mine && <p className={`mt-3 font-display text-[40px] font-black ${tone(num(mine.net))}`}>{signed(num(mine.net))} Chips</p>}
-                    <p className="text-[18px] text-white/65">
+                    {mine && <p className={`mt-3 font-display tx-40 font-black ${tone(num(mine.net))}`}>{signed(num(mine.net))} Chips</p>}
+                    <p className="tx-18 text-white/65">
                       {table.rounds_played ?? 0} / {total} rounds · {END_REASON[table.end_reason ?? ''] ?? (table.end_reason ?? '').replace(/_/g, ' ')}
                     </p>
                     <ul className="mx-auto mt-3 max-w-[600px] space-y-1 text-left" aria-label="Standings">
                       {ranked.map((s) => (
-                        <li key={s.user_id} className={`flex items-center gap-4 rounded-2xl px-4 py-1.5 font-display text-[24px] font-black ${s.user_id === userId ? 'bg-[#ffd13a]/25 ring-2 ring-[#ffd13a]' : 'bg-black/30'}`}>
+                        <li key={s.user_id} className={`flex items-center gap-4 rounded-2xl px-4 py-1.5 font-display tx-24 font-black ${s.user_id === userId ? 'bg-[#ffd13a]/25 ring-2 ring-[#ffd13a]' : 'bg-black/30'}`}>
                           <span className="w-8 text-[#ffe14d]">{s.rank === 1 ? '👑' : s.rank}</span>
                           <Avatar name={s.name} avatar={s.avatar} userId={s.user_id} size={40} rim={false} />
                           <span className="flex-1 truncate">{s.name}</span>
-                          <span className="text-[18px] text-white/60">banked {s.banker_rounds}</span>
+                          <span className="tx-18 text-white/60">banked {s.banker_rounds}</span>
                           <span className={tone(num(s.net))}>{signed(num(s.net))}</span>
                         </li>
                       ))}
@@ -727,7 +727,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
                   </>
                 );
               })()}
-              <button type="button" onClick={onLobby} className="lx-tile mt-6 h-[76px] rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-10 font-display text-[30px] font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
+              <button type="button" onClick={onLobby} className="lx-tile mt-6 h-[76px] rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-10 font-display tx-30 font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
                 Back to Lobby
               </button>
             </div>
@@ -736,7 +736,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
       )}
 
       {toast && (
-        <div role="alert" className={`absolute left-1/2 top-[120px] z-50 -translate-x-1/2 whitespace-nowrap rounded-full border-4 px-8 py-3 font-display text-[26px] font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`}>
+        <div role="alert" className={`absolute left-1/2 top-[120px] z-50 -translate-x-1/2 whitespace-nowrap rounded-full border-4 px-8 py-3 font-display tx-26 font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`}>
           {toast.text}
         </div>
       )}
@@ -745,23 +745,23 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
         <div className="absolute inset-0 z-[45] flex items-center justify-center bg-black/55" onClick={() => setPanel(null)}>
           <div role="dialog" aria-label={{ settings: 'Settings', help: 'How to play', leave: 'Leave table' }[panel]} onClick={(e) => e.stopPropagation()} className="lx-gold relative w-[900px] rounded-[40px] p-[10px] shadow-[0_12px_0_#7a3e00]">
             <div className="max-h-[840px] overflow-y-auto rounded-[32px] bg-gradient-to-b from-[#8f1015] to-[#3a0204] p-8 text-white">
-              <button type="button" aria-label="Close" onClick={() => setPanel(null)} className="absolute right-6 top-6 flex h-[60px] w-[60px] items-center justify-center rounded-full border-4 border-[#ffc531] bg-gradient-to-b from-[#ff6b6b] to-[#c0101a] font-display text-[30px] font-black">
+              <button type="button" aria-label="Close" onClick={() => setPanel(null)} className="absolute right-6 top-6 flex h-[60px] w-[60px] items-center justify-center rounded-full border-4 border-[#ffc531] bg-gradient-to-b from-[#ff6b6b] to-[#c0101a] font-display tx-30 font-black">
                 ✕
               </button>
               {panel === 'settings' && (
                 <div className="space-y-5">
-                  <h2 className="font-display text-[40px] font-black">Settings</h2>
-                  <button type="button" role="switch" aria-checked={soundOn} onClick={() => savePrefs({ sfx: !soundOn })} className="flex w-full items-center justify-between rounded-2xl bg-black/30 px-6 py-4 font-display text-[28px] font-black">
+                  <h2 className="font-display tx-40 font-black">Settings</h2>
+                  <button type="button" role="switch" aria-checked={soundOn} onClick={() => savePrefs({ sfx: !soundOn })} className="flex w-full items-center justify-between rounded-2xl bg-black/30 px-6 py-4 font-display tx-28 font-black">
                     Sound <span className={soundOn ? 'text-[#7dffa0]' : 'text-white/50'}>{soundOn ? 'ON' : 'OFF'}</span>
                   </button>
-                  <Link href="/settings/" className="block rounded-2xl bg-black/30 px-6 py-4 font-display text-[28px] font-black">
+                  <Link href="/settings/" className="block rounded-2xl bg-black/30 px-6 py-4 font-display tx-28 font-black">
                     More settings ›
                   </Link>
                 </div>
               )}
               {panel === 'help' && (
-                <div className="space-y-3 text-[22px] leading-snug">
-                  <h2 className="font-display text-[40px] font-black">{table.game_mode === 'banker' ? 'Banker Mode' : 'Round Bank'} · 12 rounds</h2>
+                <div className="space-y-3 tx-22 leading-snug">
+                  <h2 className="font-display tx-40 font-black">{table.game_mode === 'banker' ? 'Banker Mode' : 'Round Bank'} · 12 rounds</h2>
                   <p>Four players, 12 rounds. {table.game_mode === 'banker' ? 'The lobby creator banks while they can cover the table.' : 'The banker turn passes clockwise each round.'} To bank you need at least <b className="text-[#ffe14d]">{fmt(num(table.room.banker_reserve))} Chips</b> (6× the biggest bet); anyone below that is skipped and the next player clockwise banks.</p>
                   <p>
                     Bets are the table&apos;s chips only: <b className="text-[#ffe14d]">{chipsList.map(fmt).join(' / ')} Chips</b> (from the {fmt(minEntry)}-Chip Minimum Entry). The banker places no bet and covers everyone else&apos;s.
@@ -771,10 +771,10 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
               )}
               {panel === 'leave' && (
                 <div className="space-y-6 text-center">
-                  <h2 className="font-display text-[40px] font-black">Leave the table?</h2>
-                  <p role={leaveAllowed ? undefined : 'alert'} className="text-[24px] text-white/85">{leaveAllowed ? (matchOver ? 'The match is over.' : 'You can leave now, before pressing READY. Any bet you placed is returned, and the match continues for the others.') : leaveReason}</p>
+                  <h2 className="font-display tx-40 font-black">Leave the table?</h2>
+                  <p role={leaveAllowed ? undefined : 'alert'} className="tx-24 text-white/85">{leaveAllowed ? (matchOver ? 'The match is over.' : 'You can leave now, before pressing READY. Any bet you placed is returned, and the match continues for the others.') : leaveReason}</p>
                   <div className="flex justify-center gap-4">
-                    <button type="button" onClick={() => setPanel(null)} className="h-[72px] rounded-full border-4 border-white/60 bg-black/30 px-8 font-display text-[28px] font-black">
+                    <button type="button" onClick={() => setPanel(null)} className="h-[72px] rounded-full border-4 border-white/60 bg-black/30 px-8 font-display tx-28 font-black">
                       Stay
                     </button>
                     <button
@@ -791,7 +791,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
                           setBusy(false);
                         }
                       }}
-                      className="h-[72px] rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-8 font-display text-[28px] font-black text-[#4a1d00] disabled:opacity-50"
+                      className="h-[72px] rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-8 font-display tx-28 font-black text-[#4a1d00] disabled:opacity-50"
                     >
                       Leave
                     </button>
@@ -805,7 +805,7 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
 
       {/* Entry transition from the lobby: fades away once the table is on screen */}
       <div className={`pointer-events-none absolute inset-0 z-[70] flex items-center justify-center bg-[#2a0204] transition-opacity duration-700 ${entered ? 'opacity-0' : 'opacity-100'}`} aria-hidden={entered}>
-        <span className="font-display text-[44px] font-black text-[#ffe14d]">Entering the table…</span>
+        <span className="font-display tx-44 font-black text-[#ffe14d]">Entering the table…</span>
       </div>
     </LandscapeStage>
   );

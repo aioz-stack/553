@@ -180,12 +180,12 @@ export function RevealBanner({ plan, now, onSkip }: { plan: RevealPlan; now: num
       {title && (
         <div key={`${title}${sub}`} role="status" aria-label="Reveal" className="rv-banner lx-gold absolute left-[880px] top-[440px] z-[9] w-[320px] rounded-[30px] p-[5px] shadow-[0_8px_0_#7a3e00]">
           <div className="flex flex-col items-center rounded-[25px] bg-gradient-to-b from-[#5a0609] to-[#2a0204] px-4 py-2 text-center font-display font-black leading-tight">
-            <span className={`${title.length > 8 ? 'text-[28px]' : 'text-[44px]'} text-[#ffe14d] drop-shadow-[0_3px_0_#3a0204]`}>{title}</span>
-            <span className={`${sub === 'RESULT' ? 'text-[30px] text-white' : 'text-[22px] text-white/85'}`}>{sub}</span>
+            <span className={`${title.length > 8 ? 'tx-28' : 'tx-44'} text-[#ffe14d] drop-shadow-[0_3px_0_#3a0204]`}>{title}</span>
+            <span className={`${sub === 'RESULT' ? 'tx-30 text-white' : 'tx-22 text-white/85'}`}>{sub}</span>
           </div>
         </div>
       )}
-      <button type="button" onClick={onSkip} className="lx-tile absolute right-[30px] top-[640px] z-[9] h-[52px] rounded-full border-[3px] border-white/60 bg-black/40 px-5 font-display text-[20px] font-black text-white">
+      <button type="button" onClick={onSkip} className="lx-tile absolute right-[30px] top-[640px] z-[9] h-[52px] rounded-full border-[3px] border-white/60 bg-black/40 px-5 font-display tx-20 font-black text-white">
         Skip ▸▸
       </button>
     </>
@@ -318,7 +318,7 @@ function Bomb({ fx }: { fx: Fx }) {
       {/* PUSOY! */}
       <div className="rv-pop absolute flex flex-col items-center" style={{ left: text.x - 280, top: text.y - 80, width: 560, animationDelay: '0.85s' }}>
         <CandyText text="PUSOY!" width={560} height={140} size={124} stroke="#7a0a00" fill={['#fff6a8', '#ffb21f', '#ff5a1f']} />
-        <span className="-mt-2 rounded-full bg-black/70 px-4 py-1 font-display text-[26px] font-black text-[#ff9aa8]">Lost all three lines · 2× bet · −{fmt(fx.amount)} Gold</span>
+        <span className="-mt-2 rounded-full bg-black/70 px-4 py-1 font-display tx-26 font-black text-[#ff9aa8]">Lost all three lines · 2× bet · −{fmt(fx.amount)} Gold</span>
       </div>
     </div>
   );
@@ -376,7 +376,7 @@ function Zap({ fx }: { fx: Fx }) {
       </div>
       <div className="rv-pop absolute flex flex-col items-center" style={{ left: Math.min(Math.max(at.x + 60, 40), 900), top: Math.max(at.y - 250, 40), width: 640, animationDelay: '0.45s' }}>
         <CandyText text="ARAYYY KOOOO!" width={640} height={120} size={84} stroke="#3a0a6b" fill={['#ffffff', '#ffe14d', '#ffa514']} />
-        <span className="-mt-1 rounded-full bg-black/70 px-4 py-1 font-display text-[26px] font-black text-[#ff9aa8]">Misplaced cards · 2× bet penalty · −{fmt(fx.amount)} Gold</span>
+        <span className="-mt-1 rounded-full bg-black/70 px-4 py-1 font-display tx-26 font-black text-[#ff9aa8]">Misplaced cards · 2× bet penalty · −{fmt(fx.amount)} Gold</span>
       </div>
     </div>
   );

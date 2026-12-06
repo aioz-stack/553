@@ -243,7 +243,7 @@ export default function ArrangeHands({
               </GameButton>
             </div>
           )}
-          <p className="mt-1 text-[11px] text-white/70">Declaring locks your cards. The server re-checks your 13 cards before accepting.</p>
+          <p className="mt-1 text-[12px] text-white/70">Declaring locks your cards. The server re-checks your 13 cards before accepting.</p>
         </div>
       )}
 
@@ -265,8 +265,8 @@ export default function ArrangeHands({
               }`}
             >
               <div className="flex w-16 shrink-0 flex-col items-center">
-                <span className="rounded-full bg-gradient-to-b from-felt-400 to-felt-700 px-2 py-0.5 font-display text-[11px] font-black uppercase text-white shadow">{label}</span>
-                <span className="mt-1 text-[10px] font-bold text-white/60">
+                <span className="rounded-full bg-gradient-to-b from-felt-400 to-felt-700 px-2 py-0.5 font-display text-[12px] font-black uppercase text-white shadow">{label}</span>
+                <span className="mt-1 text-[12px] font-bold text-white/60">
                   {rows[key].length}/{size}
                 </span>
               </div>
@@ -289,7 +289,7 @@ export default function ArrangeHands({
                 ))}
               </div>
               {preview?.labels[key] && (
-                <span className="absolute -top-2 right-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-2 py-0.5 font-display text-[10px] font-black text-night-900 shadow">
+                <span className="absolute -top-2 right-2 rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-2 py-0.5 font-display text-[12px] font-black text-night-900 shadow">
                   {preview.labels[key]}
                 </span>
               )}
@@ -339,7 +339,7 @@ export default function ArrangeHands({
           ))}
           {hand.length === 0 && <p className="py-3 text-sm font-bold text-mint-400">All cards placed — submit when ready!</p>}
         </div>
-        <p className="mt-1 text-center text-[10px] text-white/45">Tip: drag cards onto a lane, between lanes, or back here.</p>
+        <p className="mt-1 text-center text-[12px] text-white/45">Tip: drag cards onto a lane, between lanes, or back here.</p>
       </div>
 
       <GameButton tone={complete && !foulBlocked ? 'green' : 'glass'} size="lg" className="mt-3 w-full" onClick={submit} disabled={!complete || busy || foulBlocked}>

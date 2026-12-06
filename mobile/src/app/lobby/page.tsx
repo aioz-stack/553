@@ -39,7 +39,7 @@ function TopIcon({ label, onClick, href, badge, children }: { label: string; onC
   const inner = (
     <>
       {children}
-      {!!badge && <span className="absolute -right-1 -top-1 flex h-[34px] min-w-[34px] items-center justify-center rounded-full border-[3px] border-white bg-[#e0262f] px-1 font-display text-[18px] font-black text-white">{badge > 9 ? '9+' : badge}</span>}
+      {!!badge && <span className="absolute -right-1 -top-1 flex h-[34px] min-w-[34px] items-center justify-center rounded-full border-[3px] border-white bg-[#e0262f] px-1 font-display tx-18 font-black text-white">{badge > 9 ? '9+' : badge}</span>}
     </>
   );
   return href ? (
@@ -57,7 +57,7 @@ function SideItem({ label, onClick, href, children }: { label: string; onClick?:
   const body = (
     <>
       <span className="flex h-[78px] items-center justify-center">{children}</span>
-      <span className="font-display text-[22px] font-black text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.6)]">{label}</span>
+      <span className="font-display tx-22 font-black text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.6)]">{label}</span>
     </>
   );
   const cls = 'lx-tile flex w-full flex-col items-center py-2';
@@ -120,16 +120,16 @@ function LobbyCrest() {
 function StatusCell({ lobby, onJoin, busy }: { lobby: LobbySummary; onJoin: () => void; busy: boolean }) {
   if (lobby.is_mine) {
     return (
-      <CandyButton tone="green" onClick={onJoin} className="h-[48px] w-[170px] text-[24px]">
+      <CandyButton tone="green" onClick={onJoin} className="h-[48px] w-[170px] tx-24">
         ▶ Return
       </CandyButton>
     );
   }
   if (!lobby.can_join) {
-    return <span className="inline-flex h-[48px] w-[170px] items-center justify-center rounded-full border-[3px] border-white/25 bg-black/35 font-display text-[22px] font-black text-white/70">{lobby.status === 'in_game' ? 'In Game' : lobby.status === 'full' ? 'Full' : 'Closed'}</span>;
+    return <span className="inline-flex h-[48px] w-[170px] items-center justify-center rounded-full border-[3px] border-white/25 bg-black/35 font-display tx-22 font-black text-white/70">{lobby.status === 'in_game' ? 'In Game' : lobby.status === 'full' ? 'Full' : 'Closed'}</span>;
   }
   return (
-    <CandyButton tone="gold" onClick={onJoin} disabled={busy} label={`Join ${lobby.name}`} className="h-[48px] w-[170px] text-[26px]">
+    <CandyButton tone="gold" onClick={onJoin} disabled={busy} label={`Join ${lobby.name}`} className="h-[48px] w-[170px] tx-26">
       ▶ Join
     </CandyButton>
   );
@@ -311,14 +311,14 @@ export default function MultiplayerLobby() {
             <span className="block overflow-hidden rounded-full border-2 border-white/70">
               <Avatar name={name} avatar={user?.avatar} userId={user?.id} size={110} rim={false} />
             </span>
-            <span className="absolute -bottom-1 -right-1 flex h-[38px] w-[38px] items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] text-[18px] text-[#4a1d00]" aria-hidden="true">
+            <span className="absolute -bottom-1 -right-1 flex h-[38px] w-[38px] items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] tx-18 text-[#4a1d00]" aria-hidden="true">
               ✎
             </span>
           </button>
           <div className="leading-tight">
-            <p className="max-w-[300px] truncate font-display text-[36px] font-black text-white drop-shadow-[0_3px_0_rgb(0_0_0/0.6)]">{name}</p>
-            <p className="font-display text-[24px] font-black text-[#ffe14d]">ID: {user?.id ?? '…'}</p>
-            {user?.level && <span className="mt-1 inline-block rounded-full border-2 border-[#9cf08a] bg-gradient-to-b from-[#3fd04f] to-[#138a24] px-3 font-display text-[20px] font-black text-white">Lv. {user.level.level}</span>}
+            <p className="max-w-[300px] truncate font-display tx-36 font-black text-white drop-shadow-[0_3px_0_rgb(0_0_0/0.6)]">{name}</p>
+            <p className="font-display tx-24 font-black text-[#ffe14d]">ID: {user?.id ?? '…'}</p>
+            {user?.level && <span className="mt-1 inline-block rounded-full border-2 border-[#9cf08a] bg-gradient-to-b from-[#3fd04f] to-[#138a24] px-3 font-display tx-20 font-black text-white">Lv. {user.level.level}</span>}
           </div>
         </div>
 
@@ -326,7 +326,7 @@ export default function MultiplayerLobby() {
           <div className="flex h-full items-center gap-3 rounded-full bg-gradient-to-b from-[#5a0609] to-[#2a0204] pl-4 pr-2">
             <ChipMark size={56} />
             {/* Display only: no (+), no tap action. */}
-            <span className="flex-1 cursor-default select-none pr-[58px] text-center font-display text-[38px] font-black text-white" aria-label="Chips balance">
+            <span className="flex-1 cursor-default select-none pr-[58px] text-center font-display tx-38 font-black text-white" aria-label="Chips balance">
               {balance !== undefined ? fmtChips(Math.floor(balance)) : '…'}
             </span>
           </div>
@@ -336,7 +336,7 @@ export default function MultiplayerLobby() {
         <div className="lx-gold absolute left-[1060px] top-[22px] z-10 h-[78px] w-[290px] rounded-full p-[5px] shadow-[0_6px_0_#7a3e00]" role="group" aria-label={`Keys wallet: ${keyCount !== undefined ? Math.floor(keyCount) : '…'}`}>
           <div className="flex h-full items-center gap-3 rounded-full bg-gradient-to-b from-[#5a1a9a] to-[#24074a] pl-4 pr-2">
             <KeyIcon size={52} />
-            <span className="flex-1 cursor-default select-none pr-[20px] text-center font-display text-[38px] font-black text-white" aria-label="Keys balance">
+            <span className="flex-1 cursor-default select-none pr-[20px] text-center font-display tx-38 font-black text-white" aria-label="Keys balance">
               {keyCount !== undefined ? fmtChips(Math.floor(keyCount)) : '…'}
             </span>
           </div>
@@ -379,7 +379,7 @@ export default function MultiplayerLobby() {
               <path d="M24 20 H37 M31 14 L37 20 L31 26" fill="none" stroke="#4a1d00" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <span className="font-display text-[22px] font-black leading-none drop-shadow-[0_2px_0_rgb(0_0_0/0.6)]">Leave Multiplayer Lobby</span>
+          <span className="font-display tx-22 font-black leading-none drop-shadow-[0_2px_0_rgb(0_0_0/0.6)]">Leave Multiplayer Lobby</span>
           <svg viewBox="0 0 24 24" className="h-6 w-6 text-[#ffe14d]" aria-hidden="true">
             <path d="M5 12 H18 M13 7 L18 12 L13 17" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -443,7 +443,7 @@ export default function MultiplayerLobby() {
                 setTab(t);
                 setPage(1);
               }}
-              className={`lx-tile flex h-[62px] items-center gap-2 rounded-[18px] border-[4px] px-6 font-display text-[26px] font-black ${tab === t ? 'border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] to-[#e08a00] text-[#4a1d00] shadow-[0_5px_0_#8a4a00]' : 'border-[#d9a441] bg-gradient-to-b from-[#6a1218] to-[#33060a] text-[#ffe9b0] shadow-[0_5px_0_#1a0204]'}`}
+              className={`lx-tile flex h-[62px] items-center gap-2 rounded-[18px] border-[4px] px-6 font-display tx-26 font-black ${tab === t ? 'border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] to-[#e08a00] text-[#4a1d00] shadow-[0_5px_0_#8a4a00]' : 'border-[#d9a441] bg-gradient-to-b from-[#6a1218] to-[#33060a] text-[#ffe9b0] shadow-[0_5px_0_#1a0204]'}`}
             >
               {t === 'private' ? <Lock size={26} /> : t === 'public' ? <People size={24} color={tab === t ? '#4a1d00' : '#ffe9b0'} /> : <span aria-hidden="true">▦</span>}
               {text}
@@ -456,7 +456,7 @@ export default function MultiplayerLobby() {
               <circle cx="10" cy="10" r="7" stroke="#ffe9b0" strokeWidth="2.6" fill="none" />
               <path d="M15 15 L21 21" stroke="#ffe9b0" strokeWidth="2.6" strokeLinecap="round" />
             </svg>
-            <input aria-label="Search lobby ID or name" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search lobby ID or name…" className="h-[62px] w-[380px] rounded-full border-[4px] border-[#d9a441] bg-[#1d0306]/90 pl-14 pr-5 text-[22px] font-bold text-white outline-none placeholder:text-white/45 focus:border-[#ffe14d]" />
+            <input aria-label="Search lobby ID or name" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search lobby ID or name…" className="h-[62px] w-[380px] rounded-full border-[4px] border-[#d9a441] bg-[#1d0306]/90 pl-14 pr-5 tx-22 font-bold text-white outline-none placeholder:text-white/45 focus:border-[#ffe14d]" />
           </div>
           <button
             type="button"
@@ -477,8 +477,8 @@ export default function MultiplayerLobby() {
 
         {/* ---- lobby table ---- */}
         <div className="lx-gold absolute left-[190px] top-[462px] z-10 h-[338px] w-[1390px] rounded-[34px] p-[6px] shadow-[0_8px_0_#5a2a00]">
-          <div className="h-full rounded-[28px] bg-gradient-to-b from-[#5a0c18]/95 to-[#2a0410]/95 px-4 py-2">
-            <div className="grid grid-cols-[2.6fr_1.5fr_1.1fr_1.25fr_0.8fr_0.95fr_1.15fr_1.25fr] items-center border-b-2 border-[#ffc531]/40 pb-1 text-center font-display text-[22px] font-black text-[#ffe9b0]">
+          <div className="flex h-full flex-col rounded-[28px] bg-gradient-to-b from-[#5a0c18]/95 to-[#2a0410]/95 px-4 py-2">
+            <div className="grid shrink-0 grid-cols-[2.6fr_1.5fr_1.1fr_1.25fr_0.8fr_0.95fr_1.15fr_1.25fr] items-center border-b-2 border-[#ffc531]/40 pb-1 text-center font-display tx-22 font-black text-[#ffe9b0]">
               <span className="text-left pl-4">Lobby Name</span>
               <span>Game Type</span>
               <span>Bet</span>
@@ -489,33 +489,34 @@ export default function MultiplayerLobby() {
               <span>Status</span>
             </div>
             {loading && !list ? (
-              <p className="py-20 text-center font-display text-[30px] font-black text-white/80" role="status">
+              <p className="py-20 text-center font-display tx-30 font-black text-white/80" role="status">
                 Loading lobbies…
               </p>
             ) : rows.length === 0 ? (
               <div className="flex flex-col items-center gap-4 py-12 text-center" role="status">
-                <p className="font-display text-[30px] font-black text-white">{query ? `No lobby matches “${query}”.` : 'No open lobbies yet.'}</p>
-                <CandyButton tone="purple" onClick={() => setPanel('create')} className="h-[70px] w-[340px] text-[30px]">
+                <p className="font-display tx-30 font-black text-white">{query ? `No lobby matches “${query}”.` : 'No open lobbies yet.'}</p>
+                <CandyButton tone="purple" onClick={() => setPanel('create')} className="h-[70px] w-[340px] tx-30">
                   Create one!
                 </CandyButton>
               </div>
             ) : (
-              <ul aria-label="Lobbies">
+              // The rows scroll inside the table when larger (phone-sized) text makes a page taller than the frame.
+              <ul aria-label="Lobbies" className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 {rows.map((l) => (
-                  <li key={l.id} className="grid h-[56px] grid-cols-[2.6fr_1.5fr_1.1fr_1.25fr_0.8fr_0.95fr_1.15fr_1.25fr] items-center border-b border-white/10 text-center font-display text-[24px] font-black text-white last:border-0" aria-label={`${l.name}, ${l.players} of 4 players`}>
+                  <li key={l.id} className="grid min-h-[56px] py-1 grid-cols-[2.6fr_1.5fr_1.1fr_1.25fr_0.8fr_0.95fr_1.15fr_1.25fr] items-center border-b border-white/10 text-center font-display tx-24 font-black text-white last:border-0" aria-label={`${l.name}, ${l.players} of 4 players`}>
                     <span className="flex items-center gap-3 pl-3 text-left">
                       <svg viewBox="0 0 40 30" className="h-[30px] w-[40px] shrink-0" aria-hidden="true">
                         <path d="M3 26 L1 6 L12 15 L20 2 L28 15 L39 6 L37 26Z" fill="#ffd34d" stroke="#8a4a00" strokeWidth="1.6" strokeLinejoin="round" />
                       </svg>
                       <span className="min-w-0 leading-tight">
                         <span className="block truncate">{l.name}</span>
-                        <span className="block text-[16px] text-[#ffe9b0]/80">
+                        <span className="block txs-16 text-[#ffe9b0]/80">
                           ID {l.lobby_id}
                         </span>
                       </span>
                     </span>
                     {/* The game mode the creator chose (server label: Round Bank / Banker Mode). */}
-                    <span aria-label="Game Type" className={`mx-auto whitespace-nowrap rounded-full border-[3px] px-3 py-0.5 text-[19px] ${l.game_mode === 'banker' ? 'border-[#ffc531] bg-gradient-to-b from-[#8a5a0a] to-[#3a2402] text-[#ffe14d]' : 'border-[#ff8a9a] bg-gradient-to-b from-[#a3122a] to-[#4a0612] text-white'}`}>
+                    <span aria-label="Game Type" className={`mx-auto whitespace-nowrap rounded-full border-[3px] px-3 py-0.5 tx-19 ${l.game_mode === 'banker' ? 'border-[#ffc531] bg-gradient-to-b from-[#8a5a0a] to-[#3a2402] text-[#ffe14d]' : 'border-[#ff8a9a] bg-gradient-to-b from-[#a3122a] to-[#4a0612] text-white'}`}>
                       {l.game_mode_label}
                     </span>
                     {/* The lobby's three bets (e.g. 20/30/40). */}
@@ -529,7 +530,7 @@ export default function MultiplayerLobby() {
                         <ChipMark size={28} />
                         {fmtChips(l.min_entry)}
                       </span>
-                      {l.key_fee > 0 && <span className="text-[16px] text-[#ffe14d]">{keysLabel(l.key_fee)}</span>}
+                      {l.key_fee > 0 && <span className="txs-16 text-[#ffe14d]">{keysLabel(l.key_fee)}</span>}
                     </span>
                     <span>{l.preparation_seconds}s</span>
                     <span className="flex items-center justify-center gap-2">
@@ -537,7 +538,7 @@ export default function MultiplayerLobby() {
                       {l.players}/{l.max_players}
                     </span>
                     <span>
-                      <TypeBadge type={l.type} className="text-[19px]" />
+                      <TypeBadge type={l.type} className="tx-19" />
                     </span>
                     <span className="flex justify-center">
                       <StatusCell lobby={l} busy={busy} onJoin={() => join(l)} />
@@ -558,11 +559,11 @@ export default function MultiplayerLobby() {
                 ['‹', 'Previous page', page - 1],
               ] as Array<[string, string, number]>
             ).map(([t, label, p]) => (
-              <button key={label} type="button" aria-label={label} disabled={page <= 1} onClick={() => setPage(p)} className="lx-tile h-[62px] w-[86px] rounded-full border-[4px] border-[#d9a441] bg-gradient-to-b from-[#6a1218] to-[#33060a] font-display text-[34px] font-black text-[#ffe9b0] disabled:opacity-40">
+              <button key={label} type="button" aria-label={label} disabled={page <= 1} onClick={() => setPage(p)} className="lx-tile h-[62px] w-[86px] rounded-full border-[4px] border-[#d9a441] bg-gradient-to-b from-[#6a1218] to-[#33060a] font-display tx-34 font-black text-[#ffe9b0] disabled:opacity-40">
                 {t}
               </button>
             ))}
-            <span className="flex h-[62px] items-center rounded-full border-[4px] border-[#d9a441] bg-[#1d0306] px-8 font-display text-[28px] font-black text-white" aria-live="polite">
+            <span className="flex h-[62px] items-center rounded-full border-[4px] border-[#d9a441] bg-[#1d0306] px-8 font-display tx-28 font-black text-white" aria-live="polite">
               Page <span className="mx-2 text-[#ffe14d]">{page}</span> of {pages}
             </span>
             {(
@@ -571,7 +572,7 @@ export default function MultiplayerLobby() {
                 ['»', 'Last page', pages],
               ] as Array<[string, string, number]>
             ).map(([t, label, p]) => (
-              <button key={label} type="button" aria-label={label} disabled={page >= pages} onClick={() => setPage(p)} className="lx-tile h-[62px] w-[86px] rounded-full border-[4px] border-[#ffc2c2] bg-gradient-to-b from-[#ff6b5c] to-[#b3121a] font-display text-[34px] font-black text-white disabled:opacity-40">
+              <button key={label} type="button" aria-label={label} disabled={page >= pages} onClick={() => setPage(p)} className="lx-tile h-[62px] w-[86px] rounded-full border-[4px] border-[#ffc2c2] bg-gradient-to-b from-[#ff6b5c] to-[#b3121a] font-display tx-34 font-black text-white disabled:opacity-40">
                 {t}
               </button>
             ))}
@@ -581,12 +582,12 @@ export default function MultiplayerLobby() {
         {/* You are already in a lobby that is not on this page — or seated at another table, which
             blocks joining a lobby until you leave it: a way back either way. */}
         {myLobby && !rows.some((r) => r.id === myLobby) && (
-          <button type="button" onClick={() => goTo(myLobby)} className="absolute bottom-[24px] left-[24px] z-20 rounded-full border-4 border-[#4ee36b] bg-[#0f2a1c]/95 px-6 py-2 font-display text-[22px] font-black text-white">
+          <button type="button" onClick={() => goTo(myLobby)} className="absolute bottom-[24px] left-[24px] z-20 rounded-full border-4 border-[#4ee36b] bg-[#0f2a1c]/95 px-6 py-2 font-display tx-22 font-black text-white">
             You are in a lobby — tap to return
           </button>
         )}
         {otherTable && (
-          <button type="button" onClick={() => router.push(`/play/?table=${otherTable}`)} className="absolute bottom-[24px] left-[24px] z-20 max-w-[480px] rounded-[22px] border-4 border-[#ffd34d] bg-[#3a2a02]/95 px-5 py-2 text-left font-display text-[20px] font-black leading-tight text-white">
+          <button type="button" onClick={() => router.push(`/play/?table=${otherTable}`)} className="absolute bottom-[24px] left-[24px] z-20 max-w-[480px] rounded-[22px] border-4 border-[#ffd34d] bg-[#3a2a02]/95 px-5 py-2 text-left font-display tx-20 font-black leading-tight text-white">
             You have a seat at another table — tap to go there (leave it to join a lobby)
           </button>
         )}
@@ -607,7 +608,7 @@ export default function MultiplayerLobby() {
         {joinFor && <JoinLobbyModal lobby={joinFor} chips={balance} keys={keyCount} onClose={() => setJoinFor(null)} onJoin={(pw) => confirmJoin(joinFor, pw)} />}
 
         {toast && (
-          <div role="alert" className={`absolute left-1/2 top-[150px] z-[60] -translate-x-1/2 whitespace-nowrap rounded-full border-4 px-8 py-3 font-display text-[26px] font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`}>
+          <div role="alert" className={`absolute left-1/2 top-[150px] z-[60] -translate-x-1/2 whitespace-nowrap rounded-full border-4 px-8 py-3 font-display tx-26 font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`}>
             {toast.text}
           </div>
         )}
@@ -623,15 +624,15 @@ function LeaveLobbyConfirm({ lobby, busy, onCancel, onLeave }: { lobby: LobbyDet
   const effect = others === 0 ? 'You are the only player, so the lobby will close.' : lobby.is_owner ? `Ownership passes to the next player, and the other ${others === 1 ? 'player is' : `${others} players are`} told right away.` : `The other ${others === 1 ? 'player is' : `${others} players are`} told right away.`;
   return (
     <Modal title="Leave Lobby?" onClose={onCancel} width={760}>
-      <p className="text-center font-display text-[28px] font-black text-[#ffe9b0]">
+      <p className="text-center font-display tx-28 font-black text-[#ffe9b0]">
         {lobby.name} <span className="text-white/60">· ID {lobby.lobby_id}</span>
       </p>
-      <p className="mt-3 text-center text-[24px] font-bold text-white/85">Leaving the Multiplayer Lobby also removes you from this lobby. {effect}</p>
+      <p className="mt-3 text-center tx-24 font-bold text-white/85">Leaving the Multiplayer Lobby also removes you from this lobby. {effect}</p>
       <div className="mt-7 flex justify-center gap-6">
-        <CandyButton tone="dark" onClick={onCancel} className="h-[78px] w-[240px] text-[30px]">
+        <CandyButton tone="dark" onClick={onCancel} className="h-[78px] w-[240px] tx-30">
           Stay
         </CandyButton>
-        <CandyButton tone="gold" onClick={onLeave} disabled={busy} className="h-[78px] w-[300px] text-[30px]">
+        <CandyButton tone="gold" onClick={onLeave} disabled={busy} className="h-[78px] w-[300px] tx-30">
           {busy ? 'Leaving…' : 'Leave Lobby'}
         </CandyButton>
       </div>
@@ -678,7 +679,7 @@ function JoinLobbyModal({ lobby, chips, keys, onClose, onJoin }: { lobby: LobbyS
 
   return (
     <Modal title="Join Lobby" onClose={onClose} width={760}>
-      <p className="mb-4 text-center font-display text-[28px] font-black text-[#ffe9b0]">
+      <p className="mb-4 text-center font-display tx-28 font-black text-[#ffe9b0]">
         {lobby.name} <span className="text-white/60">· ID {lobby.lobby_id} · Round Bank</span>
       </p>
       <form
@@ -695,15 +696,15 @@ function JoinLobbyModal({ lobby, chips, keys, onClose, onJoin }: { lobby: LobbyS
           </div>
         )}
         {(error || problem) && (
-          <p role="alert" className="mt-3 text-center text-[22px] font-bold text-[#ff9aa8]">
+          <p role="alert" className="mt-3 text-center tx-22 font-bold text-[#ff9aa8]">
             {error ?? problem}
           </p>
         )}
         <div className="mt-6 flex justify-center gap-6">
-          <CandyButton tone="dark" onClick={onClose} className="h-[78px] w-[240px] text-[30px]">
+          <CandyButton tone="dark" onClick={onClose} className="h-[78px] w-[240px] tx-30">
             Cancel
           </CandyButton>
-          <CandyButton tone="gold" type="submit" disabled={busy || !!problem} className="h-[78px] w-[340px] text-[30px]">
+          <CandyButton tone="gold" type="submit" disabled={busy || !!problem} className="h-[78px] w-[340px] tx-30">
             {busy ? 'Joining…' : '▶ Confirm Join'}
           </CandyButton>
         </div>

@@ -35,17 +35,17 @@ export const SPOT: Record<Spot, { panel: { x: number; y: number; w: number; h: n
 
 /** Card size in a panel: smaller for opponents, larger for you. */
 const CARD: Record<'small' | 'large', { w: number; h: number; f: number; step: number }> = {
-  small: { w: 38, h: 54, f: 13, step: 41 },
+  small: { w: 38, h: 54, f: 13, step: 38 },
   large: { w: 54, h: 76, f: 18, step: 57 },
 };
 
 export function OutcomePill({ v }: { v: number }) {
   const [txt, cls] = v > 0 ? ['WIN', 'from-[#3fe06e] to-[#0f8a34] border-[#b8ffcb]'] : v < 0 ? ['LOSE', 'from-[#ff5a6e] to-[#b3121a] border-[#ffc2c8]'] : ['TIE', 'from-[#9a9aa6] to-[#5a5a66] border-white/60'];
-  return <span className={`rounded-full border-2 bg-gradient-to-b px-3 py-[1px] font-display text-[14px] font-black leading-tight text-white shadow-[0_2px_0_rgb(0_0_0/0.35)] ${cls}`}>{txt}</span>;
+  return <span className={`whitespace-nowrap rounded-full border-2 bg-gradient-to-b px-2.5 py-[2px] font-display txs-14 font-black leading-none text-white shadow-[0_2px_0_rgb(0_0_0/0.35)] ${cls}`}>{txt}</span>;
 }
 
 export function RankPill({ text }: { text: string }) {
-  return <span className="whitespace-nowrap rounded-full border-2 border-[#ffc531] bg-gradient-to-b from-[#2a1406] to-[#0d0602] px-2.5 py-[1px] font-display text-[14px] font-black leading-tight text-[#ffe14d]">{text}</span>;
+  return <span className="whitespace-nowrap rounded-full border-2 border-[#ffc531] bg-gradient-to-b from-[#2a1406] to-[#0d0602] px-2 py-[2px] font-display txs-14 font-black leading-none text-[#ffe14d]">{text}</span>;
 }
 
 /** What to draw in a hand panel's three rows. */
@@ -92,7 +92,7 @@ export function HandRows({ cards, size, label }: { cards: PanelCards; size: 'sma
                 );
               })}
             </div>
-            <span className={`flex min-w-0 flex-col items-center gap-1 ${shown ? '' : 'invisible'}`}>
+            <span className={`flex min-w-0 flex-col items-center gap-0.5 ${shown ? '' : 'invisible'}`}>
               {cards.kind === 'rows' && cards.labels?.[lane] && <RankPill text={cards.labels[lane]} />}
               {cards.kind === 'rows' && cards.outcomes && <OutcomePill v={cards.outcomes[lane]} />}
             </span>
@@ -185,7 +185,7 @@ export function HandPanel({
   const avatarTile = (
     <div className={`relative rounded-[18px] p-[5px] ${banker ? 'bg-gradient-to-b from-[#fff3a0] to-[#e08a00] shadow-[0_0_24px_rgb(255_200_60/0.9)]' : 'lx-gold shadow-[0_6px_0_#7a3e00]'} ${glow ? 'tb-winner' : ''} ${offline ? 'grayscale' : ''}`}>
       <div className="overflow-hidden rounded-[13px] border-2 border-white/70">{avatar}</div>
-      {offline && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#3a0d14] px-2 font-display text-[13px] font-black text-[#ffb3bd]">OFFLINE</span>}
+      {offline && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#3a0d14] px-2 font-display tx-13 font-black text-[#ffb3bd]">OFFLINE</span>}
     </div>
   );
 
@@ -195,13 +195,13 @@ export function HandPanel({
       {s.avatar && (
         <div className="absolute z-10 flex w-[132px] flex-col items-center" style={{ left: s.avatar.x, top: s.avatar.y }} aria-label={seatLabel}>
           {banker && (
-            <span className="mb-1 flex items-center gap-1 rounded-full border-2 border-[#fff3a0] bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-2.5 font-display text-[15px] font-black text-[#4a1d00] shadow-[0_3px_0_#7a3e00]">
+            <span className="mb-1 flex items-center gap-1 rounded-full border-2 border-[#fff3a0] bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-2.5 font-display tx-15 font-black text-[#4a1d00] shadow-[0_3px_0_#7a3e00]">
               <CrownMark size={18} /> BANKER
             </span>
           )}
           {avatarTile}
-          <span className="mt-1 max-w-[150px] truncate rounded-full border-2 border-[#d9a441]/70 bg-gradient-to-b from-[#3a0a0c] to-[#1a0304] px-3 py-0.5 font-display text-[18px] font-black text-white">{name}</span>
-          {status && <span className="mt-0.5 whitespace-nowrap font-display text-[17px] font-black drop-shadow-[0_2px_0_rgb(0_0_0/0.6)]">{status}</span>}
+          <span className="mt-1 max-w-[176px] truncate rounded-full border-2 border-[#d9a441]/70 bg-gradient-to-b from-[#3a0a0c] to-[#1a0304] px-3 py-0.5 font-display txs-18 font-black text-white">{name}</span>
+          {status && <span className="mt-0.5 whitespace-nowrap font-display tx-17 font-black drop-shadow-[0_2px_0_rgb(0_0_0/0.6)]">{status}</span>}
         </div>
       )}
 
@@ -215,19 +215,18 @@ export function HandPanel({
           {!s.avatar && (
             <div className="flex shrink-0 flex-col items-center">
               {avatarTile}
-              <span className="mt-1 max-w-[170px] truncate font-display text-[18px] font-black text-white">{name}</span>
-              {status && <span className="whitespace-nowrap font-display text-[16px] font-black">{status}</span>}
+              <span className="mt-1 max-w-[170px] truncate font-display tx-18 font-black text-white">{name}</span>
+              {status && <span className="whitespace-nowrap font-display tx-16 font-black">{status}</span>}
             </div>
           )}
           {cards ? (
-            <div className="flex flex-col items-start gap-1">
-              <HandRows cards={cards} size={you ? 'large' : 'small'} label={you ? 'Your hand' : `${name}'s hand`} />
-              {extra}
-            </div>
+            <HandRows cards={cards} size={you ? 'large' : 'small'} label={you ? 'Your hand' : `${name}'s hand`} />
           ) : (
             <div className="min-w-0 flex-1">{children}</div>
           )}
         </div>
+        {/* Lucky Hand / misarranged tags: a ribbon across the panel's bottom edge, so they never push the rows out. */}
+        {cards && extra && <div className="absolute -bottom-[18px] left-1/2 z-[2] flex -translate-x-1/2 justify-center whitespace-nowrap">{extra}</div>}
       </div>
     </>
   );
@@ -242,7 +241,7 @@ export function BankerRibbon() {
         <span className="absolute -top-[26px]">
           <CrownMark size={44} />
         </span>
-        <span className="rounded-[14px] border-[3px] border-[#ffd34d] bg-gradient-to-b from-[#e3283c] to-[#7c0612] px-6 py-1 font-display text-[28px] font-black tracking-wide text-white shadow-[0_0_22px_rgb(255_200_60/0.7),0_5px_0_#4a0408]">BANKER (YOU)</span>
+        <span className="rounded-[14px] border-[3px] border-[#ffd34d] bg-gradient-to-b from-[#e3283c] to-[#7c0612] px-6 py-1 font-display tx-28 font-black tracking-wide text-white shadow-[0_0_22px_rgb(255_200_60/0.7),0_5px_0_#4a0408]">BANKER (YOU)</span>
       </div>
       <Laurel size={58} flip />
     </div>
@@ -260,13 +259,13 @@ export function TableCrest({ round, total, status }: { round: number; total: num
             <CrownMark size={50} />
           </span>
           <span className="bg-gradient-to-b from-[#fff4b8] via-[#f2c64a] to-[#b07a0e] bg-clip-text font-display text-[56px] font-black leading-none text-transparent drop-shadow-[0_3px_0_#5a2a00]">PUSOY</span>
-          <span className="-mt-1 rounded-[10px] border-[3px] border-[#ffd34d] bg-gradient-to-b from-[#1f8a4a] to-[#0b4a26] px-5 font-display text-[34px] font-black leading-tight text-white shadow-[0_4px_0_#06301a]">553</span>
+          <span className="-mt-1 rounded-[10px] border-[3px] border-[#ffd34d] bg-gradient-to-b from-[#1f8a4a] to-[#0b4a26] px-5 font-display tx-34 font-black leading-tight text-white shadow-[0_4px_0_#06301a]">553</span>
         </div>
         <Laurel size={72} flip />
       </div>
       <div key={`${round}/${total}`} className="sp-pop mt-2 flex items-center gap-2" aria-label="Round indicator">
         <span className="h-[3px] w-10 rounded-full bg-gradient-to-r from-transparent to-[#ffd34d]" />
-        <span className="rounded-full border-[3px] border-[#ffd34d] bg-gradient-to-b from-[#a3101c] to-[#4a0408] px-7 py-0.5 font-display text-[28px] font-black uppercase text-white shadow-[0_0_18px_rgb(255_200_60/0.55),0_4px_0_#2a0204]">
+        <span className="rounded-full border-[3px] border-[#ffd34d] bg-gradient-to-b from-[#a3101c] to-[#4a0408] px-7 py-0.5 font-display tx-28 font-black uppercase text-white shadow-[0_0_18px_rgb(255_200_60/0.55),0_4px_0_#2a0204]">
           Round <span className="text-[#ffe14d]">{Math.min(round, total)} / {total}</span>
         </span>
         <span className="h-[3px] w-10 rounded-full bg-gradient-to-l from-transparent to-[#ffd34d]" />

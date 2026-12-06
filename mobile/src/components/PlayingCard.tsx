@@ -16,8 +16,8 @@ export function sortCards(cards: string[], by: 'rank' | 'suit' = 'rank'): string
 }
 
 const SIZES = {
-  xs: 'h-10 w-7 text-[10px]',
-  sm: 'h-12 w-9 text-[11px]',
+  xs: 'h-10 w-7 tx-10',
+  sm: 'h-12 w-9 tx-11',
   md: 'h-[4.4rem] w-[3rem] text-sm',
   lg: 'h-24 w-16 text-base',
 };

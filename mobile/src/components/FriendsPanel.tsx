@@ -67,7 +67,7 @@ export default function FriendsPanel({ enabled }: { enabled: boolean }) {
       <header className="lx-gloss relative mb-3 flex items-center gap-3 rounded-[20px] bg-gradient-to-b from-[#5a2f63] to-[#2a1530] px-4 py-2 shadow-[inset_0_2px_0_rgb(255_255_255/0.2)]">
         <IconUsers className="lx-bob relative z-[4] h-11 w-11 text-[#ffc531] drop-shadow-[0_2px_0_#8a4a00]" />
         <Glitter count={6} seed={5} size={0.8} />
-        <h2 className="lx-text-shine relative z-[4] flex-1 font-display text-[34px] font-black drop-shadow-[0_2px_0_rgb(0_0_0/0.6)]" style={{ ['--c' as string]: '#ffe9a8' }}>Friends List ({f?.friends.length ?? 0})</h2>
+        <h2 className="lx-text-shine relative z-[4] flex-1 font-display tx-34 font-black drop-shadow-[0_2px_0_rgb(0_0_0/0.6)]" style={{ ['--c' as string]: '#ffe9a8' }}>Friends List ({f?.friends.length ?? 0})</h2>
         <button
           type="button"
           onClick={() => {
@@ -101,9 +101,9 @@ export default function FriendsPanel({ enabled }: { enabled: boolean }) {
             aria-label="Friend's username"
             autoCapitalize="none"
             autoFocus
-            className="h-[64px] min-w-0 flex-1 rounded-full border-4 border-[#8d6bd8] bg-[#1b1030] px-6 text-[26px] text-white outline-none placeholder:text-white/45 focus:border-[#ffc531]"
+            className="h-[64px] min-w-0 flex-1 rounded-full border-4 border-[#8d6bd8] bg-[#1b1030] px-6 tx-26 text-white outline-none placeholder:text-white/45 focus:border-[#ffc531]"
           />
-          <button type="submit" className="h-[64px] rounded-full bg-gradient-to-b from-mint-400 to-mint-600 px-6 font-display text-[26px] font-black text-white shadow-[0_4px_0_#0d6b47]">
+          <button type="submit" className="h-[64px] rounded-full bg-gradient-to-b from-mint-400 to-mint-600 px-6 font-display tx-26 font-black text-white shadow-[0_4px_0_#0d6b47]">
             ADD
           </button>
         </form>
@@ -118,20 +118,20 @@ export default function FriendsPanel({ enabled }: { enabled: boolean }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search friend..."
             aria-label="Search friends"
-            className="h-full min-w-0 flex-1 bg-transparent text-[26px] text-white outline-none placeholder:text-white/60"
+            className="h-full min-w-0 flex-1 bg-transparent tx-26 text-white outline-none placeholder:text-white/60"
           />
         </label>
       )}
 
-      {note && <p className={`mb-2 px-2 text-[22px] font-bold ${note.ok ? 'text-mint-400' : 'text-candy-400'}`}>{note.text}</p>}
+      {note && <p className={`mb-2 px-2 tx-22 font-bold ${note.ok ? 'text-mint-400' : 'text-candy-400'}`}>{note.text}</p>}
 
       <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 [scrollbar-color:#ffc531_transparent]">
         {incoming.map((r) => (
           <li key={`in-${r.id}`} className="lx-in flex items-center gap-3 rounded-[18px] bg-[#ffc531]/15 p-2 ring-2 ring-[#ffc531]/60">
             <Avatar name={r.name} avatar={r.avatar} userId={r.user_id} size={72} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[28px] font-extrabold text-white">{r.name}</span>
-              <span className="block text-[20px] text-[#ffe9a8]">wants to be friends</span>
+              <span className="block truncate tx-28 font-extrabold text-white">{r.name}</span>
+              <span className="block tx-20 text-[#ffe9a8]">wants to be friends</span>
             </span>
             <button aria-label={`Accept ${r.name}`} onClick={() => run(() => api(`/friends/${r.id}/accept`, { method: 'POST' }))} className="flex h-14 w-14 items-center justify-center rounded-full bg-mint-500 text-white">
               <IconCheck className="h-8 w-8" />
@@ -146,22 +146,22 @@ export default function FriendsPanel({ enabled }: { enabled: boolean }) {
           <li key={fr.id} style={{ animationDelay: `${i * 70}ms` }} className="lx-in flex items-center gap-3 rounded-[18px] border-2 border-white/5 bg-gradient-to-b from-white/10 to-black/30 p-2 shadow-[inset_0_2px_0_rgb(255_255_255/0.08)] transition-transform active:scale-[0.98]">
             <span className="relative">
               <Avatar name={fr.name} avatar={fr.avatar} userId={fr.user_id} size={76} />
-              <span className="absolute -bottom-1 -right-1 rounded-full bg-[#ffc531] px-1.5 font-display text-[16px] font-black text-[#5a2600]">{fr.level}</span>
+              <span className="absolute -bottom-1 -right-1 rounded-full bg-[#ffc531] px-1.5 font-display tx-16 font-black text-[#5a2600]">{fr.level}</span>
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[28px] font-extrabold text-white">{fr.name}</span>
+              <span className="block truncate tx-28 font-extrabold text-white">{fr.name}</span>
               {fr.online ? (
-                <span className="flex items-center gap-2 text-[22px] font-bold text-[#4ee36b]">
+                <span className="flex items-center gap-2 tx-22 font-bold text-[#4ee36b]">
                   <span className="lx-pulse-dot h-4 w-4 rounded-full bg-[#2fd14f]" />
                   {fr.in_game ? `Playing${fr.room_name ? ` · ${fr.room_name}` : ''}` : 'Online'}
                 </span>
               ) : (
                 <>
-                  <span className="flex items-center gap-2 text-[22px] font-bold text-white/70">
+                  <span className="flex items-center gap-2 tx-22 font-bold text-white/70">
                     <span className="h-4 w-4 rounded-full bg-white/50" />
                     Offline
                   </span>
-                  <span className="block text-[18px] text-white/60">{seenAgo(fr.last_seen_at)}</span>
+                  <span className="block tx-18 text-white/60">{seenAgo(fr.last_seen_at)}</span>
                 </>
               )}
             </span>
@@ -180,12 +180,12 @@ export default function FriendsPanel({ enabled }: { enabled: boolean }) {
         {(f?.outgoing ?? []).filter(match).map((r) => (
           <li key={`out-${r.id}`} className="flex items-center gap-3 rounded-[18px] p-2 opacity-70">
             <Avatar name={r.name} avatar={r.avatar} userId={r.user_id} size={60} />
-            <span className="min-w-0 flex-1 truncate text-[22px] text-white">{r.name} · request sent</span>
+            <span className="min-w-0 flex-1 truncate tx-22 text-white">{r.name} · request sent</span>
           </li>
         ))}
 
         {f && friends.length + incoming.length === 0 && (
-          <li className="px-3 py-6 text-center text-[22px] text-white/65">{query ? 'No friends match your search.' : 'No friends yet. Tap the add button to invite someone by username.'}</li>
+          <li className="px-3 py-6 text-center tx-22 text-white/65">{query ? 'No friends match your search.' : 'No friends yet. Tap the add button to invite someone by username.'}</li>
         )}
       </ul>
     </section>

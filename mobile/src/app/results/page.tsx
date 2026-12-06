@@ -47,8 +47,8 @@ export default function Results() {
           </div>
 
           <GlassCard title="Verify the shuffle">
-            <p className="break-all text-[11px] text-white/60">Commitment {s.deck_commitment}</p>
-            <p className="mt-1 break-all text-[11px] text-white/60">Seed {s.server_seed ?? '(revealed after completion)'}</p>
+            <p className="break-all text-[12px] text-white/60">Commitment {s.deck_commitment}</p>
+            <p className="mt-1 break-all text-[12px] text-white/60">Seed {s.server_seed ?? '(revealed after completion)'}</p>
           </GlassCard>
         </>
       )}

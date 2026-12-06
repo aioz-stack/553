@@ -42,7 +42,7 @@ export default function Notifications() {
             <div className="min-w-0 flex-1">
               <p className="font-display font-extrabold">{n.data.title ?? 'Notification'}</p>
               <p className="text-sm text-white/75">{n.data.message}</p>
-              <p className="mt-1 text-[11px] text-white/45">{when(n.created_at)}</p>
+              <p className="mt-1 text-[12px] text-white/45">{when(n.created_at)}</p>
             </div>
           </div>
         ))}

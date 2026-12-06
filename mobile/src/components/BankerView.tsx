@@ -67,7 +67,7 @@ export function BetPanel({ session, onDone, secondsLeft }: { session: SessionSta
         Bet <span className="font-display text-lg font-black text-gold-200">{short(amount)}</span> {currency}
       </label>
       <input id="bet-range" type="range" min={min} max={max} step={min >= 10 ? Math.max(1, Math.round(min / 10)) : 1} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="w-full accent-gold-400" />
-      <p className="mb-3 mt-1 text-center text-[11px] text-white/60">
+      <p className="mb-3 mt-1 text-center text-[12px] text-white/60">
         Reserves {short(amount * 2)} {currency} (2×) until the round settles · range {short(min)}–{short(max)}
       </p>
 
@@ -89,7 +89,7 @@ export function LaneChips({ lanes }: { lanes: Result['lanes'] }) {
       {LANES.map((l) => {
         const o = lanes[l];
         return (
-          <span key={l} title={`${l}: ${o > 0 ? 'win' : o < 0 ? 'loss' : 'tie'}`} className={`flex h-6 w-6 items-center justify-center rounded-md font-display text-[11px] font-black ${o > 0 ? 'bg-mint-500' : o < 0 ? 'bg-red-500' : 'bg-white/25'}`}>
+          <span key={l} title={`${l}: ${o > 0 ? 'win' : o < 0 ? 'loss' : 'tie'}`} className={`flex h-6 w-6 items-center justify-center rounded-md font-display text-[12px] font-black ${o > 0 ? 'bg-mint-500' : o < 0 ? 'bg-red-500' : 'bg-white/25'}`}>
             {o > 0 ? 'W' : o < 0 ? 'L' : 'T'}
           </span>
         );
@@ -118,7 +118,7 @@ export function BankerRoundSheet({ session, userId, nextIn, onClose }: { session
   const net = Number(mine?.net ?? 0);
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end bg-black/70 backdrop-blur-sm" role="dialog" aria-label="Round results">
+    <div className="fixed inset-0 z-30 flex items-end-safe overflow-y-auto overscroll-contain bg-black/70 pt-10 backdrop-blur-sm" role="dialog" aria-label="Round results">
       {net > 0 && <Confetti />}
       <div className="safe-bottom animate-pop w-full rounded-t-[2rem] border-t-4 border-gold-400 bg-gradient-to-b from-night-700 to-night-950 px-5 pt-6">
         <div className="-mt-12 mb-2 text-center">
@@ -145,9 +145,9 @@ export function BankerRoundSheet({ session, userId, nextIn, onClose }: { session
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold">
-                  {r.name} {r.is_foul && <span className="ml-1 rounded-full bg-red-500 px-1.5 text-[10px] font-black">FOUL</span>}
+                  {r.name} {r.is_foul && <span className="ml-1 rounded-full bg-red-500 px-1.5 text-[12px] font-black">FOUL</span>}
                 </span>
-                <span className="flex items-center gap-1.5 text-[11px] text-white/60">
+                <span className="flex items-center gap-1.5 text-[12px] text-white/60">
                   {r.role === 'player' ? <>Bet {short(r.bet)}</> : <>Banker</>}
                   {r.lucky_type && <span className="rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-1.5 font-black text-night-900">{LUCKY_LABELS[r.lucky_type] ?? r.lucky_type}</span>}
                 </span>
@@ -184,7 +184,7 @@ export function StandingsList({ standings, userId, currency }: { standings: Stan
           <Avatar name={s.name} avatar={s.avatar} userId={s.user_id} size={30} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-bold">{s.name}</span>
-            <span className="block text-[10px] text-white/60">
+            <span className="block text-[12px] text-white/60">
               W{s.won} · L{s.lost} · T{s.tied} · banked {s.banker_rounds}
               {s.lucky > 0 ? ` · lucky ${s.lucky}` : ''}
             </span>
@@ -205,7 +205,7 @@ export function MatchOverSheet({ standings, userId, currency, reason, roundsPlay
   const iWon = top && top.user_id === userId && Number(top.net) > 0;
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end bg-black/75 backdrop-blur-sm" role="dialog" aria-label="Final results">
+    <div className="fixed inset-0 z-30 flex items-end-safe overflow-y-auto overscroll-contain bg-black/75 pt-10 backdrop-blur-sm" role="dialog" aria-label="Final results">
       {iWon && <Confetti count={40} />}
       <div className="safe-bottom animate-pop w-full rounded-t-[2rem] border-t-4 border-gold-400 bg-gradient-to-b from-night-700 to-night-950 px-5 pt-6">
         <div className="-mt-12 mb-2 text-center">

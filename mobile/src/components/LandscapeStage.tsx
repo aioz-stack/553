@@ -15,6 +15,8 @@ export const useToStage = () => useContext(StageContext);
  * fills the whole screen behind it. When the screen is portrait (a browser
  * that cannot lock orientation) the whole scene is rotated 90° so it still
  * reads as landscape; the native app locks landscape on the home screen.
+ * The scale is published as the CSS variable --ss, which the `tx-N` text utility uses to keep
+ * labels readable on small phones (see globals.css).
  */
 export default function LandscapeStage({ background, children, className = '' }: { background: ReactNode; children: ReactNode; className?: string }) {
   const [vp, setVp] = useState<{ w: number; h: number } | null>(null);
@@ -68,7 +70,7 @@ export default function LandscapeStage({ background, children, className = '' }:
         <div className="absolute inset-0">{background}</div>
         <div
           className="absolute left-1/2 top-1/2"
-          style={{ width: STAGE_W, height: STAGE_H, transform: `translate(-50%, -50%) scale(${scale})` }}
+          style={{ width: STAGE_W, height: STAGE_H, transform: `translate(-50%, -50%) scale(${scale})`, ['--ss' as string]: scale }}
         >
           <StageContext.Provider value={toStage}>{children}</StageContext.Provider>
         </div>

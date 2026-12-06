@@ -84,7 +84,7 @@ export default function RoomTile({ room, compact }: { room: Room; compact?: bool
       <div className={`relative flex h-full flex-col overflow-hidden rounded-[1.45rem] bg-gradient-to-br ${theme.bg} p-3`}>
         <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/15 blur-xl" />
         {theme.tag && (
-          <span className="absolute left-0 top-3 rounded-r-full bg-gradient-to-r from-candy-400 to-candy-500 px-2.5 py-0.5 font-display text-[10px] font-black uppercase tracking-wide text-white shadow">
+          <span className="absolute left-0 top-3 rounded-r-full bg-gradient-to-r from-candy-400 to-candy-500 px-2.5 py-0.5 font-display text-[12px] font-black uppercase tracking-wide text-white shadow">
             {theme.tag}
           </span>
         )}
@@ -98,12 +98,12 @@ export default function RoomTile({ room, compact }: { room: Room; compact?: bool
 
         <h3 className="text-center font-display text-lg font-black leading-tight text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.35)]">{room.name}</h3>
         {!compact && (
-          <p className="mt-0.5 line-clamp-2 text-center text-[11px] text-white/75">
+          <p className="mt-0.5 line-clamp-2 text-center text-[12px] text-white/75">
             {banker ? `${room.rounds_total} rounds${room.host ? ` · host ${room.host.username}` : ''}` : `${titleCase(room.payout_mode)} · ${titleCase(room.tie_handling)} ties`}
           </p>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-1 text-[11px] font-bold text-white/90">
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-1 text-[12px] font-bold text-white/90">
           <span className="inline-flex items-center gap-1 rounded-full bg-black/35 py-0.5 pl-0.5 pr-2">
             <Coin currency={room.currency} size={18} />
             {banker ? `${points(room.min_bet).replace(/\.00$/, '')}–${points(room.max_bet).replace(/\.00$/, '')}` : points(room.entry_amount)}
@@ -123,7 +123,7 @@ export default function RoomTile({ room, compact }: { room: Room; compact?: bool
         {Number(room.carry_over) > 0 && (
           <p className="mt-1 text-center font-display text-xs font-black text-gold-200">Bank {points(room.carry_over)}</p>
         )}
-        {error && <p className="mt-1 text-center text-[11px] font-bold text-red-100">{error}</p>}
+        {error && <p className="mt-1 text-center text-[12px] font-bold text-red-100">{error}</p>}
 
         <GameButton tone={room.enabled ? (theme.button ?? 'gold') : 'glass'} size="sm" className="mt-2 w-full" onClick={onJoin} disabled={busy || !room.enabled}>
           {room.enabled ? (busy ? 'Joining…' : 'PLAY') : 'Locked'}

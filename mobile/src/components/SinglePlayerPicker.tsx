@@ -103,16 +103,16 @@ function TierCard({ tier, index, state, onTap }: { tier: PracticeTier; index: nu
         <span className="relative z-[4] mt-1 flex h-[70px] w-full items-center gap-2 rounded-[18px] px-2 shadow-[inset_0_3px_8px_rgb(0_0_0/0.5)]" style={{ background: t.dark }}>
           <GoldCoins size={58} />
           <span className="flex flex-1 flex-col items-center leading-none">
-            <span className="font-display text-[17px] font-extrabold text-white">Minimum Gold:</span>
-            <span className="lx-text-glow mt-1 font-display text-[30px] font-black text-[#ffe14d] drop-shadow-[0_2px_0_#7a3e00]">{fmt(tier.min_gold)}</span>
+            <span className="font-display tx-17 font-extrabold text-white">Minimum Gold:</span>
+            <span className="lx-text-glow mt-1 font-display tx-30 font-black text-[#ffe14d] drop-shadow-[0_2px_0_#7a3e00]">{fmt(tier.min_gold)}</span>
           </span>
         </span>
 
         {/* Bet options: information only, not selectable. */}
-        <span className="relative z-[4] mt-2 font-display text-[19px] font-extrabold text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.5)]">Bet Options:</span>
+        <span className="relative z-[4] mt-2 font-display tx-19 font-extrabold text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.5)]">Bet Options:</span>
         <span className="relative z-[4] mt-1 flex w-full flex-col gap-[8px]" aria-label={`${tier.name} bet options: ${tier.bets.map(fmt).join(', ')}`}>
           {tier.bets.map((bet) => (
-            <span key={bet} data-testid="bet-note" className="sp-bet-note flex h-[44px] items-center justify-center gap-2 rounded-full border-[4px] border-[#ffc531] bg-gradient-to-b from-[#3b2410] to-[#1a0e04] font-display text-[25px] font-black text-white">
+            <span key={bet} data-testid="bet-note" className="sp-bet-note flex h-[44px] items-center justify-center gap-2 rounded-full border-[4px] border-[#ffc531] bg-gradient-to-b from-[#3b2410] to-[#1a0e04] font-display tx-25 font-black text-white">
               <GoldCoins size={30} />
               <span>{fmt(bet)}</span>
             </span>
@@ -120,7 +120,7 @@ function TierCard({ tier, index, state, onTap }: { tier: PracticeTier; index: nu
         </span>
 
         {locked && (
-          <span className="absolute right-3 top-3 z-[6] flex items-center gap-1 rounded-full bg-black/60 px-3 py-1 font-display text-[16px] font-black text-white">
+          <span className="absolute right-3 top-3 z-[6] flex items-center gap-1 rounded-full bg-black/60 px-3 py-1 font-display tx-16 font-black text-white">
             <svg viewBox="0 0 40 48" className="h-5 w-4" aria-hidden="true">
               <path d="M10 22v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#ffd13a" strokeWidth="5" />
               <rect x="4" y="20" width="32" height="26" rx="6" fill="#ffc531" stroke="#8a4a00" strokeWidth="3" />
@@ -134,7 +134,7 @@ function TierCard({ tier, index, state, onTap }: { tier: PracticeTier; index: nu
         <TierShield stars={tier.stars} crown={tier.crown} color={t.from} />
       </span>
       {state === 'selected' && (
-        <span className="sp-tag absolute -bottom-5 left-1/2 z-10 -translate-x-1/2 rounded-full border-4 border-white bg-gradient-to-b from-[#5ef08a] to-[#13a344] px-4 py-0.5 font-display text-[20px] font-black text-white shadow-[0_4px_0_#0b6b2a]">
+        <span className="sp-tag absolute -bottom-5 left-1/2 z-10 -translate-x-1/2 rounded-full border-4 border-white bg-gradient-to-b from-[#5ef08a] to-[#13a344] px-4 py-0.5 font-display tx-20 font-black text-white shadow-[0_4px_0_#0b6b2a]">
           LET&apos;S GO!
         </span>
       )}
@@ -267,23 +267,23 @@ export default function SinglePlayerPicker({ onClose, onContinue }: { onClose: (
 
         <div className="absolute left-0 right-0 top-[92px] flex items-center justify-center gap-4">
           <span className="h-[3px] w-[120px] bg-gradient-to-r from-transparent to-[#ffd13a]" />
-          <span className="lx-twinkle-soft text-[22px] text-[#ffd13a]">◆</span>
-          <h2 className="font-display text-[42px] font-black text-white drop-shadow-[0_3px_0_rgb(0_0_0/0.6)]">Select Difficulty Level</h2>
-          <span className="lx-twinkle-soft text-[22px] text-[#ffd13a]">◆</span>
+          <span className="lx-twinkle-soft tx-22 text-[#ffd13a]">◆</span>
+          <h2 className="font-display tx-42 font-black text-white drop-shadow-[0_3px_0_rgb(0_0_0/0.6)]">Select Difficulty Level</h2>
+          <span className="lx-twinkle-soft tx-22 text-[#ffd13a]">◆</span>
           <span className="h-[3px] w-[120px] bg-gradient-to-l from-transparent to-[#ffd13a]" />
         </div>
 
         <div className="absolute left-[42px] right-[42px] top-[178px] h-[500px]">
           {tiers.loading && !tiers.data && (
-            <div role="status" className="flex h-full items-center justify-center gap-4 font-display text-[32px] font-black text-white">
+            <div role="status" className="flex h-full items-center justify-center gap-4 font-display tx-32 font-black text-white">
               <span className="h-12 w-12 animate-spin rounded-full border-[6px] border-[#ffd13a] border-t-transparent" />
               Loading levels…
             </div>
           )}
           {tiers.error && !tiers.data && (
-            <div role="alert" className="flex h-full flex-col items-center justify-center gap-5 text-center font-display text-[30px] font-black text-white">
+            <div role="alert" className="flex h-full flex-col items-center justify-center gap-5 text-center font-display tx-30 font-black text-white">
               <span>{tiers.error}</span>
-              <button type="button" onClick={() => tiers.reload()} className="lx-tile rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-10 py-3 text-[30px] text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
+              <button type="button" onClick={() => tiers.reload()} className="lx-tile rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-10 py-3 tx-30 text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
                 Try again
               </button>
             </div>
@@ -301,7 +301,7 @@ export default function SinglePlayerPicker({ onClose, onContinue }: { onClose: (
       <Banner />
 
       {denied && (
-        <div role="alert" className="sp-toast absolute left-1/2 top-[826px] z-50 -translate-x-1/2 whitespace-nowrap rounded-full border-4 border-[#ff8a8a] bg-[#3a0d14] px-8 py-3 font-display text-[28px] font-black text-[#ffe4e4] shadow-[0_8px_24px_rgb(0_0_0/0.5)]">
+        <div role="alert" className="sp-toast absolute left-1/2 top-[826px] z-50 -translate-x-1/2 whitespace-nowrap rounded-full border-4 border-[#ff8a8a] bg-[#3a0d14] px-8 py-3 font-display tx-28 font-black text-[#ffe4e4] shadow-[0_8px_24px_rgb(0_0_0/0.5)]">
           {denied.text}
         </div>
       )}

@@ -21,17 +21,17 @@ export function lobbyFormProblems(f: { name: string; password: string }): { name
 }
 
 /** Compact inputs for this popup (same look as the other popups, a little smaller). */
-const field = `${inputClass} !h-[52px] !rounded-[16px] !text-[22px]`;
+const field = `${inputClass} !h-[52px] !rounded-[16px] !tx-22`;
 
 /** A compact labelled row: label on the left, control on the right, hint / error underneath. */
 function Row({ label, children, error, hint }: { label: string; children: ReactNode; error?: string | null; hint?: ReactNode }) {
   return (
     <div className="mb-2.5">
       <div className="flex items-center gap-4">
-        <span className="w-[190px] shrink-0 font-display text-[23px] font-black text-[#ffe9b0]">{label}</span>
+        <span className="w-[190px] shrink-0 font-display tx-23 font-black text-[#ffe9b0]">{label}</span>
         <div className="min-w-0 flex-1">{children}</div>
       </div>
-      {(error || hint) && <p className={`ml-[206px] mt-0.5 text-[17px] font-bold ${error ? 'text-[#ff9aa8]' : 'text-white/60'}`}>{error ?? hint}</p>}
+      {(error || hint) && <p className={`ml-[206px] mt-0.5 tx-17 font-bold ${error ? 'text-[#ff9aa8]' : 'text-white/60'}`}>{error ?? hint}</p>}
     </div>
   );
 }
@@ -113,15 +113,15 @@ export default function CreateLobbyModal({
   const footer = (
     <>
       {errors.form && (
-        <p role="alert" className="mb-2 rounded-full bg-[#3a0d14] px-5 py-1.5 text-center text-[19px] font-bold text-[#ffb3bd]">
+        <p role="alert" className="mb-2 rounded-full bg-[#3a0d14] px-5 py-1.5 text-center tx-19 font-bold text-[#ffb3bd]">
           {errors.form}
         </p>
       )}
       <div className="flex justify-center gap-6">
-        <CandyButton tone="dark" onClick={onClose} className="h-[66px] w-[240px] text-[28px]">
+        <CandyButton tone="dark" onClick={onClose} className="h-[66px] w-[240px] tx-28">
           Cancel
         </CandyButton>
-        <CandyButton tone="purple" onClick={submit} disabled={busy} className="h-[66px] w-[300px] text-[30px]">
+        <CandyButton tone="purple" onClick={submit} disabled={busy} className="h-[66px] w-[300px] tx-30">
           {busy ? (edit ? 'Saving…' : 'Creating…') : edit ? 'Save' : 'Create Lobby'}
         </CandyButton>
       </div>
@@ -159,12 +159,12 @@ export default function CreateLobbyModal({
               <EyeButton shown={showPw} onToggle={() => setShowPw((s) => !s)} label="password" />
             </div>
             {edit?.type === 'private' && !password && (
-              <button type="button" onClick={() => setClearPw((v) => !v)} className="rounded-full border-2 border-white/40 px-3 py-1.5 text-[17px] font-bold text-white/85">
+              <button type="button" onClick={() => setClearPw((v) => !v)} className="rounded-full border-2 border-white/40 px-3 py-1.5 tx-17 font-bold text-white/85">
                 {clearPw ? 'Keep' : 'Remove'}
               </button>
             )}
             <span aria-label="Lobby type" aria-live="polite">
-              <TypeBadge type={type} className="text-[19px]" />
+              <TypeBadge type={type} className="tx-19" />
             </span>
           </div>
         </Row>
@@ -190,7 +190,7 @@ export default function CreateLobbyModal({
 
         {/* What this tier means in the game: its only bets, and the Keys fee paid when the game starts. */}
         {!edit && (
-          <div aria-label="Tier rules" className="mb-2.5 ml-[206px] rounded-[18px] border-[3px] border-[#d9a441]/60 bg-[#1d0306]/80 px-4 py-2 text-[18px] font-bold leading-snug text-white/85">
+          <div aria-label="Tier rules" className="mb-2.5 ml-[206px] rounded-[18px] border-[3px] border-[#d9a441]/60 bg-[#1d0306]/80 px-4 py-2 tx-18 font-bold leading-snug text-white/85">
             <p>
               In-game bets: <b className="text-[#ffe14d]">{tier.bets.map(fmtChips).join(' / ')} Chips</b> · chosen each round in the game · hold 2× your bet.
             </p>

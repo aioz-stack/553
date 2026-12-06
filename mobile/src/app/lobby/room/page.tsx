@@ -104,8 +104,8 @@ function SeatTile({
         {other && (
           <span key={seat.user_id} className={`cs-pop relative overflow-hidden rounded-[22px] border-[4px] ${seat.is_banker ? 'border-[#7cc8ff]' : 'border-white'} ${seat.is_connected === false ? 'grayscale' : ''}`}>
             <Avatar name={seat.name ?? ""} avatar={seat.avatar} userId={seat.user_id} size={150} square rim={false} />
-            {seat.state === 'reserved' && <span className="absolute inset-x-0 bottom-0 bg-black/65 py-0.5 text-center font-display text-[18px] font-black text-[#ffe14d]">Reserved</span>}
-            {seat.is_connected === false && <span className="absolute inset-x-0 top-0 bg-black/70 text-center text-[15px] font-bold text-white">offline</span>}
+            {seat.state === 'reserved' && <span className="absolute inset-x-0 bottom-0 bg-black/65 py-0.5 text-center font-display tx-18 font-black text-[#ffe14d]">Reserved</span>}
+            {seat.is_connected === false && <span className="absolute inset-x-0 top-0 bg-black/70 text-center tx-15 font-bold text-white">offline</span>}
           </span>
         )}
         {other && seat.is_owner && (
@@ -113,7 +113,7 @@ function SeatTile({
             <path d="M3 26 L1 6 L12 15 L20 2 L28 15 L39 6 L37 26Z" fill="#ffd34d" stroke="#8a4a00" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
         )}
-        {other && seat.is_banker && <span className="absolute -left-3 -top-3 rounded-full border-2 border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-2 font-display text-[14px] font-black text-[#4a1d00]">BANKER</span>}
+        {other && seat.is_banker && <span className="absolute -left-3 -top-3 rounded-full border-2 border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-2 font-display tx-14 font-black text-[#4a1d00]">BANKER</span>}
         {canKick && (
           <span
             role="button"
@@ -129,11 +129,11 @@ function SeatTile({
           </span>
         )}
       </button>
-      <span className={`mt-2 whitespace-nowrap rounded-full border-[3px] px-5 py-0.5 font-display text-[24px] font-black ${selected ? 'border-[#ffe14d] bg-gradient-to-b from-[#ffd34d] to-[#e08a00] text-[#4a1d00]' : 'border-[#d9a441] bg-gradient-to-b from-[#3a1a08] to-[#1a0a02] text-white'}`}>
+      <span className={`mt-2 whitespace-nowrap rounded-full border-[3px] px-5 py-0.5 font-display tx-24 font-black ${selected ? 'border-[#ffe14d] bg-gradient-to-b from-[#ffd34d] to-[#e08a00] text-[#4a1d00]' : 'border-[#d9a441] bg-gradient-to-b from-[#3a1a08] to-[#1a0a02] text-white'}`}>
         {other ? seat.name : selected ? `Seat ${seat.seat} (Selected)` : mine ? `Seat ${seat.seat}` : `Seat ${seat.seat}`}
       </span>
       {other && showReady && (
-        <span className={`mt-1 rounded-full px-3 font-display text-[17px] font-black ${seat.is_ready ? 'bg-[#13a344] text-white' : 'bg-black/55 text-white/80'}`}>{seat.is_ready ? 'Ready ✓' : 'Not ready'}</span>
+        <span className={`mt-1 rounded-full px-3 font-display tx-17 font-black ${seat.is_ready ? 'bg-[#13a344] text-white' : 'bg-black/55 text-white/80'}`}>{seat.is_ready ? 'Ready ✓' : 'Not ready'}</span>
       )}
     </div>
   );
@@ -337,7 +337,7 @@ export default function ChooseYourSeat() {
               </svg>
             </RoundIcon>
             <RoundIcon label="How it works" onClick={() => setPanel('help')}>
-              <span className="font-display text-[42px] font-black leading-none">?</span>
+              <span className="font-display tx-42 font-black leading-none">?</span>
             </RoundIcon>
           </div>
           <div className="pointer-events-none absolute left-[290px] top-[6px] z-20">
@@ -350,18 +350,18 @@ export default function ChooseYourSeat() {
               <div className="lx-gold w-full rounded-[24px] p-[5px] shadow-[0_6px_0_#7a3e00]">
                 <div className="flex h-[64px] items-center gap-3 rounded-[19px] bg-gradient-to-b from-[#b3141b] to-[#5a0609] px-4">
                   <ChipMark size={44} />
-                  <span className="flex-1 text-center font-display text-[30px] font-black text-white">{lobby.game_mode_label}</span>
-                  <TypeBadge type={lobby.type} className="text-[17px]" />
+                  <span className="flex-1 text-center font-display tx-30 font-black text-white">{lobby.game_mode_label}</span>
+                  <TypeBadge type={lobby.type} className="tx-17" />
                 </div>
               </div>
-              <span className="max-w-full truncate rounded-full bg-black/60 px-4 py-0.5 font-display text-[21px] font-black text-white">
+              <span className="max-w-full truncate rounded-full bg-black/60 px-4 py-0.5 font-display tx-21 font-black text-white">
                 {lobby.name} · <span className="text-[#ffe14d]">ID {lobby.lobby_id}</span>
               </span>
-              <span className="rounded-full bg-black/55 px-4 py-0.5 font-display text-[19px] font-black text-white/90">
+              <span className="rounded-full bg-black/55 px-4 py-0.5 font-display tx-19 font-black text-white/90">
                 Bets {(lobby.bet_chips ?? [lobby.min_bet]).map(fmtChips).join('/')} · Min Entry {fmtChips(lobby.min_entry)}
                 {lobby.key_fee > 0 ? ` · ${keysLabel(lobby.key_fee)}` : ''} · Prep {lobby.preparation_seconds}s
               </span>
-              <span className="flex items-center gap-2 rounded-full bg-black/55 px-3 py-0.5 font-display text-[19px] font-black text-white" aria-label="Your Chips">
+              <span className="flex items-center gap-2 rounded-full bg-black/55 px-3 py-0.5 font-display tx-19 font-black text-white" aria-label="Your Chips">
                 <ChipMark size={24} /> Your Chips <span className="text-[#ffe14d]">{chips !== undefined ? fmtChips(Math.floor(Number(chips))) : '…'}</span>
                 {lobby.key_fee > 0 && (
                   <>
@@ -373,7 +373,7 @@ export default function ChooseYourSeat() {
               {lobby.is_seated && lobby.my_bet && (
                 <div className="flex w-full flex-col items-end gap-1 rounded-[18px] bg-black/60 px-3 py-1.5" aria-label="Your bet">
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-[18px] font-black text-white/85">Your Bet</span>
+                    <span className="font-display tx-18 font-black text-white/85">Your Bet</span>
                     {(lobby.bet_chips ?? []).map((b) => {
                       const on = Number(b) === Number(lobby.my_bet);
                       const locked = counting || lobby.table_status === 'IN_GAME';
@@ -384,23 +384,23 @@ export default function ChooseYourSeat() {
                           aria-pressed={on}
                           disabled={busy || locked || on}
                           onClick={() => act(() => api(`/lobbies/${lobby.id}/bet`, { method: 'POST', body: { bet: b } }), () => play('chip'))}
-                          className={`rounded-full border-2 px-3 font-display text-[18px] font-black ${on ? 'border-[#ffe14d] bg-[#e08a00] text-[#3b1d00]' : 'border-white/40 text-white/85 disabled:opacity-50'}`}
+                          className={`rounded-full border-2 px-3 font-display tx-18 font-black ${on ? 'border-[#ffe14d] bg-[#e08a00] text-[#3b1d00]' : 'border-white/40 text-white/85 disabled:opacity-50'}`}
                         >
                           {fmtChips(b)}
                         </button>
                       );
                     })}
                   </div>
-                  <span className={`font-display text-[16px] font-bold ${chips !== undefined && Number(chips) < Number(lobby.my_required_chips) ? 'text-[#ff9aa8]' : 'text-white/70'}`}>
+                  <span className={`font-display tx-16 font-bold ${chips !== undefined && Number(chips) < Number(lobby.my_required_chips) ? 'text-[#ff9aa8]' : 'text-white/70'}`}>
                     Needs {fmtChips(Number(lobby.my_required_chips))} Chips (2× bet, min entry)
                     {lobby.key_fee > 0 ? ` · ${keysLabel(lobby.key_fee)} deducted at start` : ''}
                   </span>
                 </div>
               )}
-              <span className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-0.5 font-display text-[19px] font-black text-white/90">
+              <span className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-0.5 font-display tx-19 font-black text-white/90">
                 <span key={players} className="cs-bump inline-block text-[#ffe14d]" aria-label={`${players} of ${lobby.max_players ?? 4} players`}>{players}/{lobby.max_players ?? 4}</span> Players
                 {lobby.is_owner && !counting && lobby.table_status !== 'IN_GAME' && (
-                  <button type="button" onClick={() => setPanel('edit')} className="ml-1 rounded-full border-2 border-[#ffd34d]/70 px-3 text-[16px] text-[#ffe14d]">
+                  <button type="button" onClick={() => setPanel('edit')} className="ml-1 rounded-full border-2 border-[#ffd34d]/70 px-3 tx-16 text-[#ffe14d]">
                     ⚙ Edit lobby
                   </button>
                 )}
@@ -431,11 +431,11 @@ export default function ChooseYourSeat() {
           {lobby?.is_seated && target && (
             <div className="cs-avatar pointer-events-none absolute left-0 top-0 z-[15]" style={{ transform: `translate(${target.x - 80}px, ${target.y - 96}px)` }} aria-hidden="true">
               <div key={locked} className={`relative ${locked ? 'cs-lock' : ''}`}>
-                <span className="absolute -top-[30px] left-1/2 z-10 -translate-x-1/2 rounded-[12px] border-[3px] border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-4 font-display text-[24px] font-black text-[#4a1d00] shadow-[0_4px_0_#7a3e00]">YOU</span>
+                <span className="absolute -top-[30px] left-1/2 z-10 -translate-x-1/2 rounded-[12px] border-[3px] border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-4 font-display tx-24 font-black text-[#4a1d00] shadow-[0_4px_0_#7a3e00]">YOU</span>
                 <div className={`overflow-hidden rounded-[24px] border-[5px] ${lobby.my_seat_confirmed && pick === null ? 'border-[#5dff7a]' : 'border-[#ffe14d]'} shadow-[0_0_30px_rgb(255_211_77/0.7)]`}>
                   <Avatar name={user?.display_name ?? user?.name ?? "You"} avatar={user?.avatar} userId={user?.id} size={150} square rim={false} />
                 </div>
-                {lobby.my_seat_confirmed && pick === null && <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#13a344] px-3 font-display text-[16px] font-black text-white">{lobby.my_ready ? 'Ready ✓' : 'Seat locked ✓'}</span>}
+                {lobby.my_seat_confirmed && pick === null && <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#13a344] px-3 font-display tx-16 font-black text-white">{lobby.my_ready ? 'Ready ✓' : 'Seat locked ✓'}</span>}
               </div>
             </div>
           )}
@@ -445,7 +445,7 @@ export default function ChooseYourSeat() {
             <div className="absolute left-[420px] top-[338px] z-[12] flex w-[760px] flex-col items-center text-center">
               {!lobby.all_confirmed || !lobby.is_seated ? (
                 <>
-                  <div className="flex items-end gap-1 text-[44px] leading-none drop-shadow-[0_3px_0_#3a1300]">
+                  <div className="flex items-end gap-1 tx-44 leading-none drop-shadow-[0_3px_0_#3a1300]">
                     <span className="text-[#1a1a1a]">♠</span>
                     <span className="text-[#e0262f]">♥</span>
                     <span className="text-[#e0262f]">♦</span>
@@ -454,19 +454,19 @@ export default function ChooseYourSeat() {
                   <div className="lx-gold rounded-[30px] p-[5px] shadow-[0_8px_0_#5a2a00]">
                     <h1 className="rounded-[25px] bg-gradient-to-b from-[#3a1206] to-[#1a0602] px-12 py-2 font-display text-[64px] font-black italic leading-tight text-[#ffd34d] drop-shadow-[0_3px_0_#5a2a00]">Choose Your Seat</h1>
                   </div>
-                  <p className="mt-3 font-display text-[26px] font-bold text-white" role="status">
+                  <p className="mt-3 font-display tx-26 font-bold text-white" role="status">
                     {!lobby.is_seated ? (gone ?? 'Join this lobby to pick a seat') : needsConfirm ? 'Tap an available seat, then Confirm Seat' : lobby.start_hint}
                   </p>
                 </>
               ) : (
                 <div className="cs-rise flex flex-col items-center gap-3">
-                  <p className="font-display text-[26px] font-black text-[#ffe9b0]">{(() => { const n = lobby.seated_count ?? players; return `${n === 4 ? 'All four' : `All ${n}`} seats confirmed · ${lobby.ready_count}/${n} pressed Start`; })()}</p>
+                  <p className="font-display tx-26 font-black text-[#ffe9b0]">{(() => { const n = lobby.seated_count ?? players; return `${n === 4 ? 'All four' : `All ${n}`} seats confirmed · ${lobby.ready_count}/${n} pressed Start`; })()}</p>
                   {lobby.my_ready ? (
                     <>
-                      <span className="rounded-full bg-black/55 px-8 py-3 font-display text-[30px] font-black text-white" role="status">
+                      <span className="rounded-full bg-black/55 px-8 py-3 font-display tx-30 font-black text-white" role="status">
                         {lobby.start_hint}
                       </span>
-                      <button type="button" onClick={() => pressStart(false)} disabled={busy} className="text-[20px] font-bold text-white/75 underline">
+                      <button type="button" onClick={() => pressStart(false)} disabled={busy} className="tx-20 font-bold text-white/75 underline">
                         Cancel my Start
                       </button>
                     </>
@@ -495,35 +495,35 @@ export default function ChooseYourSeat() {
           {/* bottom actions */}
           {lobby?.is_seated && count === null && lobby.table_status !== 'IN_GAME' && !lobby.all_confirmed && (
             <div className="absolute bottom-[26px] left-1/2 z-20 flex -translate-x-1/2 gap-10">
-              <CandyButton tone="blue" onClick={() => setPick(null)} disabled={busy || pick === null} className="h-[92px] w-[380px] text-[38px]">
+              <CandyButton tone="blue" onClick={() => setPick(null)} disabled={busy || pick === null} className="h-[92px] w-[380px] tx-38">
                 ⟳ Change Seat
               </CandyButton>
-              <CandyButton tone="gold" onClick={confirmSeat} disabled={busy || !needsConfirm} className="h-[92px] w-[400px] text-[40px]">
+              <CandyButton tone="gold" onClick={confirmSeat} disabled={busy || !needsConfirm} className="h-[92px] w-[400px] tx-40">
                 ✓ Confirm Seat
               </CandyButton>
             </div>
           )}
           {lobby?.is_seated && count === null && lobby.table_status !== 'IN_GAME' && (
-            <button type="button" onClick={() => setPanel('leave')} className="absolute bottom-[30px] left-[30px] z-20 rounded-full border-[3px] border-[#ffc2c2] bg-gradient-to-b from-[#ff6b5c] to-[#b3121a] px-6 py-2 font-display text-[24px] font-black text-white shadow-[0_5px_0_#6b0606]">
+            <button type="button" onClick={() => setPanel('leave')} className="absolute bottom-[30px] left-[30px] z-20 rounded-full border-[3px] border-[#ffc2c2] bg-gradient-to-b from-[#ff6b5c] to-[#b3121a] px-6 py-2 font-display tx-24 font-black text-white shadow-[0_5px_0_#6b0606]">
               Leave Lobby
             </button>
           )}
           {lobby && !lobby.is_seated && !gone && lobby.can_join && (
             <div className="absolute bottom-[30px] left-1/2 z-20 -translate-x-1/2">
-              <CandyButton tone="gold" onClick={() => joinHere()} disabled={busy} className="h-[92px] w-[380px] text-[40px]">
+              <CandyButton tone="gold" onClick={() => joinHere()} disabled={busy} className="h-[92px] w-[380px] tx-40">
                 ▶ Join Lobby
               </CandyButton>
             </div>
           )}
           {(gone || lobby?.status === 'closed') && (
             <div className="absolute bottom-[30px] left-1/2 z-20 -translate-x-1/2">
-              <CandyButton tone="gold" onClick={() => router.replace('/lobby/')} className="h-[86px] w-[380px] text-[34px]">
+              <CandyButton tone="gold" onClick={() => router.replace('/lobby/')} className="h-[86px] w-[380px] tx-34">
                 Back to Lobby
               </CandyButton>
             </div>
           )}
           {!lobby && !gone && (
-            <p className="absolute left-0 right-0 top-[420px] z-10 text-center font-display text-[36px] font-black text-white" role="status">
+            <p className="absolute left-0 right-0 top-[420px] z-10 text-center font-display tx-36 font-black text-white" role="status">
               Opening the table…
             </p>
           )}
@@ -531,12 +531,12 @@ export default function ChooseYourSeat() {
 
         {/* notifications */}
         {joined && (
-          <div key={joined.key} className="cs-toast absolute left-1/2 top-[110px] z-50 rounded-full border-4 border-[#4ee36b] bg-[#0f2a1c]/95 px-8 py-2 font-display text-[24px] font-black text-[#b9ffcb]" role="status">
+          <div key={joined.key} className="cs-toast absolute left-1/2 top-[110px] z-50 rounded-full border-4 border-[#4ee36b] bg-[#0f2a1c]/95 px-8 py-2 font-display tx-24 font-black text-[#b9ffcb]" role="status">
             {joined.text}
           </div>
         )}
         {toast && (
-          <div role="alert" className={`absolute left-1/2 top-[160px] z-[60] -translate-x-1/2 whitespace-nowrap rounded-full border-4 px-8 py-3 font-display text-[26px] font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`}>
+          <div role="alert" className={`absolute left-1/2 top-[160px] z-[60] -translate-x-1/2 whitespace-nowrap rounded-full border-4 px-8 py-3 font-display tx-26 font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`}>
             {toast.text}
           </div>
         )}
@@ -556,7 +556,7 @@ export default function ChooseYourSeat() {
         )}
         {panel === 'help' && lobby && (
           <Modal title="How it works" onClose={() => setPanel(null)} width={900}>
-            <ol className="list-decimal space-y-2 pl-6 text-[24px] font-bold text-white/90">
+            <ol className="list-decimal space-y-2 pl-6 tx-24 font-bold text-white/90">
               <li>Tap an available (glowing) seat — your avatar moves there — then press Confirm Seat.</li>
               <li>Reserved seats belong to players who have not confirmed yet; occupied seats are taken.</li>
               <li>When all four seats are confirmed, every player presses START.</li>
@@ -567,12 +567,12 @@ export default function ChooseYourSeat() {
         )}
         {panel === 'leave' && (
           <Modal title="Leave Lobby?" onClose={() => setPanel(null)} width={720}>
-            <p className="text-center text-[26px] font-bold text-white/90">You will give up your seat. Back (←) keeps it for you instead.</p>
+            <p className="text-center tx-26 font-bold text-white/90">You will give up your seat. Back (←) keeps it for you instead.</p>
             <div className="mt-7 flex justify-center gap-6">
-              <CandyButton tone="dark" onClick={() => setPanel(null)} className="h-[78px] w-[240px] text-[30px]">
+              <CandyButton tone="dark" onClick={() => setPanel(null)} className="h-[78px] w-[240px] tx-30">
                 Stay
               </CandyButton>
-              <CandyButton tone="red" onClick={leave} disabled={busy} className="h-[78px] w-[240px] text-[30px]">
+              <CandyButton tone="red" onClick={leave} disabled={busy} className="h-[78px] w-[240px] tx-30">
                 Leave
               </CandyButton>
             </div>
@@ -600,7 +600,7 @@ function JoinPassword({ onClose, onJoin }: { onClose: () => void; onJoin: (pw: s
           <EyeButton shown={shown} onToggle={() => setShown((s) => !s)} label="password" />
         </div>
         <div className="mt-6 flex justify-center">
-          <CandyButton tone="gold" type="submit" disabled={!pw} className="h-[78px] w-[280px] text-[32px]">
+          <CandyButton tone="gold" type="submit" disabled={!pw} className="h-[78px] w-[280px] tx-32">
             ▶ Join
           </CandyButton>
         </div>

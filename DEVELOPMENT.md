@@ -2326,3 +2326,41 @@ Only design, layout and responsiveness changed. No API call, permission, busines
 - `npx tsc --noEmit`, `npm test` and `php artisan test --compact` pass.
 
 **Shop:** the web app has no shop page. The Keys shop (`GET /api/v1/shop`, `POST /api/v1/shop/key-exchanges`) is a player feature, shown only in `mobile` (`components/lobby/ShopModal.tsx`) and `mobile2`. The web side has only the Admin-side Shop Shares settings (`ShopSharesPanel`). A landscape web shop was not built; it would be a new player-facing web page.
+
+## Mobile in-game UI revamp: readable text and popups that fit (design and layout only)
+
+No game rules, APIs, realtime events or backend changed. All edits are in `mobile/src`.
+
+**Readable text on the scaled stage.** Landscape screens draw on a fixed 1600×900 stage
+(`LandscapeStage`) that is scaled to fit, about 0.39× on an 800×360 phone, so stage text
+looked tiny. `LandscapeStage` now sets the CSS variable `--ss` (the scale). Two utilities in
+`globals.css` replace fixed `text-[Npx]` on stage screens:
+
+- `tx-N`: font-size = max(N px, (9.5 + 0.12·N) px ÷ `--ss`). This is roughly a 11–15 px floor on a phone.
+- `txs-N`: a smaller floor, for dense pills and badges: (8.5 + 0.08·N) px ÷ `--ss`.
+
+On tablets and desktops (scale ≥ ~0.7) both resolve to N px, so the original design is unchanged.
+Outside a stage `--ss` defaults to 1. ShopModal sizes text in `cqh`, so it uses its own `fs()` floor
+helper.
+
+**Popups.**
+- `lobby/LobbyUI` `Modal`:
+  - The gold frame (`.lx-gold`, `overflow:hidden`) used to clip the title ribbon and the close button. It is now an inner element.
+  - The content scrolls inside the frame, and footers (Confirm/Cancel) stay visible.
+- Settings scrolls inside its panel, and the audio label and sublabel share one line.
+- The Lobbies list scrolls inside its table, and its rows have a minimum height.
+- ShopModal has a responsive frame (min 80vw×80vh).
+- The classic results sheets (`play/page.tsx`, `BankerView`) scroll on short screens. They use `items-end-safe` so the top is never unreachable.
+
+**Table.**
+- The gold HUD was widened, and its labels no longer wrap.
+- On the arrange screen, the hint text moved so it no longer overlaps Declared Luck.
+- Hand badges got a gold border and shadow, and the misarranged badge is red.
+- Pills and opponent name tags use `txs-*`.
+- On native-pixel screens (classic play, history, transactions, results, notifications, room tiles), text is at least 12 px.
+
+**Checked** at 800×360 landscape, 360×780 portrait (the stage rotates) and 1280×720 desktop:
+home, single-player picker, practice table (betting, arrange, reveal), Shop (and its confirm step), Settings, Lobby, and Create Lobby.
+`MultiplayerTable` shares `TableLayout` and `LuckPopup` with practice. Its own overlays were reviewed in code only, because local bots cannot fill lobby-mode tables.
+`npx tsc --noEmit` is clean.
+`npx vitest run` has 167 of 168 passing. The exception is `src/lib/perfGuard.test.ts`, a timing test in code this revamp did not touch, which also fails when run alone.

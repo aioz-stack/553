@@ -70,8 +70,9 @@ export function Modal({ title, children, onClose, width = 920, label, compact, m
   if (compact) {
     return (
       <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 pt-[36px]" onClick={onClose}>
-        <div role="dialog" aria-modal="true" aria-label={label ?? title} onClick={(e) => e.stopPropagation()} className="sp-pop lx-gold relative rounded-[36px] p-[8px] shadow-[0_10px_0_#5a2a00,0_16px_32px_rgb(0_0_0/0.5)]" style={{ width, maxWidth: 'calc(100% - 40px)', maxHeight }}>
-          <div className="absolute -top-[34px] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-[26px] border-[4px] border-[#ffd34d] bg-gradient-to-b from-[#c47cff] via-[#8f2ff0] to-[#5a12b0] px-8 py-1 font-display text-[36px] font-black text-white shadow-[0_6px_0_#36086e]">{title}</div>
+        {/* The title ribbon and close button sit outside the gold frame (.lx-gold clips its content). */}
+        <div role="dialog" aria-modal="true" aria-label={label ?? title} onClick={(e) => e.stopPropagation()} className="sp-pop relative flex flex-col" style={{ width, maxWidth: 'calc(100% - 40px)', maxHeight }}>
+          <div className="absolute -top-[34px] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-[26px] border-[4px] border-[#ffd34d] bg-gradient-to-b from-[#c47cff] via-[#8f2ff0] to-[#5a12b0] px-8 py-1 font-display tx-36 font-black text-white shadow-[0_6px_0_#36086e]">{title}</div>
           <button
             type="button"
             aria-label="Close"
@@ -85,9 +86,11 @@ export function Modal({ title, children, onClose, width = 920, label, compact, m
               <path d="M10 10 L30 30 M30 10 L10 30" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
             </svg>
           </button>
-          <div className="flex flex-col rounded-[30px] bg-gradient-to-b from-[#7a0f16] via-[#55070c] to-[#2e0306] px-8 pb-5 pt-9 text-white" style={{ maxHeight: maxHeight - 16 }}>
-            <div className="min-h-0 flex-1 overflow-y-auto pr-1">{children}</div>
-            {footer && <div className="shrink-0 pt-3">{footer}</div>}
+          <div className="lx-gold flex min-h-0 flex-col rounded-[36px] p-[8px] shadow-[0_10px_0_#5a2a00,0_16px_32px_rgb(0_0_0/0.5)]">
+            <div className="flex min-h-0 flex-col rounded-[30px] bg-gradient-to-b from-[#7a0f16] via-[#55070c] to-[#2e0306] px-8 pb-5 pt-9 text-white" style={{ maxHeight: maxHeight - 16 }}>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">{children}</div>
+              {footer && <div className="shrink-0 pt-3">{footer}</div>}
+            </div>
           </div>
         </div>
       </div>
@@ -95,8 +98,8 @@ export function Modal({ title, children, onClose, width = 920, label, compact, m
   }
   return (
     <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={label ?? title} onClick={(e) => e.stopPropagation()} className="sp-pop lx-gold relative rounded-[46px] p-[10px] shadow-[0_14px_0_#5a2a00,0_20px_40px_rgb(0_0_0/0.5)]" style={{ width }}>
-        <div className="absolute -top-[42px] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-[30px] border-[5px] border-[#ffd34d] bg-gradient-to-b from-[#c47cff] via-[#8f2ff0] to-[#5a12b0] px-10 py-2 font-display text-[44px] font-black text-white shadow-[0_7px_0_#36086e] drop-shadow-[0_3px_0_#2a0660]">{title}</div>
+      <div role="dialog" aria-modal="true" aria-label={label ?? title} onClick={(e) => e.stopPropagation()} className="sp-pop relative" style={{ width, maxWidth: 'calc(100% - 40px)' }}>
+        <div className="absolute -top-[42px] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-[30px] border-[5px] border-[#ffd34d] bg-gradient-to-b from-[#c47cff] via-[#8f2ff0] to-[#5a12b0] px-10 py-2 font-display tx-44 font-black text-white shadow-[0_7px_0_#36086e] drop-shadow-[0_3px_0_#2a0660]">{title}</div>
         <button
           type="button"
           aria-label="Close"
@@ -110,7 +113,9 @@ export function Modal({ title, children, onClose, width = 920, label, compact, m
             <path d="M10 10 L30 30 M30 10 L10 30" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
           </svg>
         </button>
-        <div className="rounded-[38px] bg-gradient-to-b from-[#7a0f16] via-[#55070c] to-[#2e0306] px-12 pb-9 pt-14 text-white">{children}</div>
+        <div className="lx-gold rounded-[46px] p-[10px] shadow-[0_14px_0_#5a2a00,0_20px_40px_rgb(0_0_0/0.5)]">
+          <div className="no-scrollbar max-h-[820px] overflow-y-auto overscroll-contain rounded-[38px] bg-gradient-to-b from-[#7a0f16] via-[#55070c] to-[#2e0306] px-12 pb-9 pt-14 text-white">{children}</div>
+        </div>
       </div>
     </div>
   );
@@ -121,15 +126,15 @@ export function FieldRow({ label, children, error, hint }: { label: string; chil
   return (
     <div className="mb-4">
       <div className="flex items-center gap-5">
-        <span className="w-[230px] shrink-0 font-display text-[26px] font-black text-[#ffe9b0]">{label}</span>
+        <span className="w-[230px] shrink-0 font-display tx-26 font-black text-[#ffe9b0]">{label}</span>
         <div className="flex-1">{children}</div>
       </div>
-      {(error || hint) && <p className={`ml-[250px] mt-1 text-[19px] font-bold ${error ? 'text-[#ff9aa8]' : 'text-white/60'}`}>{error ?? hint}</p>}
+      {(error || hint) && <p className={`ml-[250px] mt-1 tx-19 font-bold ${error ? 'text-[#ff9aa8]' : 'text-white/60'}`}>{error ?? hint}</p>}
     </div>
   );
 }
 
-export const inputClass = 'h-[60px] w-full rounded-[18px] border-[3px] border-[#d9a441] bg-[#1d0306] px-5 text-[24px] font-bold text-white outline-none placeholder:text-white/35 focus:border-[#ffe14d]';
+export const inputClass = 'h-[60px] w-full rounded-[18px] border-[3px] border-[#d9a441] bg-[#1d0306] px-5 tx-24 font-bold text-white outline-none placeholder:text-white/35 focus:border-[#ffe14d]';
 
 export function Select<T extends string | number>({ value, options, onChange, label }: { value: T; options: Array<[T, string]>; onChange: (v: T) => void; label: string }) {
   return (

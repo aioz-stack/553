@@ -410,18 +410,18 @@ export default function DealAnimation({
           <span
             key={seat}
             aria-label={`${names[seat] ?? `Seat ${seat}`} cards`}
-            className={`absolute z-[8] flex h-[38px] min-w-[38px] items-center justify-center rounded-full border-[3px] px-2 font-display text-[20px] font-black transition-colors ${n === 13 ? 'border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] text-[#4a1d00]' : 'border-white/70 bg-black/60 text-white'}`}
+            className={`absolute z-[8] flex h-[38px] min-w-[38px] items-center justify-center rounded-full border-[3px] px-2 font-display tx-20 font-black transition-colors ${n === 13 ? 'border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] text-[#4a1d00]' : 'border-white/70 bg-black/60 text-white'}`}
             style={{ left: badge[seat].x - 19, top: badge[seat].y - 19 }}
           >
             {n}
           </span>
         ))}
 
-      <p className="absolute left-1/2 top-[548px] z-[8] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-5 py-1 font-display text-[22px] font-black text-white">
+      <p className="absolute left-1/2 top-[548px] z-[8] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-5 py-1 font-display tx-22 font-black text-white">
         {phase === 'deal' ? `Dealing clockwise from ${names[order[0]] ?? 'the next seat'}…` : CAPTION[phase]}
       </p>
 
-      <button type="button" onClick={finish} className="lx-tile absolute right-[30px] top-[640px] z-[8] h-[52px] rounded-full border-[3px] border-white/60 bg-black/40 px-5 font-display text-[20px] font-black text-white">
+      <button type="button" onClick={finish} className="lx-tile absolute right-[30px] top-[640px] z-[8] h-[52px] rounded-full border-[3px] border-white/60 bg-black/40 px-5 font-display tx-20 font-black text-white">
         Skip ▸▸
       </button>
     </div>

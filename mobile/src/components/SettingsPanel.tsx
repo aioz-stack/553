@@ -103,7 +103,7 @@ function SectionTab({ icon, children }: { icon: ReactNode; children: ReactNode }
   return (
     <div className="relative z-10 -mb-[22px] ml-4 inline-flex h-[50px] self-start items-center rounded-full bg-gradient-to-b from-[#a8521f] to-[#6a2a0c] pr-7 shadow-[0_4px_0_rgb(80_30_5/0.45)]">
       <span className="-ml-2 flex h-[60px] w-[66px] items-center justify-center rounded-[16px] border-[3px] border-[#ffe6a8] bg-gradient-to-b from-[#ffb347] to-[#e0700a] shadow-[0_3px_0_#8a3c00]">{icon}</span>
-      <span className="ml-3 font-display text-[27px] font-black tracking-wide text-white drop-shadow-[0_2px_0_#3a1300]">{children}</span>
+      <span className="ml-3 font-display tx-27 font-black tracking-wide text-white drop-shadow-[0_2px_0_#3a1300]">{children}</span>
     </div>
   );
 }
@@ -122,7 +122,7 @@ function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: (
       onClick={onClick}
       className={`relative h-[60px] w-[150px] shrink-0 rounded-full border-[4px] transition-colors ${on ? 'border-[#9cf08a] bg-gradient-to-b from-[#3fd04f] to-[#138a24] shadow-[0_5px_0_#0b5e18]' : 'border-[#e3cfb5] bg-gradient-to-b from-[#c9b49b] to-[#9a8268] shadow-[0_5px_0_#6b5640]'}`}
     >
-      <span className={`absolute top-1/2 -translate-y-1/2 font-display text-[27px] font-black text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.3)] ${on ? 'left-[16px]' : 'right-[16px]'}`}>{on ? 'ON' : 'OFF'}</span>
+      <span className={`absolute top-1/2 -translate-y-1/2 font-display tx-27 font-black text-white drop-shadow-[0_2px_0_rgb(0_0_0/0.3)] ${on ? 'left-[16px]' : 'right-[16px]'}`}>{on ? 'ON' : 'OFF'}</span>
       <span className={`absolute left-[4px] top-1/2 h-[46px] w-[46px] -translate-y-1/2 rounded-full bg-gradient-to-b from-white to-[#dcdcdc] shadow-[0_3px_4px_rgb(0_0_0/0.35)] transition-transform ${on ? 'translate-x-[88px]' : 'translate-x-0'}`} />
     </button>
   );
@@ -133,7 +133,7 @@ function PasswordField({ icon, label, value, onChange, placeholder, autoComplete
   return (
     <label className="flex h-[56px] items-center gap-3 border-b-2 border-[#efcf9f] last:border-0">
       <span className="flex w-[44px] justify-center">{icon}</span>
-      <span className="w-[270px] font-display text-[25px] font-black text-[#4a1d0a]">{label}</span>
+      <span className="w-[310px] shrink-0 whitespace-nowrap font-display txs-24 font-black text-[#4a1d0a]">{label}</span>
       <span className="relative flex-1">
         <input
           type={show ? 'text' : 'password'}
@@ -142,7 +142,7 @@ function PasswordField({ icon, label, value, onChange, placeholder, autoComplete
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-label={label}
-          className="h-[48px] w-full rounded-[14px] border-2 border-[#d9c2a3] bg-[#fffaf2] pl-4 pr-14 text-[22px] italic text-[#3a2410] outline-none placeholder:text-[#a8957f] focus:border-[#e0700a] focus:not-italic"
+          className="h-[48px] w-full rounded-[14px] border-2 border-[#d9c2a3] bg-[#fffaf2] pl-4 pr-14 tx-22 italic text-[#3a2410] outline-none placeholder:text-[#a8957f] focus:border-[#e0700a] focus:not-italic"
         />
         <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? `Hide ${label}` : `Show ${label}`} className="absolute right-2 top-1/2 -translate-y-1/2 p-1">
           <Eye off={!show} />
@@ -217,23 +217,24 @@ export default function SettingsPanel({ onClose }: { onClose: () => void }) {
           </svg>
         </button>
 
-        <div className="flex h-full flex-col rounded-[48px] bg-gradient-to-b from-[#fff6e6] to-[#fbe7cb] relative px-10 pt-[52px]">
+        {/* Scrolls inside the frame when the (phone-sized) text makes it taller than the panel. */}
+        <div className="no-scrollbar relative flex h-full flex-col overflow-y-auto overscroll-contain rounded-[48px] [&>*]:shrink-0 bg-gradient-to-b from-[#fff6e6] to-[#fbe7cb] px-10 pb-6 pt-[52px]">
           {/* 1. Audio */}
           <SectionTab icon={<IconSpeaker className="h-[38px] w-[38px]" color="#fff" />}>AUDIO SETTINGS</SectionTab>
           <Card className="pb-2 pt-7">
             <div className="flex h-[60px] items-center gap-4 border-b-2 border-[#efcf9f]">
               <IconMusic />
-              <span className="flex-1 leading-tight">
-                <span className="block font-display text-[27px] font-black text-[#4a1d0a]">BGM</span>
-                <span className="block text-[19px] font-bold text-[#7a5a3a]">(Background Music)</span>
+              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 leading-tight">
+                <span className="font-display tx-27 font-black text-[#4a1d0a]">BGM</span>
+                <span className="txs-19 font-bold text-[#7a5a3a]">(Background Music)</span>
               </span>
               <Toggle on={bgm} label="Background music" onClick={() => savePrefs({ bgm: !bgm })} />
             </div>
             <div className="flex h-[60px] items-center gap-4">
               <IconSpeaker />
-              <span className="flex-1 leading-tight">
-                <span className="block font-display text-[27px] font-black text-[#4a1d0a]">Sound Effects</span>
-                <span className="block text-[19px] font-bold text-[#7a5a3a]">(In-Game Sounds)</span>
+              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 leading-tight">
+                <span className="font-display tx-27 font-black text-[#4a1d0a]">Sound Effects</span>
+                <span className="txs-19 font-bold text-[#7a5a3a]">(In-Game Sounds)</span>
               </span>
               <Toggle on={sfx} label="Sound effects" onClick={() => savePrefs({ sfx: !sfx })} />
             </div>
@@ -244,7 +245,7 @@ export default function SettingsPanel({ onClose }: { onClose: () => void }) {
             <SectionTab icon={<IconScreen />}>MOTION EFFECTS</SectionTab>
           </div>
           <Card className="pb-4 pt-7">
-            <p className="text-center text-[21px] font-bold text-[#5a3a1a]">Graphics and animation quality for a smoother gaming experience.</p>
+            <p className="text-center tx-21 font-bold text-[#5a3a1a]">Graphics and animation quality for a smoother gaming experience.</p>
             <div role="radiogroup" aria-label="Motion effects" className="mt-2 flex justify-between gap-4">
               {LEVELS.map(([value, label]) => {
                 const on = quality === value;
@@ -258,7 +259,7 @@ export default function SettingsPanel({ onClose }: { onClose: () => void }) {
                       play('tap');
                       savePrefs({ motion: value });
                     }}
-                    className={`flex h-[60px] flex-1 items-center justify-center gap-4 rounded-full border-[4px] font-display text-[30px] font-black transition ${on ? 'border-[#ffe14d] bg-gradient-to-b from-[#4fe05f] to-[#139a2a] text-white shadow-[0_6px_0_#0b5e18]' : 'border-[#f3d2a6] bg-gradient-to-b from-[#ffe2bd] to-[#f2bd84] text-[#6a2a0c] shadow-[0_5px_0_#c4844a]'}`}
+                    className={`flex h-[60px] flex-1 items-center justify-center gap-4 rounded-full border-[4px] font-display tx-30 font-black transition ${on ? 'border-[#ffe14d] bg-gradient-to-b from-[#4fe05f] to-[#139a2a] text-white shadow-[0_6px_0_#0b5e18]' : 'border-[#f3d2a6] bg-gradient-to-b from-[#ffe2bd] to-[#f2bd84] text-[#6a2a0c] shadow-[0_5px_0_#c4844a]'}`}
                   >
                     <span className={`flex h-[38px] w-[38px] items-center justify-center rounded-full border-[4px] ${on ? 'border-white' : 'border-[#8a4a1c]'}`}>
                       {on && (
@@ -286,10 +287,10 @@ export default function SettingsPanel({ onClose }: { onClose: () => void }) {
 
           <div
             role={message ? (message.ok ? 'status' : 'alert') : undefined}
-            className={`mx-auto mt-2 flex h-[42px] items-center gap-3 rounded-full px-6 text-[20px] font-bold ${message?.ok ? 'bg-[#d7f8d4] text-[#106a1f]' : message ? 'bg-[#ffd4d8] text-[#b0102a]' : 'bg-[#fbd9df] text-[#b0102a]'}`}
+            className={`mx-auto mt-2 flex min-h-[42px] max-w-full shrink-0 items-center gap-3 rounded-[22px] px-6 py-1 txs-20 font-bold ${message?.ok ? 'bg-[#d7f8d4] text-[#106a1f]' : message ? 'bg-[#ffd4d8] text-[#b0102a]' : 'bg-[#fbd9df] text-[#b0102a]'}`}
           >
-            <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border-[3px] border-current font-display text-[17px] font-black">{message?.ok ? '✓' : 'i'}</span>
-            <span className="truncate">{message?.text ?? 'Password must be at least 8 characters and include letters and numbers.'}</span>
+            <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border-[3px] border-current font-display tx-17 font-black">{message?.ok ? '✓' : 'i'}</span>
+            <span className="min-w-0">{message?.text ?? 'Password must be at least 8 characters and include letters and numbers.'}</span>
           </div>
 
           <div className="mt-2 flex items-center justify-center">
@@ -297,7 +298,7 @@ export default function SettingsPanel({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={updatePassword}
               disabled={busy || !user}
-              className="lx-tile flex h-[74px] w-[500px] items-center justify-center gap-4 rounded-full border-[5px] border-[#fff07a] bg-gradient-to-b from-[#56e865] to-[#119a28] font-display text-[34px] font-black text-white shadow-[0_7px_0_#0b5e18] drop-shadow-[0_2px_0_rgb(0_0_0/0.2)] disabled:opacity-70"
+              className="lx-tile flex h-[74px] w-[500px] items-center justify-center gap-4 rounded-full border-[5px] border-[#fff07a] bg-gradient-to-b from-[#56e865] to-[#119a28] font-display tx-34 font-black text-white shadow-[0_7px_0_#0b5e18] drop-shadow-[0_2px_0_rgb(0_0_0/0.2)] disabled:opacity-70"
             >
               <svg viewBox="0 0 40 40" className="h-[40px] w-[40px]" aria-hidden="true">
                 <path d="M31 15 A12 12 0 0 0 9 13 M9 25 A12 12 0 0 0 31 27" stroke="#fff" strokeWidth="4.5" fill="none" strokeLinecap="round" />

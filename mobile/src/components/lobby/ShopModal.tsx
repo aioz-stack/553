@@ -42,6 +42,11 @@ const fmt = (v: number) => v.toLocaleString('en-US');
 const plural = (k: number) => `${fmt(k)} ${k === 1 ? 'KEY' : 'KEYS'}`;
 /** Container-height units: every size follows the pop-up's own height. */
 const h = (v: number) => `${v}cqh`;
+/**
+ * Font sizes: the same container-height size, but never smaller than a readable floor (≈ 12px for
+ * small print up to ≈ 17px for titles), so the Shop stays legible on short phone screens.
+ */
+const fs = (v: number) => `max(${v}cqh, ${Math.min(10 + v * 0.9, 17).toFixed(1)}px)`;
 
 /** A glossy golden key with a red gem (Shop package art). */
 function GoldKey({ className = '' }: { className?: string }) {
@@ -160,7 +165,8 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
 
   if (!mounted) return null;
 
-  const frame: CSSProperties = { width: '80vw', height: '80vh', containerType: 'size' };
+  // 80% of the screen, but up to 92–94% on short phone screens so the larger text still has room.
+  const frame: CSSProperties = { width: 'max(80vw, min(94vw, 760px))', height: 'max(80vh, min(92vh, 340px))', containerType: 'size' };
 
   return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70" onClick={() => !busy && onClose()}>
@@ -177,11 +183,11 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
           {/* header: title plaque, Keys balance, close */}
           <div className="relative flex shrink-0 items-center justify-center" style={{ height: h(15) }}>
             <div className="rounded-full border-[0.6cqh] border-[#ffd34d] bg-gradient-to-b from-[#3a1405] to-[#160602] px-[6cqh] py-[0.6cqh] shadow-[0_0_3cqh_rgb(255_200_80/0.5)]">
-              <h2 className="font-display font-black tracking-wide text-[#ffd34d] drop-shadow-[0_0.5cqh_0_#5a2a00]" style={{ fontSize: h(7.5), lineHeight: 1 }}>
+              <h2 className="font-display font-black tracking-wide text-[#ffd34d] drop-shadow-[0_0.5cqh_0_#5a2a00]" style={{ fontSize: fs(7.5), lineHeight: 1 }}>
                 SHOP
               </h2>
             </div>
-            <span className="absolute left-[2cqh] top-1/2 -translate-y-1/2 rounded-full bg-black/45 px-[2cqh] py-[0.6cqh] font-display font-black text-[#ffe14d]" style={{ fontSize: h(3.2) }} aria-label="Exchange rate">
+            <span className="absolute left-[2cqh] top-1/2 -translate-y-1/2 rounded-full bg-black/45 px-[2cqh] py-[0.6cqh] font-display font-black text-[#ffe14d]" style={{ fontSize: fs(3.2) }} aria-label="Exchange rate">
               {rate} Chips = 1 Key
             </span>
             <div className="absolute right-[12cqh] top-1/2 flex -translate-y-1/2 flex-col gap-[0.6cqh]">
@@ -189,13 +195,13 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
                 <span className="inline-block [&>svg]:!h-full [&>svg]:!w-full" style={{ width: h(4.6), height: h(4.6) }}>
                   <ChipIcon size={30} />
                 </span>
-                <span className="min-w-[13cqh] text-right font-display font-black tabular-nums" style={{ fontSize: h(3.4) }} aria-label="Chips balance">
+                <span className="min-w-[13cqh] text-right font-display font-black tabular-nums" style={{ fontSize: fs(3.4) }} aria-label="Chips balance">
                   {chips !== undefined ? fmt(chips) : '…'}
                 </span>
               </div>
               <div className="flex items-center gap-[1cqh] rounded-full border-[0.4cqh] border-[#e2c4ff] bg-gradient-to-b from-[#3a0b7a] to-[#160330] py-[0.3cqh] pl-[0.6cqh] pr-[1.4cqh]" role="group" aria-label="Your Keys">
                 <KeyIcon size={0} className="!h-[4.6cqh] !w-[4.6cqh]" />
-                <span className="min-w-[13cqh] text-right font-display font-black tabular-nums" style={{ fontSize: h(3.4) }} aria-label="Keys balance">
+                <span className="min-w-[13cqh] text-right font-display font-black tabular-nums" style={{ fontSize: fs(3.4) }} aria-label="Keys balance">
                   {keys !== undefined ? fmt(keys) : '…'}
                 </span>
               </div>
@@ -209,7 +215,7 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
                 onClose();
               }}
               className="lx-tile absolute right-[2cqh] top-1/2 flex h-[8cqh] w-[8cqh] -translate-y-1/2 items-center justify-center rounded-full border-[0.6cqh] border-[#ffd34d] bg-gradient-to-b from-[#ff6b5c] to-[#c0101a] font-black text-white shadow-[0_0.6cqh_0_#6b0606] disabled:opacity-50"
-              style={{ fontSize: h(4.2) }}
+              style={{ fontSize: fs(4.2) }}
             >
               ✕
             </button>
@@ -220,22 +226,22 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
             <aside className="flex w-[22%] shrink-0 flex-col gap-[1.5cqh]">
               <div className="flex items-center gap-[1.2cqh] rounded-[1.6cqh] border-[0.5cqh] border-[#ffd34d] bg-gradient-to-r from-[#ffc531] to-[#c27a04] px-[1.5cqh] py-[1cqh] shadow-[0_0_2.5cqh_rgb(255_200_80/0.6)]" aria-current="page">
                 <KeyIcon size={0} className="!h-[6cqh] !w-[6cqh]" />
-                <span className="font-display font-black text-[#3a1405]" style={{ fontSize: h(4.6) }}>
+                <span className="font-display font-black text-[#3a1405]" style={{ fontSize: fs(4.6) }}>
                   Keys
                 </span>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto rounded-[1.6cqh] bg-black/35 p-[1.2cqh]">
-                <p className="font-display font-black uppercase tracking-wide text-[#ffd34d]" style={{ fontSize: h(2.6) }}>
+                <p className="font-display font-black uppercase tracking-wide text-[#ffd34d]" style={{ fontSize: fs(2.6) }}>
                   Your exchanges
                 </p>
                 {state?.history.length === 0 && (
-                  <p className="mt-[0.6cqh] text-white/60" style={{ fontSize: h(2.5) }}>
+                  <p className="mt-[0.6cqh] text-white/60" style={{ fontSize: fs(2.5) }}>
                     None yet.
                   </p>
                 )}
                 <ul className="mt-[0.6cqh] space-y-[0.6cqh]" aria-label="Exchange history">
                   {state?.history.map((x) => (
-                    <li key={x.id} className="rounded-[1cqh] bg-white/5 px-[1cqh] py-[0.5cqh]" style={{ fontSize: h(2.4) }}>
+                    <li key={x.id} className="rounded-[1cqh] bg-white/5 px-[1cqh] py-[0.5cqh]" style={{ fontSize: fs(2.4) }}>
                       {x.direction === 'chips_to_keys' ? (
                         <>
                           <span className="font-black">−{fmt(n(x.chips))} Chips</span> → <span className="font-black text-[#e2c4ff]">+{fmt(n(x.keys))} {n(x.keys) === 1 ? 'Key' : 'Keys'}</span>
@@ -255,7 +261,7 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
             {/* packages + notice */}
             <section className="flex min-w-0 flex-1 flex-col gap-[1.5cqh]">
               {loadError && (
-                <p role="alert" className="rounded-full bg-[#3a0d14] px-[2cqh] py-[0.8cqh] text-center font-bold text-[#ffb3bd]" style={{ fontSize: h(2.8) }}>
+                <p role="alert" className="rounded-full bg-[#3a0d14] px-[2cqh] py-[0.8cqh] text-center font-bold text-[#ffb3bd]" style={{ fontSize: fs(2.8) }}>
                   {loadError}{' '}
                   <button type="button" className="underline" onClick={load}>
                     Retry
@@ -267,20 +273,20 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
                   const short = chips !== undefined && chips < p.chips;
                   return (
                     <li key={p.id} className="flex min-h-0 flex-col items-center justify-between rounded-[2cqh] border-[0.5cqh] border-[#e8b340] bg-[radial-gradient(90%_70%_at_50%_35%,#8a1418,#3a0507)] px-[1cqh] py-[1.4cqh] shadow-[inset_0_0_2cqh_rgb(0_0_0/0.6)]" aria-label={`${p.keys} ${p.keys === 1 ? 'Key' : 'Keys'} for ${p.chips} Chips`}>
-                      <span className="font-display font-black text-[#ffe9b0] drop-shadow-[0_0.4cqh_0_rgb(0_0_0/0.6)]" style={{ fontSize: h(5) }}>
+                      <span className="font-display font-black text-[#ffe9b0] drop-shadow-[0_0.4cqh_0_rgb(0_0_0/0.6)]" style={{ fontSize: fs(5) }}>
                         {plural(p.keys)}
                       </span>
                       <KeyPile count={p.keys} />
-                      <span className="text-[#ffd34d]" style={{ fontSize: h(3) }} aria-hidden="true">
+                      <span className="text-[#ffd34d]" style={{ fontSize: fs(3) }} aria-hidden="true">
                         ▼
                       </span>
-                      <span className="flex items-center gap-[0.8cqh] font-display font-black" style={{ fontSize: h(5.4), lineHeight: 1 }}>
+                      <span className="flex items-center gap-[0.8cqh] font-display font-black" style={{ fontSize: fs(5.4), lineHeight: 1 }}>
                         <span className="inline-block [&>svg]:!h-full [&>svg]:!w-full" style={{ width: h(6.4), height: h(6.4) }}>
                           <ChipIcon size={36} />
                         </span>
                         = {fmt(p.chips)}
                       </span>
-                      <span className="font-display font-black text-[#ffd34d]" style={{ fontSize: h(3) }}>
+                      <span className="font-display font-black text-[#ffd34d]" style={{ fontSize: fs(3) }}>
                         CHIPS
                       </span>
                       <button
@@ -289,7 +295,7 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
                         disabled={busy || !state}
                         aria-label={`Buy ${p.keys} ${p.keys === 1 ? 'Key' : 'Keys'} for ${p.chips} Chips`}
                         className={`lx-tile mt-[0.8cqh] flex w-full items-center justify-center gap-[0.8cqh] rounded-full border-[0.5cqh] py-[0.9cqh] font-display font-black text-white shadow-[0_0.7cqh_0_rgb(0_0_0/0.45)] disabled:opacity-60 ${short ? 'border-white/30 bg-gradient-to-b from-[#6b6b6b] to-[#3a3a3a]' : 'border-[#ffd34d] bg-gradient-to-b from-[#ff4a4a] to-[#a50d14]'}`}
-                        style={{ fontSize: h(3) }}
+                        style={{ fontSize: fs(3) }}
                       >
                         <span className="inline-block shrink-0 [&>svg]:!h-full [&>svg]:!w-full" style={{ width: h(4.4), height: h(4.4) }}>
                           <ChipIcon size={30} />
@@ -302,10 +308,10 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
               </ul>
 
               <div className="shrink-0 rounded-[1.6cqh] border-[0.4cqh] border-[#ffd34d]/70 bg-black/45 px-[2cqh] py-[1cqh]" role="note" aria-label="Important notice">
-                <p className="font-display font-black text-[#ffd34d]" style={{ fontSize: h(2.8) }}>
+                <p className="font-display font-black text-[#ffd34d]" style={{ fontSize: fs(2.8) }}>
                   IMPORTANT NOTICE
                 </p>
-                <ul className="grid grid-cols-2 gap-x-[3cqh] text-white/85" style={{ fontSize: h(2.4) }}>
+                <ul className="grid grid-cols-2 gap-x-[3cqh] text-white/85" style={{ fontSize: fs(2.4) }}>
                   <li>• Chips spent in the Shop are non-refundable.</li>
                   <li>• Keys bought cannot be converted back into Chips.</li>
                   <li>• All completed exchanges are final.</li>
@@ -319,21 +325,21 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
           {confirm && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70">
               <div role="alertdialog" aria-modal="true" aria-label="Confirm exchange" className="sp-pop w-[62%] rounded-[2.4cqh] border-[0.6cqh] border-[#ffd34d] bg-gradient-to-b from-[#5a0a10] to-[#1e0204] p-[3cqh] text-center shadow-[0_0_5cqh_rgb(255_200_80/0.5)]">
-                <p className="font-display font-black text-[#ffd34d]" style={{ fontSize: h(5) }}>
+                <p className="font-display font-black text-[#ffd34d]" style={{ fontSize: fs(5) }}>
                   Confirm exchange
                 </p>
-                <p className="mt-[1cqh] font-display font-black" style={{ fontSize: h(4.2) }}>
+                <p className="mt-[1cqh] font-display font-black" style={{ fontSize: fs(4.2) }}>
                   Pay {fmt(confirm.chips)} CHIPS → get {plural(confirm.keys)}
                 </p>
-                <p className="mt-[0.6cqh] text-white/75" style={{ fontSize: h(2.8) }}>
+                <p className="mt-[0.6cqh] text-white/75" style={{ fontSize: fs(2.8) }}>
                   Chips after: {fmt((chips ?? 0) - confirm.chips)} · Keys after: {fmt((keys ?? 0) + confirm.keys)} · This exchange is final.
                 </p>
-                <label className="mx-auto mt-[2cqh] flex max-w-[90%] cursor-pointer items-start gap-[1.4cqh] rounded-[1.4cqh] bg-black/35 p-[1.4cqh] text-left" style={{ fontSize: h(2.9) }}>
+                <label className="mx-auto mt-[2cqh] flex max-w-[90%] cursor-pointer items-start gap-[1.4cqh] rounded-[1.4cqh] bg-black/35 p-[1.4cqh] text-left" style={{ fontSize: fs(2.9) }}>
                   <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-[0.4cqh] h-[3.6cqh] w-[3.6cqh] shrink-0 accent-[#ffc531]" aria-label="I understand this exchange is final and non-refundable" />
                   <span>I understand that the {fmt(confirm.chips)} Chips are non-refundable, the Keys cannot be converted back into Chips, and this exchange is final.</span>
                 </label>
                 <div className="mt-[2.4cqh] flex justify-center gap-[2cqh]">
-                  <button type="button" disabled={busy} onClick={() => setConfirm(null)} className="lx-tile rounded-full border-[0.5cqh] border-white/60 bg-black/35 px-[4cqh] py-[1.2cqh] font-display font-black disabled:opacity-50" style={{ fontSize: h(3.4) }}>
+                  <button type="button" disabled={busy} onClick={() => setConfirm(null)} className="lx-tile rounded-full border-[0.5cqh] border-white/60 bg-black/35 px-[4cqh] py-[1.2cqh] font-display font-black disabled:opacity-50" style={{ fontSize: fs(3.4) }}>
                     Cancel
                   </button>
                   <button
@@ -341,7 +347,7 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
                     onClick={exchange}
                     disabled={!agreed || busy}
                     className="lx-tile rounded-full border-[0.5cqh] border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] to-[#e08a00] px-[4cqh] py-[1.2cqh] font-display font-black text-[#4a1d00] shadow-[0_0.7cqh_0_#8a4a00] disabled:opacity-50"
-                    style={{ fontSize: h(3.4) }}
+                    style={{ fontSize: fs(3.4) }}
                   >
                     {busy ? 'Exchanging…' : 'Confirm exchange'}
                   </button>
@@ -351,7 +357,7 @@ export default function ShopModal({ onClose }: { onClose: () => void }) {
           )}
 
           {toast && (
-            <div role={toast.ok ? 'status' : 'alert'} className={`absolute left-1/2 top-[15cqh] z-20 max-w-[80%] -translate-x-1/2 rounded-full border-[0.5cqh] px-[3cqh] py-[1cqh] text-center font-display font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`} style={{ fontSize: h(3) }}>
+            <div role={toast.ok ? 'status' : 'alert'} className={`absolute left-1/2 top-[15cqh] z-20 max-w-[80%] -translate-x-1/2 rounded-full border-[0.5cqh] px-[3cqh] py-[1cqh] text-center font-display font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`} style={{ fontSize: fs(3) }}>
               {toast.text}
             </div>
           )}

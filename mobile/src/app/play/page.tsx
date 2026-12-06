@@ -208,7 +208,7 @@ export default function Play() {
           <span className="min-w-0 flex-1 truncate font-display text-sm font-black">
             {table.game_mode === 'banker' ? 'Banker Mode' : 'Round Bank'} · Banker: {bankerPlayer ? (bankerPlayer.is_you ? 'You' : bankerPlayer.name) : 'assigned at start'}
           </span>
-          {(table.my_banker_rounds_left ?? 0) > 0 && <span className="rounded-full bg-black/35 px-2 font-display text-[11px] font-black">You bank {table.my_banker_rounds_left} more</span>}
+          {(table.my_banker_rounds_left ?? 0) > 0 && <span className="rounded-full bg-black/35 px-2 font-display text-[12px] font-black">You bank {table.my_banker_rounds_left} more</span>}
         </div>
       )}
 
@@ -240,7 +240,7 @@ export default function Play() {
           <div className="flex justify-center pt-1">{seatEl(0, 'bottom')}</div>
           <div />
         </div>
-        <p className="relative mt-2 text-center font-display text-[11px] font-extrabold uppercase tracking-wider text-white/70">
+        <p className="relative mt-2 text-center font-display text-[12px] font-extrabold uppercase tracking-wider text-white/70">
           {phase === 'BETTING' ? 'Place your bets' : titleCase(session?.status ?? table.status)} · {banker ? `${table.rounds_total} rounds` : titleCase(table.room.payout_mode)}
         </p>
       </Felt>
@@ -272,7 +272,7 @@ export default function Play() {
                 LEAVE
               </GameButton>
             </div>
-            <p className="mt-3 text-[11px] text-white/50">{banker ? 'Money only moves when you bet each round.' : 'Leaving before the deal refunds your entry.'}</p>
+            <p className="mt-3 text-[12px] text-white/50">{banker ? 'Money only moves when you bet each round.' : 'Leaving before the deal refunds your entry.'}</p>
           </div>
         )}
 
@@ -374,7 +374,7 @@ export default function Play() {
 
       {/* Classic results sheet */}
       {showResults && !banker && (
-        <div className="fixed inset-0 z-30 flex items-end bg-black/70 backdrop-blur-sm" role="dialog" aria-label="Results">
+        <div className="fixed inset-0 z-30 flex items-end-safe overflow-y-auto overscroll-contain bg-black/70 pt-10 backdrop-blur-sm" role="dialog" aria-label="Results">
           {myResult?.placement === 1 && <Confetti />}
           <div className="safe-bottom animate-pop w-full rounded-t-[2rem] border-t-4 border-gold-400 bg-gradient-to-b from-night-700 to-night-950 px-5 pt-6">
             <div className="-mt-12 mb-2 text-center">
@@ -394,11 +394,11 @@ export default function Play() {
                   <span className="w-6 text-center font-display text-lg font-black text-gold-300">{r.placement === 1 ? '👑' : r.placement}</span>
                   <Avatar name={r.name} avatar={r.avatar} userId={r.user_id} size={34} />
                   <span className="flex-1 truncate font-bold">
-                    {r.name} {r.is_foul && <span className="ml-1 rounded-full bg-red-500 px-1.5 text-[10px] font-black">FOUL</span>}
+                    {r.name} {r.is_foul && <span className="ml-1 rounded-full bg-red-500 px-1.5 text-[12px] font-black">FOUL</span>}
                   </span>
                   <span className="text-right">
                     <span className={`block font-display text-sm font-black ${r.score >= 0 ? 'text-mint-400' : 'text-candy-400'}`}>{r.score > 0 ? `+${r.score}` : r.score} pts</span>
-                    <span className="block text-[11px] text-white/60">{Number(r.net) >= 0 ? '+' : ''}{points(r.net)}</span>
+                    <span className="block text-[12px] text-white/60">{Number(r.net) >= 0 ? '+' : ''}{points(r.net)}</span>
                   </span>
                 </li>
               ))}

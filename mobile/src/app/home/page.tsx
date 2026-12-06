@@ -298,7 +298,7 @@ export default function Home() {
             <CandyText text={name.length > 14 ? `${name.slice(0, 13)}…` : name} width={340} height={70} size={52} stroke="#3a2210" fill={['#ffffff', '#ffffff', '#f2ece0']} sweepDelay={0.8} />
             <span className="lx-gold relative mt-1 flex h-[52px] w-[330px] items-center rounded-full p-[5px] shadow-[0_5px_0_#8a4a00]">
               <span className="flex h-full w-full items-center gap-2 rounded-full bg-[#241433] pr-2">
-              <span className="ml-[-2px] flex h-[44px] items-center rounded-full bg-gradient-to-b from-[#ffd75a] to-[#e89a00] px-3 font-display text-[28px] font-black text-[#5a2600]">Lv. {level?.level ?? 1}</span>
+              <span className="ml-[-2px] flex h-[44px] items-center rounded-full bg-gradient-to-b from-[#ffd75a] to-[#e89a00] px-3 font-display tx-28 font-black text-[#5a2600]">Lv. {level?.level ?? 1}</span>
               <span className="h-[22px] flex-1 overflow-hidden rounded-full bg-black/60" aria-label={`${xpPct}% to next level`}>
                 <span className="lx-gold relative block h-full w-full origin-left rounded-full" style={{ transform: `scaleX(${xpPct / 100})`, transition: 'transform 1s ease' }} />
               </span>
@@ -329,7 +329,7 @@ export default function Home() {
 
         {/* Return to an active seat */}
         {seat && (
-          <Link href={`/play/?table=${seat.id}`} className="absolute left-[495px] top-[228px] z-10 flex h-[46px] w-[640px] items-center justify-center gap-3 rounded-full border-4 border-[#4ee36b] bg-[#0f2a1c]/90 font-display text-[26px] font-black text-white">
+          <Link href={`/play/?table=${seat.id}`} className="absolute left-[495px] top-[228px] z-10 flex h-[46px] w-[640px] items-center justify-center gap-3 rounded-full border-4 border-[#4ee36b] bg-[#0f2a1c]/90 font-display tx-26 font-black text-white">
             <span className="h-4 w-4 animate-ping rounded-full bg-[#4ee36b]" />
             You have a seat at {seat.room.name} — tap to return
           </Link>
@@ -375,7 +375,7 @@ export default function Home() {
             play('tap');
             setAvatarPicker(true);
           }}
-          className="lx-tile absolute left-[150px] top-[136px] z-10 flex h-[54px] w-[54px] items-center justify-center rounded-full border-[4px] border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] text-[26px] text-[#4a1d00] shadow-[0_4px_0_#8a4a00]"
+          className="lx-tile absolute left-[150px] top-[136px] z-10 flex h-[54px] w-[54px] items-center justify-center rounded-full border-[4px] border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] tx-26 text-[#4a1d00] shadow-[0_4px_0_#8a4a00]"
         >
           ✎
         </button>

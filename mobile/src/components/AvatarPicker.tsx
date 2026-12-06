@@ -159,17 +159,17 @@ export default function AvatarPicker({ onClose, onSaved }: { onClose: () => void
                   <p className="font-display text-[clamp(17px,2.4vw,24px)] font-black leading-tight text-white" aria-live="polite">
                     {avatarName(sel)}
                   </p>
-                  <p className="text-[13px] font-bold text-white/60">{sel === current ? 'Your current avatar' : AVATAR_CATEGORY_LABEL[avatarCategory(sel)]}</p>
+                  <p className="tx-13 font-bold text-white/60">{sel === current ? 'Your current avatar' : AVATAR_CATEGORY_LABEL[avatarCategory(sel)]}</p>
                 </div>
               </div>
 
               {/* Nickname: below the current picture; the pencil (Change Nickname) edits it, ✓ saves it. */}
               <div>
                 <div className="flex items-baseline justify-between gap-2">
-                  <label htmlFor="nickname" className="font-display text-[13px] font-black uppercase tracking-wide text-[#ffd34d]">
+                  <label htmlFor="nickname" className="font-display tx-13 font-black uppercase tracking-wide text-[#ffd34d]">
                     Nickname
                   </label>
-                  <span role="status" className={`truncate text-[12px] font-bold ${nickNote ? 'text-[#9cf08a]' : 'text-white/50'}`}>
+                  <span role="status" className={`truncate tx-12 font-bold ${nickNote ? 'text-[#9cf08a]' : 'text-white/50'}`}>
                     {nickNote ?? (editingNick ? '2–20 characters' : '')}
                   </span>
                 </div>
@@ -194,7 +194,7 @@ export default function AvatarPicker({ onClose, onSaved }: { onClose: () => void
                         void changeNick();
                       }
                     }}
-                    className={`block h-11 min-w-0 flex-1 rounded-full border-[3px] px-4 font-display text-[17px] font-black text-white outline-none ${editingNick ? 'border-[#ffe14d] bg-[#1a0204]' : 'border-[#d9a441]/70 bg-black/30'}`}
+                    className={`block h-11 min-w-0 flex-1 rounded-full border-[3px] px-4 font-display tx-17 font-black text-white outline-none ${editingNick ? 'border-[#ffe14d] bg-[#1a0204]' : 'border-[#d9a441]/70 bg-black/30'}`}
                   />
                   <button
                     type="button"
@@ -202,7 +202,7 @@ export default function AvatarPicker({ onClose, onSaved }: { onClose: () => void
                     disabled={busy}
                     aria-label={editingNick ? 'Save Nickname' : 'Change Nickname'}
                     title={editingNick ? 'Save Nickname' : 'Change Nickname'}
-                    className="lx-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] to-[#e08a00] text-[20px] font-black text-[#4a1d00] shadow-[0_4px_0_#8a4a00] disabled:opacity-60"
+                    className="lx-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] to-[#e08a00] tx-20 font-black text-[#4a1d00] shadow-[0_4px_0_#8a4a00] disabled:opacity-60"
                   >
                     <span aria-hidden="true">{editingNick ? '✓' : '✎'}</span>
                   </button>
@@ -228,9 +228,9 @@ export default function AvatarPicker({ onClose, onSaved }: { onClose: () => void
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- static export (Capacitor) */}
                       <img src={avatarUrl(id)} alt="" width={128} height={128} loading="lazy" decoding="async" draggable={false} className="aspect-square w-full object-cover" />
-                      {id === current && <span className="absolute left-1 top-1 rounded-full bg-[#13a344] px-2 text-[11px] font-black text-white">Current</span>}
+                      {id === current && <span className="absolute left-1 top-1 rounded-full bg-[#13a344] px-2 tx-11 font-black text-white">Current</span>}
                       {on && (
-                        <span className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#13a344] text-[15px] font-black text-white" aria-hidden="true">
+                        <span className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#13a344] tx-15 font-black text-white" aria-hidden="true">
                           ✓
                         </span>
                       )}
@@ -242,19 +242,19 @@ export default function AvatarPicker({ onClose, onSaved }: { onClose: () => void
           </div>
 
           {error && (
-            <p role="alert" className="mx-5 mb-2 rounded-full bg-[#3a0d14] px-4 py-1.5 text-center text-[15px] font-bold text-[#ffb3bd]">
+            <p role="alert" className="mx-5 mb-2 rounded-full bg-[#3a0d14] px-4 py-1.5 text-center tx-15 font-bold text-[#ffb3bd]">
               {error}
             </p>
           )}
           <div className="flex justify-center gap-4 px-5 pb-5 [@media(max-height:500px)]:pb-3">
-            <button type="button" onClick={onClose} className="lx-tile h-14 [@media(max-height:500px)]:h-11 min-w-[150px] rounded-full border-4 border-[#d9a441] bg-gradient-to-b from-[#6a1218] to-[#33060a] px-6 font-display text-[20px] font-black text-[#ffe9b0] shadow-[0_5px_0_#1a0204]">
+            <button type="button" onClick={onClose} className="lx-tile h-14 [@media(max-height:500px)]:h-11 min-w-[150px] rounded-full border-4 border-[#d9a441] bg-gradient-to-b from-[#6a1218] to-[#33060a] px-6 font-display tx-20 font-black text-[#ffe9b0] shadow-[0_5px_0_#1a0204]">
               Cancel
             </button>
             <button
               type="button"
               onClick={confirm}
               disabled={busy}
-              className="lx-tile h-14 [@media(max-height:500px)]:h-11 min-w-[200px] rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] via-[#ffc531] to-[#e08a00] px-6 font-display text-[22px] font-black text-[#4a1d00] shadow-[0_5px_0_#8a4a00] disabled:opacity-60"
+              className="lx-tile h-14 [@media(max-height:500px)]:h-11 min-w-[200px] rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] via-[#ffc531] to-[#e08a00] px-6 font-display tx-22 font-black text-[#4a1d00] shadow-[0_5px_0_#8a4a00] disabled:opacity-60"
             >
               {busy ? 'Saving…' : changed ? '✓ Confirm' : 'Done'}
             </button>

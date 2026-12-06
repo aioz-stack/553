@@ -164,9 +164,9 @@ function HandBadges({ lucky, foul, failed }: { lucky?: string | null; foul?: boo
   if (!lucky && !foul && !failed) return null;
   return (
     <span className="flex gap-2">
-      {lucky && <span className="rounded-full bg-gradient-to-b from-[#a24dff] to-[#4a0f9a] px-3 font-display text-[15px] font-black text-[#ffe14d]">{luckyAnnouncement(lucky)} · +2× BET</span>}
-      {failed && <span className="rounded-full bg-[#d81e3c] px-3 font-display text-[15px] font-black text-white">FALSE LUCKY −2× BET</span>}
-      {foul && !failed && <span className="rounded-full bg-[#d81e3c] px-3 font-display text-[15px] font-black text-white">MISARRANGED −2× BET</span>}
+      {lucky && <span className="rounded-full border-2 border-[#ffd34d] bg-gradient-to-b from-[#a24dff] to-[#4a0f9a] px-3 py-0.5 font-display tx-15 font-black text-[#ffe14d] shadow-[0_3px_0_rgb(0_0_0/0.4)]">{luckyAnnouncement(lucky)} · +2× BET</span>}
+      {failed && <span className="rounded-full border-2 border-[#ffd34d] bg-gradient-to-b from-[#ff4a5e] to-[#b3121a] px-3 py-0.5 font-display tx-15 font-black text-white shadow-[0_3px_0_rgb(0_0_0/0.4)]">FALSE LUCKY −2× BET</span>}
+      {foul && !failed && <span className="rounded-full border-2 border-[#ffd34d] bg-gradient-to-b from-[#ff4a5e] to-[#b3121a] px-3 py-0.5 font-display tx-15 font-black text-white shadow-[0_3px_0_rgb(0_0_0/0.4)]">MISARRANGED −2× BET</span>}
     </span>
   );
 }
@@ -617,10 +617,10 @@ export default function Practice() {
       nextBanker === 1 ? (
         // You bank the next round: no bet — you cover the other players' bets.
         <div className="flex items-center gap-4">
-          <button type="button" onClick={() => placeBet(null)} disabled={busy} className="lx-tile h-[86px] shrink-0 rounded-full border-[5px] border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-8 font-display text-[36px] font-black text-[#4a1d00] shadow-[0_7px_0_#8a4a00]">
+          <button type="button" onClick={() => placeBet(null)} disabled={busy} className="lx-tile h-[86px] shrink-0 rounded-full border-[5px] border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-8 font-display tx-36 font-black text-[#4a1d00] shadow-[0_7px_0_#8a4a00]">
             {busy ? 'Dealing…' : 'Deal'}
           </button>
-          <span className="font-display text-[19px] font-black leading-tight text-white/85">
+          <span className="font-display tx-19 font-black leading-tight text-white/85">
             {revealed ? `Round ${roundNo + 1}: you bank. ` : ''}You're the banker — no bet needed. You cover the other players' bets.
           </span>
         </div>
@@ -633,7 +633,7 @@ export default function Practice() {
               </button>
             ))}
           </div>
-          <span className="font-display text-[19px] font-black leading-tight text-white/85">
+          <span className="font-display tx-19 font-black leading-tight text-white/85">
             {busy ? 'Dealing…' : revealed ? `Round ${roundNo + 1}: ${bankerFor(roundNo + 1) === 1 ? 'you bank' : `${BOTS[bankerFor(roundNo + 1)]} banks`} — pick a bet` : 'Tap a chip to deal'}
           </span>
         </div>
@@ -663,7 +663,7 @@ export default function Practice() {
           </svg>
         </RoundButton>
         <RoundButton label="How to play" x={196} onClick={() => setPanel('help')}>
-          <span className="font-display text-[44px] font-black leading-none">?</span>
+          <span className="font-display tx-44 font-black leading-none">?</span>
         </RoundButton>
         <div className="pointer-events-none absolute left-[290px] top-[4px] z-20">
           <MiniCrest />
@@ -676,17 +676,17 @@ export default function Practice() {
         <div className="lx-gold absolute right-[20px] top-[18px] z-20 h-[76px] w-[330px] rounded-[24px] p-[5px] shadow-[0_6px_0_#7a3e00]">
           <div className="flex h-full items-center gap-2 rounded-[19px] bg-gradient-to-b from-[#b3141b] to-[#5a0609] px-3">
             <GoldCoins size={56} />
-            <span className="flex-1 truncate text-center font-display text-[28px] font-black text-white drop-shadow-[0_2px_0_#3a0204]" aria-label="Current bet">
+            <span className="flex-1 truncate text-center font-display tx-28 font-black text-white drop-shadow-[0_2px_0_#3a0204]" aria-label="Current bet">
               {banker === 1 ? (inRound ? `Covering ${fmt(round?.covered ?? 0)}` : 'Banker · no bet') : `Bet: ${fmt(shownBet)} Gold`}
             </span>
           </div>
         </div>
         <div className="absolute right-[22px] top-[100px] z-20 flex flex-col items-end gap-1 font-display font-black">
-          <span className="rounded-full bg-black/55 px-4 py-1 text-[22px] text-white" aria-label="Round">
+          <span className="rounded-full bg-black/55 px-4 py-1 tx-22 text-white" aria-label="Round">
             Round {Math.min(roundNo, total)} / {total} · <span className="text-[#ffe14d]">{banksText(banker)}</span>
           </span>
           {match && (
-            <span className="rounded-full bg-black/45 px-4 py-0.5 text-[18px] text-white/90" aria-label="Match gold">
+            <span className="rounded-full bg-black/45 px-4 py-0.5 tx-18 text-white/90" aria-label="Match gold">
               {tier?.name} · Match <span className={tone(match.gold)}>{signed(match.gold)}</span>
             </span>
           )}
@@ -731,7 +731,7 @@ export default function Practice() {
           total={total}
           status={
             // Hidden while the reveal show runs (its own banner takes the centre).
-            revealing ? undefined : <span role="status" className="inline-block rounded-full bg-black/45 px-4 py-0.5 font-display text-[19px] font-black leading-snug text-white">
+            revealing ? undefined : <span role="status" className="inline-block rounded-full bg-black/45 px-4 py-0.5 font-display tx-19 font-black leading-snug text-white">
               {phase === 'loading'
                 ? 'Setting up the table…'
                 : phase === 'betting' && tier
@@ -763,8 +763,8 @@ export default function Practice() {
                 return (
                   <div key={lane} className="flex items-center gap-3">
                     <span className="flex w-[118px] flex-col items-center">
-                      <span className="rounded-full bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-3 py-0.5 font-display text-[19px] font-black uppercase text-[#4a1d00] shadow-[0_3px_0_#7a3e00]">{lane}</span>
-                      <span className="mt-1 font-display text-[16px] font-black text-white/80">
+                      <span className="rounded-full bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-3 py-0.5 font-display tx-19 font-black uppercase text-[#4a1d00] shadow-[0_3px_0_#7a3e00]">{lane}</span>
+                      <span className="mt-1 font-display tx-16 font-black text-white/80">
                         {rows[lane].length}/{size}
                       </span>
                     </span>
@@ -787,21 +787,21 @@ export default function Practice() {
                       ))}
                     </div>
                     <span className="w-[180px]">
-                      {preview?.labels[lane] && <span className="whitespace-nowrap rounded-full bg-black/55 px-3 py-1 font-display text-[19px] font-black text-[#ffe14d]">{preview.labels[lane]}</span>}
+                      {preview?.labels[lane] && <span className="whitespace-nowrap rounded-full bg-black/55 px-3 py-1 font-display tx-19 font-black text-[#ffe14d]">{preview.labels[lane]}</span>}
                     </span>
                   </div>
                 );
               })}
             </div>
             {(foul || locked) && (
-              <div role="status" className={`absolute left-[480px] top-[690px] z-[8] rounded-full px-4 py-1 font-display text-[20px] font-black text-white ${foul ? 'bg-[#d81e3c]' : 'bg-black/55'}`}>
+              <div role="status" className={`absolute left-[480px] top-[690px] z-[8] rounded-full px-4 py-1 font-display tx-20 font-black text-white ${foul ? 'bg-[#d81e3c]' : 'bg-black/55'}`}>
                 {foul ? 'Misplaced cards — submitting now pays a 2× bet penalty. Tap Reset to fix.' : '🔒 Cards locked — tap Reset to rearrange'}
               </div>
             )}
             <button
               type="button"
               onClick={reopen}
-              className="lx-tile absolute left-[1250px] top-[262px] z-[8] h-[60px] w-[150px] rounded-full border-[4px] border-white/60 bg-black/35 font-display text-[24px] font-black text-white"
+              className="lx-tile absolute left-[1250px] top-[262px] z-[8] h-[60px] w-[150px] rounded-full border-[4px] border-white/60 bg-black/35 font-display tx-24 font-black text-white"
             >
               Reset
             </button>
@@ -814,8 +814,8 @@ export default function Practice() {
               >
                 <Clover size={62} />
                 <span className="flex flex-col items-center font-display font-black leading-none">
-                  <span className="text-[24px] text-white">{declaring ? 'Checking…' : 'Declared'}</span>
-                  {!declaring && <span className="text-[26px] text-[#ffe14d]">Luck</span>}
+                  <span className="tx-24 text-white">{declaring ? 'Checking…' : 'Declared'}</span>
+                  {!declaring && <span className="tx-26 text-[#ffe14d]">Luck</span>}
                 </span>
               </button>
             )}
@@ -823,7 +823,7 @@ export default function Practice() {
               type="button"
               onClick={() => submit()}
               disabled={busy}
-              className={`lx-tile absolute left-[1230px] top-[540px] z-[8] h-[88px] w-[190px] rounded-full border-[5px] font-display text-[32px] font-black text-white ${foul ? 'border-[#ffc2c2] bg-gradient-to-b from-[#ff6b6b] to-[#b3121a] shadow-[0_7px_0_#6b0606]' : 'border-[#c8ffd8] bg-gradient-to-b from-[#5ef08a] to-[#13a344] shadow-[0_7px_0_#0b6b2a]'} ${complete ? '' : 'opacity-80'}`}
+              className={`lx-tile absolute left-[1230px] top-[540px] z-[8] h-[88px] w-[190px] rounded-full border-[5px] font-display tx-32 font-black text-white ${foul ? 'border-[#ffc2c2] bg-gradient-to-b from-[#ff6b6b] to-[#b3121a] shadow-[0_7px_0_#6b0606]' : 'border-[#c8ffd8] bg-gradient-to-b from-[#5ef08a] to-[#13a344] shadow-[0_7px_0_#0b6b2a]'} ${complete ? '' : 'opacity-80'}`}
             >
               {busy ? '…' : 'Submit'}
             </button>
@@ -861,7 +861,7 @@ export default function Practice() {
           extra={revealed && me ? <HandBadges lucky={me.lucky?.label} foul={me.is_foul} failed={!!round?.result?.lucky_failed} /> : undefined}
         >
           {!revealed && betControls}
-          {(phase === 'betting' || phase === 'loading') && tier && !tier.eligible && <span className="font-display text-[26px] font-black text-white/80">Not enough gold for {tier.name}</span>}
+          {(phase === 'betting' || phase === 'loading') && tier && !tier.eligible && <span className="font-display tx-26 font-black text-white/80">Not enough gold for {tier.name}</span>}
 
           {/* Your hand on the table only when the arrangement popup is closed (no second card panel). */}
           {phase === 'arranging' && !luck && dealing === null && (
@@ -883,11 +883,11 @@ export default function Practice() {
                   </span>
                 );
               })}
-              {hand.length === 0 && <span className="absolute inset-0 flex items-center font-display text-[26px] font-black text-[#7dffa0]">All cards placed — tap Submit!</span>}
+              {hand.length === 0 && <span className="absolute inset-0 flex items-center font-display tx-26 font-black text-[#7dffa0]">All cards placed — tap Submit!</span>}
             </div>
           )}
-          {phase === 'arranging' && luck && dealing === null && <span className="font-display text-[22px] font-bold text-white/85">Arranging your 13 cards…</span>}
-          {phase === 'arranging' && dealing !== null && <span className="font-display text-[22px] font-bold text-white/85">Shuffling and dealing…</span>}
+          {phase === 'arranging' && luck && dealing === null && <span className="font-display tx-22 font-bold text-white/85">Arranging your 13 cards…</span>}
+          {phase === 'arranging' && dealing !== null && <span className="font-display tx-22 font-bold text-white/85">Shuffling and dealing…</span>}
         </HandPanel>
 
         {/* After a reveal your hand stays on show: the next round's bet (or Deal) and Results sit beside it. */}
@@ -895,10 +895,10 @@ export default function Practice() {
           <div className="absolute left-[1170px] top-[588px] z-10 w-[410px] rounded-[24px] border-[3px] border-[#d9a441]/80 bg-gradient-to-b from-[#6e0b10]/95 to-[#2a0305]/95 p-3 shadow-[0_8px_0_rgb(0_0_0/0.35)]" aria-label="Next round">
             {matchOver && match ? (
               <div className="flex flex-col items-center gap-2">
-                <span className="font-display text-[24px] font-black text-white">
+                <span className="font-display tx-24 font-black text-white">
                   Match over · <span className={tone(match.gold)}>{signed(match.gold)} Gold</span>
                 </span>
-                <button type="button" onClick={() => setPanel('summary')} className="lx-tile h-[70px] rounded-full border-[5px] border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-8 font-display text-[28px] font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
+                <button type="button" onClick={() => setPanel('summary')} className="lx-tile h-[70px] rounded-full border-[5px] border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-8 font-display tx-28 font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
                   Results
                 </button>
               </div>
@@ -918,13 +918,13 @@ export default function Practice() {
               play('tap');
             }}
             disabled={phase !== 'arranging'}
-            className="lx-tile flex h-[76px] w-[250px] items-center justify-center gap-3 rounded-[22px] border-[5px] border-[#ffc531] bg-gradient-to-b from-[#ff4a4a] to-[#b3141b] font-display text-[36px] font-black text-white shadow-[0_6px_0_#5a0609] disabled:opacity-50"
+            className="lx-tile flex h-[76px] w-[250px] items-center justify-center gap-3 rounded-[22px] border-[5px] border-[#ffc531] bg-gradient-to-b from-[#ff4a4a] to-[#b3141b] font-display tx-36 font-black text-white shadow-[0_6px_0_#5a0609] disabled:opacity-50"
           >
             <svg viewBox="0 0 30 40" className="h-9 w-7" aria-hidden="true">
               <path d="M8 4 L2 12 H6 V24 H10 V12 H14Z M22 36 L28 28 H24 V16 H20 V28 H16Z" fill="currentColor" />
             </svg>
             Sort
-            <span className="font-display text-[16px] font-bold text-white/80">{sortBy}</span>
+            <span className="font-display tx-16 font-bold text-white/80">{sortBy}</span>
           </button>
         </div>
 
@@ -967,20 +967,20 @@ export default function Practice() {
                 <CandyText text={notice === 'lucky' ? 'DECLARED LUCK!' : 'NO LUCK!'} width={580} height={110} size={notice === 'lucky' ? 72 : 92} stroke={notice === 'lucky' ? '#2a0660' : '#5a0606'} fill={notice === 'lucky' ? ['#fffbe0', '#ffe14d', '#ffa514'] : ['#ffffff', '#ffd0d0', '#ff8a8a']} />
                 {notice === 'lucky' && round?.lucky ? (
                   <>
-                    <p className="font-display text-[40px] font-black text-white">{luckyAnnouncement(round.lucky.label)}</p>
-                    <p className="mt-1 font-display text-[26px] font-bold text-white/85">Double winnings · {round.lucky.multiplier}× bet{round.banker === 1 ? ' from each bot' : ''}</p>
-                    <p className={`mt-2 font-display text-[44px] font-black ${tone(result?.gold ?? 0)}`}>{signed(result?.gold ?? 0)} Gold</p>
-                    {!round.wagering && <p className="text-[18px] text-white/60">Practice Gold — not credited</p>}
+                    <p className="font-display tx-40 font-black text-white">{luckyAnnouncement(round.lucky.label)}</p>
+                    <p className="mt-1 font-display tx-26 font-bold text-white/85">Double winnings · {round.lucky.multiplier}× bet{round.banker === 1 ? ' from each bot' : ''}</p>
+                    <p className={`mt-2 font-display tx-44 font-black ${tone(result?.gold ?? 0)}`}>{signed(result?.gold ?? 0)} Gold</p>
+                    {!round.wagering && <p className="tx-18 text-white/60">Practice Gold — not credited</p>}
                   </>
                 ) : result?.lucky_failed ? (
                   <>
-                    <p className="font-display text-[26px] font-bold text-white/90">No 3-Flushes, 3-Straight, No Faces or 6 Pairs in your 13 cards — 2× bet penalty.</p>
-                    <p className="mt-1 font-display text-[28px] font-black text-white">Declaration failed · 2× bet{round?.banker === 1 ? ' to each bot' : ''}</p>
-                    <p className={`mt-2 font-display text-[44px] font-black ${tone(result.gold)}`}>{signed(result.gold)} Gold</p>
-                    {!round?.wagering && <p className="text-[18px] text-white/60">Practice Gold — not credited</p>}
+                    <p className="font-display tx-26 font-bold text-white/90">No 3-Flushes, 3-Straight, No Faces or 6 Pairs in your 13 cards — 2× bet penalty.</p>
+                    <p className="mt-1 font-display tx-28 font-black text-white">Declaration failed · 2× bet{round?.banker === 1 ? ' to each bot' : ''}</p>
+                    <p className={`mt-2 font-display tx-44 font-black ${tone(result.gold)}`}>{signed(result.gold)} Gold</p>
+                    {!round?.wagering && <p className="tx-18 text-white/60">Practice Gold — not credited</p>}
                   </>
                 ) : (
-                  <p className="font-display text-[28px] font-bold text-white/90">Your cards do not qualify for Declared Luck. Keep arranging and play the hand normally.</p>
+                  <p className="font-display tx-28 font-bold text-white/90">Your cards do not qualify for Declared Luck. Keep arranging and play the hand normally.</p>
                 )}
                 <button
                   type="button"
@@ -988,7 +988,7 @@ export default function Practice() {
                     play('tap');
                     setNotice(null);
                   }}
-                  className="lx-tile mt-6 h-[80px] w-[240px] rounded-full border-[5px] border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] font-display text-[40px] font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]"
+                  className="lx-tile mt-6 h-[80px] w-[240px] rounded-full border-[5px] border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] font-display tx-40 font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]"
                 >
                   OK
                 </button>
@@ -1010,12 +1010,12 @@ export default function Practice() {
         {leaving !== null && !revealing && (
           <div role="alert" aria-label="Out of Gold" className="sp-pop absolute left-1/2 top-[300px] z-50 -translate-x-1/2 rounded-[36px] border-[6px] border-[#ffe14d] bg-gradient-to-b from-[#7a1fd1] to-[#2a0758] px-14 py-6 text-center shadow-[0_10px_0_#7a3e00,0_0_60px_rgb(255_210_80/0.6)]">
             <p className="font-display text-[64px] font-black text-[#ffe14d] drop-shadow-[0_4px_0_rgb(0_0_0/0.5)]">Out of Gold!</p>
-            <p className="font-display text-[28px] font-bold text-white/85">Single Player has ended. Returning to Home…</p>
+            <p className="font-display tx-28 font-bold text-white/85">Single Player has ended. Returning to Home…</p>
           </div>
         )}
 
         {toast && (
-          <div role="alert" className={`absolute left-1/2 top-[120px] z-50 -translate-x-1/2 whitespace-nowrap rounded-full border-4 px-8 py-3 font-display text-[26px] font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`}>
+          <div role="alert" className={`absolute left-1/2 top-[120px] z-50 -translate-x-1/2 whitespace-nowrap rounded-full border-4 px-8 py-3 font-display tx-26 font-black shadow-lg ${toast.ok ? 'border-[#4ee36b] bg-[#0f2a1c] text-[#b9ffcb]' : 'border-[#ff8a8a] bg-[#3a0d14] text-[#ffe4e4]'}`}>
             {toast.text}
           </div>
         )}
@@ -1025,25 +1025,25 @@ export default function Practice() {
           <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/55" onClick={() => setPanel(null)}>
             <div role="dialog" aria-label={{ settings: 'Settings', help: 'How to play', leave: 'Leave table', summary: 'Match results' }[panel]} onClick={(e) => e.stopPropagation()} className="lx-gold relative w-[900px] rounded-[40px] p-[10px] shadow-[0_12px_0_#7a3e00]">
               <div className="max-h-[840px] overflow-y-auto rounded-[32px] bg-gradient-to-b from-[#8f1015] to-[#3a0204] p-8 text-white">
-                <button type="button" aria-label="Close" onClick={() => setPanel(null)} className="absolute right-6 top-6 flex h-[60px] w-[60px] items-center justify-center rounded-full border-4 border-[#ffc531] bg-gradient-to-b from-[#ff6b6b] to-[#c0101a] font-display text-[30px] font-black">
+                <button type="button" aria-label="Close" onClick={() => setPanel(null)} className="absolute right-6 top-6 flex h-[60px] w-[60px] items-center justify-center rounded-full border-4 border-[#ffc531] bg-gradient-to-b from-[#ff6b6b] to-[#c0101a] font-display tx-30 font-black">
                   ✕
                 </button>
 
                 {panel === 'settings' && (
                   <div className="space-y-5">
-                    <h2 className="font-display text-[40px] font-black">Settings</h2>
-                    <button type="button" role="switch" aria-checked={soundOn} onClick={() => savePrefs({ sfx: !soundOn })} className="flex w-full items-center justify-between rounded-2xl bg-black/30 px-6 py-4 font-display text-[28px] font-black">
+                    <h2 className="font-display tx-40 font-black">Settings</h2>
+                    <button type="button" role="switch" aria-checked={soundOn} onClick={() => savePrefs({ sfx: !soundOn })} className="flex w-full items-center justify-between rounded-2xl bg-black/30 px-6 py-4 font-display tx-28 font-black">
                       Sound <span className={soundOn ? 'text-[#7dffa0]' : 'text-white/50'}>{soundOn ? 'ON' : 'OFF'}</span>
                     </button>
-                    <Link href="/settings/" className="block rounded-2xl bg-black/30 px-6 py-4 font-display text-[28px] font-black">
+                    <Link href="/settings/" className="block rounded-2xl bg-black/30 px-6 py-4 font-display tx-28 font-black">
                       More settings ›
                     </Link>
                   </div>
                 )}
 
                 {panel === 'help' && (
-                  <div className="space-y-3 text-[22px] leading-snug">
-                    <h2 className="font-display text-[40px] font-black">Round Bank Pusoy</h2>
+                  <div className="space-y-3 tx-22 leading-snug">
+                    <h2 className="font-display tx-40 font-black">Round Bank Pusoy</h2>
                     <p>Four players — you, LuckyBot, CardBot and AceBot — for 12 rounds. The banker rotates: round 1 you, then LuckyBot, CardBot, AceBot, and around again.</p>
                     <p>The banker places no bet — it covers everyone else's bets. When you are not the banker, tap a chip to place your bet (each bot places its own); when you are, just tap Deal. Everyone gets 13 cards; arrange yours into <b className="text-[#ffe14d]">Front</b> (3), <b className="text-[#ffe14d]">Middle</b> (5) and <b className="text-[#ffe14d]">Back</b> (5). Back must be at least as strong as Middle, and Middle at least as strong as Front. Tap <b className="text-[#ffe14d]">READY</b> to lock your cards, <b className="text-[#ffe14d]">Reset</b> to rearrange, then <b className="text-[#ffe14d]">Submit</b>. A misplaced hand can still be submitted but pays a 2× bet penalty — to the banker, or as banker to every player.</p>
                     <p>Every player is compared with the banker lane by lane (Front vs Front, Middle vs Middle, Back vs Back). Win all 3 = 2× bet, win 2 = 1× bet; lose 2 = −1×, lose all 3 = −2×. <b className="text-[#ffe14d]">An identical lane goes to the banker.</b></p>
@@ -1054,10 +1054,10 @@ export default function Practice() {
 
                 {panel === 'leave' && (
                   <div className="space-y-6 text-center">
-                    <h2 className="font-display text-[40px] font-black">Leave the table?</h2>
-                    <p role="alert" className="text-[24px] text-white/85">You cannot leave the game once the betting phase has ended. Please wait until the round is complete.</p>
+                    <h2 className="font-display tx-40 font-black">Leave the table?</h2>
+                    <p role="alert" className="tx-24 text-white/85">You cannot leave the game once the betting phase has ended. Please wait until the round is complete.</p>
                     <div className="flex justify-center gap-4">
-                      <button type="button" onClick={() => setPanel(null)} className="h-[72px] rounded-full border-4 border-white/60 bg-black/30 px-8 font-display text-[28px] font-black">
+                      <button type="button" onClick={() => setPanel(null)} className="h-[72px] rounded-full border-4 border-white/60 bg-black/30 px-8 font-display tx-28 font-black">
                         Stay
                       </button>
                     </div>
@@ -1071,14 +1071,14 @@ export default function Practice() {
                       const place = ranked.findIndex((s) => s.seat === 1) + 1;
                       return (
                         <>
-                          <span className="inline-block -rotate-2 rounded-2xl bg-gradient-to-b from-[#fff3a0] via-[#ffd13a] to-[#e08a00] px-8 py-2 font-display text-[44px] font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">{place === 1 ? 'YOU WIN THE MATCH!' : `#${place} PLACE`}</span>
-                          <p className={`mt-3 font-display text-[40px] font-black ${tone(match.gold)}`}>{signed(match.gold)} Gold</p>
-                          <p className="text-[18px] text-white/60">
+                          <span className="inline-block -rotate-2 rounded-2xl bg-gradient-to-b from-[#fff3a0] via-[#ffd13a] to-[#e08a00] px-8 py-2 font-display tx-44 font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">{place === 1 ? 'YOU WIN THE MATCH!' : `#${place} PLACE`}</span>
+                          <p className={`mt-3 font-display tx-40 font-black ${tone(match.gold)}`}>{signed(match.gold)} Gold</p>
+                          <p className="tx-18 text-white/60">
                             {match.tier.name} · {match.rounds_total} rounds{match.wagering ? '' : ' · practice Gold — not credited'}
                           </p>
                           <ul className="mx-auto mt-3 max-w-[560px] space-y-1 text-left" aria-label="Standings">
                             {ranked.map((s, i) => (
-                              <li key={s.seat} className={`flex items-center gap-4 rounded-2xl px-4 py-1.5 font-display text-[24px] font-black ${s.seat === 1 ? 'bg-[#ffd13a]/25 ring-2 ring-[#ffd13a]' : 'bg-black/30'}`}>
+                              <li key={s.seat} className={`flex items-center gap-4 rounded-2xl px-4 py-1.5 font-display tx-24 font-black ${s.seat === 1 ? 'bg-[#ffd13a]/25 ring-2 ring-[#ffd13a]' : 'bg-black/30'}`}>
                                 <span className="w-8 text-[#ffe14d]">{i === 0 ? '👑' : i + 1}</span>
                                 <span className="flex-1">{s.seat === 1 ? name : s.name}</span>
                                 <span className={tone(s.gold)}>{signed(s.gold)}</span>
@@ -1088,7 +1088,7 @@ export default function Practice() {
                         </>
                       );
                     })()}
-                    <table className="mt-4 w-full text-left font-display text-[19px] font-black">
+                    <table className="mt-4 w-full text-left font-display tx-19 font-black">
                       <thead className="text-white/60">
                         <tr>
                           <th className="px-2">Round</th>
@@ -1111,10 +1111,10 @@ export default function Practice() {
                       </tbody>
                     </table>
                     <div className="mt-5 flex justify-center gap-4">
-                      <button type="button" onClick={() => router.replace(PICKER_URL)} className="h-[72px] rounded-full border-4 border-white/60 bg-black/30 px-7 font-display text-[26px] font-black">
+                      <button type="button" onClick={() => router.replace(PICKER_URL)} className="h-[72px] rounded-full border-4 border-white/60 bg-black/30 px-7 font-display tx-26 font-black">
                         Change level
                       </button>
-                      <button type="button" onClick={playNewMatch} className="lx-tile h-[72px] rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-8 font-display text-[28px] font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
+                      <button type="button" onClick={playNewMatch} className="lx-tile h-[72px] rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffd13a] to-[#e08a00] px-8 font-display tx-28 font-black text-[#4a1d00] shadow-[0_6px_0_#8a4a00]">
                         New match
                       </button>
                     </div>

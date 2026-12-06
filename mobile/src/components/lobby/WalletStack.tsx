@@ -56,10 +56,10 @@ function WalletCard({ kind, value, icon, onPlus, delay }: { kind: WalletKind; va
       >
         <RimGlint width={3} delay={delay} />
         <span className="relative z-[4] shrink-0">{icon}</span>
-        <span className={`relative z-[4] w-[54px] shrink-0 font-display text-[14px] font-black uppercase tracking-wide ${t.text}`}>{t.label}</span>
+        <span className={`relative z-[4] w-[54px] shrink-0 font-display tx-14 font-black uppercase tracking-wide ${t.text}`}>{t.label}</span>
         {/* 7 digits + commas fit at this size in tabular figures; the box never grows or shrinks. */}
         <span
-          className={`relative z-[4] ml-auto min-w-0 truncate text-right font-display text-[27px] font-black tabular-nums drop-shadow-[0_2px_0_rgb(0_0_0/0.5)] transition-colors ${flash === 'up' ? 'text-[#7dff8a]' : flash === 'down' ? 'text-[#ff9a9a]' : 'text-white'}`}
+          className={`relative z-[4] ml-auto min-w-0 truncate text-right font-display tx-27 font-black tabular-nums drop-shadow-[0_2px_0_rgb(0_0_0/0.5)] transition-colors ${flash === 'up' ? 'text-[#7dff8a]' : flash === 'down' ? 'text-[#ff9a9a]' : 'text-white'}`}
           aria-label={`${t.label} balance`}
         >
           {text}
@@ -73,7 +73,7 @@ function WalletCard({ kind, value, icon, onPlus, delay }: { kind: WalletKind; va
             onPlus();
           }}
           aria-label={kind === 'keys' ? 'Buy Keys in the Shop' : `Get ${t.label}`}
-          className="lx-tile relative z-[4] mr-[4px] flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border-[3px] border-[#c8ffd8] bg-gradient-to-b from-[#5ef08a] to-[#13a344] font-display text-[30px] font-black leading-none text-white shadow-[0_3px_0_#0b6b2a,inset_0_3px_0_rgb(255_255_255/0.5)]"
+          className="lx-tile relative z-[4] mr-[4px] flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full border-[3px] border-[#c8ffd8] bg-gradient-to-b from-[#5ef08a] to-[#13a344] font-display tx-30 font-black leading-none text-white shadow-[0_3px_0_#0b6b2a,inset_0_3px_0_rgb(255_255_255/0.5)]"
         >
           +
         </button>

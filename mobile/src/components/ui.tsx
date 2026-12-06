@@ -70,7 +70,7 @@ export function Screen({ title, children, back, action, hud = true, bare, immers
                 <Avatar name={name} size={42} avatar={user?.avatar} userId={user?.id} />
                 <span className="min-w-0">
                   <span className="block truncate font-display text-sm font-extrabold leading-tight">{name}</span>
-                  <span className="block truncate text-[11px] text-white/60">{title}</span>
+                  <span className="block truncate text-[12px] text-white/60">{title}</span>
                 </span>
               </span>
               <span className="ml-auto flex items-center gap-1.5">

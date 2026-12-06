@@ -34,7 +34,7 @@ export function Seat({ player, position, inGame, arrangement, result, phase }: {
     return (
       <div className="flex flex-col items-center gap-1 opacity-80">
         <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-white/40 bg-black/20 text-lg text-white/60">+</span>
-        <span className="rounded-full bg-black/35 px-2 py-0.5 text-[10px] font-bold text-white/70">Waiting…</span>
+        <span className="rounded-full bg-black/35 px-2 py-0.5 text-[12px] font-bold text-white/70">Waiting…</span>
       </div>
     );
   }
@@ -73,14 +73,14 @@ export function Seat({ player, position, inGame, arrangement, result, phase }: {
             <IconCrown className="h-3.5 w-3.5 text-gold-100" />
           </span>
         )}
-        <span className={`absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 text-[9px] font-black uppercase text-white shadow ${status.cls}`}>{status.text}</span>
+        <span className={`absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 text-[11px] font-black uppercase text-white shadow ${status.cls}`}>{status.text}</span>
       </div>
-      <span className="mt-1.5 max-w-24 truncate rounded-lg bg-gradient-to-b from-gold-200 to-gold-400 px-2 py-0.5 font-display text-[11px] font-black text-night-900 shadow">
+      <span className="mt-1.5 max-w-24 truncate rounded-lg bg-gradient-to-b from-gold-200 to-gold-400 px-2 py-0.5 font-display text-[12px] font-black text-night-900 shadow">
         {player.is_you ? 'You' : player.name}
       </span>
-      {player.is_banker && <span className="mt-0.5 rounded-full bg-red-600 px-1.5 font-display text-[9px] font-black uppercase tracking-wide">Banker</span>}
+      {player.is_banker && <span className="mt-0.5 rounded-full bg-red-600 px-1.5 font-display text-[11px] font-black uppercase tracking-wide">Banker</span>}
       {!player.is_banker && player.bet && (
-        <span className="mt-0.5 inline-flex items-center gap-0.5 rounded-full bg-black/45 py-0.5 pl-0.5 pr-1.5 font-display text-[10px] font-black text-gold-200">
+        <span className="mt-0.5 inline-flex items-center gap-0.5 rounded-full bg-black/45 py-0.5 pl-0.5 pr-1.5 font-display text-[12px] font-black text-gold-200">
           <Coin size={14} />
           {points(player.bet).replace(/\.00$/, '')}
         </span>
@@ -134,14 +134,14 @@ export function RevealedHand({ a, result, currency }: { a: Arrangement; result?:
       <div className="mb-1 flex items-center gap-2">
         <Avatar name={a.name} avatar={a.avatar} userId={a.user_id} size={28} />
         <span className="flex-1 truncate font-display text-sm font-extrabold">{a.name}</span>
-        {a.is_foul && <span className="rounded-full bg-red-500 px-2 text-[10px] font-black">FOUL</span>}
-        {a.is_auto && <span className="rounded-full bg-white/20 px-2 text-[10px] font-black">AUTO</span>}
-        {result?.role === 'banker' && <span className="rounded-full bg-red-600 px-2 text-[10px] font-black">BANKER</span>}
-        {a.lucky_type && <span className="rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-2 text-[10px] font-black text-night-900">LUCKY</span>}
+        {a.is_foul && <span className="rounded-full bg-red-500 px-2 text-[12px] font-black">FOUL</span>}
+        {a.is_auto && <span className="rounded-full bg-white/20 px-2 text-[12px] font-black">AUTO</span>}
+        {result?.role === 'banker' && <span className="rounded-full bg-red-600 px-2 text-[12px] font-black">BANKER</span>}
+        {a.lucky_type && <span className="rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-2 text-[12px] font-black text-night-900">LUCKY</span>}
         {result?.lanes && (
           <span className="flex gap-0.5">
             {(['front', 'middle', 'back'] as const).map((l) => (
-              <span key={l} className={`h-4 w-4 rounded text-center text-[9px] font-black leading-4 ${result.lanes![l] > 0 ? 'bg-mint-500' : result.lanes![l] < 0 ? 'bg-red-500' : 'bg-white/25'}`}>
+              <span key={l} className={`h-4 w-4 rounded text-center text-[11px] font-black leading-4 ${result.lanes![l] > 0 ? 'bg-mint-500' : result.lanes![l] < 0 ? 'bg-red-500' : 'bg-white/25'}`}>
                 {result.lanes![l] > 0 ? 'W' : result.lanes![l] < 0 ? 'L' : 'T'}
               </span>
             ))}
@@ -159,7 +159,7 @@ export function RevealedHand({ a, result, currency }: { a: Arrangement; result?:
           {a[r].map((c) => (
             <PlayingCard key={c} code={c} size="xs" />
           ))}
-          <span className="ml-1 truncate text-[10px] font-bold text-white/70">{a.labels[r]}</span>
+          <span className="ml-1 truncate text-[12px] font-bold text-white/70">{a.labels[r]}</span>
         </div>
       ))}
     </div>

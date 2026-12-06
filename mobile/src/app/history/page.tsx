@@ -25,7 +25,7 @@ function Stat({ label, value, tone }: { label: string; value: string | number; t
   return (
     <div className="rounded-xl bg-black/25 px-2 py-1.5 text-center">
       <p className={`font-display text-base font-black ${tone ?? 'text-gold-200'}`}>{value}</p>
-      <p className="text-[10px] font-bold uppercase text-white/55">{label}</p>
+      <p className="text-[12px] font-bold uppercase text-white/55">{label}</p>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export default function History() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-display font-extrabold">{g.room.name}</p>
-              <p className="text-[11px] text-white/55">#{g.id} · {when(g.started_at)}</p>
+              <p className="text-[12px] text-white/55">#{g.id} · {when(g.started_at)}</p>
             </div>
             {g.my_result ? (
               <div className="text-right">

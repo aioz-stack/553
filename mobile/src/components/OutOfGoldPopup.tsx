@@ -68,7 +68,7 @@ export default function OutOfGoldPopup({ initial, onClose, onPlay }: { initial: 
             <span className="og-float absolute left-[150px] top-[8px] [animation-delay:.4s]"><GoldCoins size={150} mark={step === 'claim' ? '?' : 'G'} /></span>
             <span className="og-float absolute right-[46px] top-[60px] [animation-delay:.8s]"><GoldCoins size={110} mark="G" /></span>
             {[[30, 20], [380, 30], [90, 150], [330, 150], [210, 0]].map(([x, y], i) => (
-              <span key={i} className="og-twinkle absolute text-[34px] text-[#fff6b0]" style={{ left: x, top: y, animationDelay: `${i * 0.35}s` }}>
+              <span key={i} className="og-twinkle absolute tx-34 text-[#fff6b0]" style={{ left: x, top: y, animationDelay: `${i * 0.35}s` }}>
                 ✦
               </span>
             ))}
@@ -76,27 +76,27 @@ export default function OutOfGoldPopup({ initial, onClose, onPlay }: { initial: 
 
           {step === 'claim' ? (
             <>
-              <p className="relative mx-auto mt-2 max-w-[680px] font-display text-[30px] font-black leading-snug text-white drop-shadow-[0_3px_0_rgb(0_0_0/0.45)]">
+              <p className="relative mx-auto mt-2 max-w-[680px] font-display tx-30 font-black leading-snug text-white drop-shadow-[0_3px_0_rgb(0_0_0/0.45)]">
                 Your Gold Wallet balance has reached zero! Don&apos;t worry! Claim your <span className="text-[#ffe14d]">FREE {amount} Gold</span> to replenish your wallet and continue enjoying Single Player!
               </p>
-              <p className="relative mt-3 font-display text-[22px] font-bold text-white/70">
+              <p className="relative mt-3 font-display tx-22 font-bold text-white/70">
                 Reward: <span className="text-[#ffe14d]">{amount} Gold</span> · Single Player only
               </p>
               <button
                 type="button"
                 onClick={claim}
                 disabled={busy}
-                className="og-claim lx-tile relative mx-auto mt-6 block rounded-full border-[6px] border-white bg-gradient-to-b from-[#7dff8a] via-[#2fd14a] to-[#108a2a] px-[54px] py-[18px] font-display text-[40px] font-black text-white shadow-[0_10px_0_#0a5a1a,0_0_40px_rgb(120_255_140/0.7)] [text-shadow:0_3px_0_#0a5a1a] disabled:opacity-60"
+                className="og-claim lx-tile relative mx-auto mt-6 block rounded-full border-[6px] border-white bg-gradient-to-b from-[#7dff8a] via-[#2fd14a] to-[#108a2a] px-[54px] py-[18px] font-display tx-40 font-black text-white shadow-[0_10px_0_#0a5a1a,0_0_40px_rgb(120_255_140/0.7)] [text-shadow:0_3px_0_#0a5a1a] disabled:opacity-60"
               >
                 {busy ? 'CLAIMING…' : `CLAIM ${amount} GOLD`}
               </button>
             </>
           ) : (
             <>
-              <p role="status" className="relative mt-2 font-display text-[34px] font-black text-[#b9ffcb] drop-shadow-[0_3px_0_rgb(0_0_0/0.45)]">
+              <p role="status" className="relative mt-2 font-display tx-34 font-black text-[#b9ffcb] drop-shadow-[0_3px_0_rgb(0_0_0/0.45)]">
                 {notice}
               </p>
-              <p className="relative mx-auto mt-4 w-fit rounded-full bg-black/40 px-8 py-2 font-display text-[28px] font-black text-[#ffe14d]" aria-label="Gold balance">
+              <p className="relative mx-auto mt-4 w-fit rounded-full bg-black/40 px-8 py-2 font-display tx-28 font-black text-[#ffe14d]" aria-label="Gold balance">
                 Gold: {fmt(Math.floor(Number(state.total ?? state.gold)))}
               </p>
               <button
@@ -105,11 +105,11 @@ export default function OutOfGoldPopup({ initial, onClose, onPlay }: { initial: 
                   play('tap');
                   onPlay();
                 }}
-                className="og-claim lx-tile relative mx-auto mt-6 block rounded-full border-[6px] border-white bg-gradient-to-b from-[#7dff8a] via-[#2fd14a] to-[#108a2a] px-[54px] py-[16px] font-display text-[38px] font-black text-white shadow-[0_10px_0_#0a5a1a,0_0_40px_rgb(120_255_140/0.7)] [text-shadow:0_3px_0_#0a5a1a]"
+                className="og-claim lx-tile relative mx-auto mt-6 block rounded-full border-[6px] border-white bg-gradient-to-b from-[#7dff8a] via-[#2fd14a] to-[#108a2a] px-[54px] py-[16px] font-display tx-38 font-black text-white shadow-[0_10px_0_#0a5a1a,0_0_40px_rgb(120_255_140/0.7)] [text-shadow:0_3px_0_#0a5a1a]"
               >
                 PLAY SINGLE PLAYER
               </button>
-              <button type="button" onClick={onClose} className="relative mt-4 font-display text-[24px] font-bold text-white/70 underline">
+              <button type="button" onClick={onClose} className="relative mt-4 font-display tx-24 font-bold text-white/70 underline">
                 Later
               </button>
             </>
@@ -117,10 +117,10 @@ export default function OutOfGoldPopup({ initial, onClose, onPlay }: { initial: 
 
           {error && (
             <>
-              <p role="alert" className="relative mt-4 font-display text-[24px] font-bold text-red-200">
+              <p role="alert" className="relative mt-4 font-display tx-24 font-bold text-red-200">
                 {error}
               </p>
-              <button type="button" onClick={onClose} className="relative mt-2 font-display text-[24px] font-bold text-white/70 underline">
+              <button type="button" onClick={onClose} className="relative mt-2 font-display tx-24 font-bold text-white/70 underline">
                 Close
               </button>
             </>

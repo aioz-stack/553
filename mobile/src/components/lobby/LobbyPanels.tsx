@@ -69,27 +69,27 @@ export function GetKeysPanel({ keys, agentName, onClose, onWallet }: { keys?: nu
       }
     >
       <div className="flex items-center justify-between rounded-[18px] bg-black/30 px-4 py-3">
-        <span className="font-display text-[18px] font-black uppercase tracking-wide text-[#e2c4ff]">Your Keys</span>
-        <span className="font-display text-[34px] font-black tabular-nums" aria-label="Keys balance">
+        <span className="font-display tx-18 font-black uppercase tracking-wide text-[#e2c4ff]">Your Keys</span>
+        <span className="font-display tx-34 font-black tabular-nums" aria-label="Keys balance">
           {keys !== undefined ? keys.toLocaleString('en-US') : '…'}
         </span>
       </div>
-      <p className="mt-3 text-[15px] leading-snug text-white/85">
+      <p className="mt-3 tx-15 leading-snug text-white/85">
         Buy Keys in the Shop with your Chips: 5 Chips = 1 Key. Keys can also be loaded onto your account by the Pusoy553 team. Every Key added or removed is recorded in your wallet history. Keys can&apos;t be bought with cash, cashed out, or turned back into Chips.
       </p>
-      <p className="mt-2 text-[15px] font-bold text-[#ffe14d]">{agentName ? `Questions? Contact your agent ${agentName}.` : 'Questions? Contact your agent or the Pusoy553 team.'}</p>
+      <p className="mt-2 tx-15 font-bold text-[#ffe14d]">{agentName ? `Questions? Contact your agent ${agentName}.` : 'Questions? Contact your agent or the Pusoy553 team.'}</p>
 
-      <h3 className="mt-4 font-display text-[16px] font-black uppercase tracking-wide text-white/70">Latest Keys activity</h3>
+      <h3 className="mt-4 font-display tx-16 font-black uppercase tracking-wide text-white/70">Latest Keys activity</h3>
       {error && (
-        <p role="alert" className="mt-1 rounded-full bg-[#3a0d14] px-4 py-1.5 text-[14px] font-bold text-[#ffb3bd]">
+        <p role="alert" className="mt-1 rounded-full bg-[#3a0d14] px-4 py-1.5 tx-14 font-bold text-[#ffb3bd]">
           {error}
         </p>
       )}
-      {!history && !error && <p className="mt-1 text-[14px] text-white/60">Loading…</p>}
-      {history?.length === 0 && <p className="mt-1 text-[14px] text-white/60">No Keys activity yet.</p>}
+      {!history && !error && <p className="mt-1 tx-14 text-white/60">Loading…</p>}
+      {history?.length === 0 && <p className="mt-1 tx-14 text-white/60">No Keys activity yet.</p>}
       <ul className="mt-1 space-y-1" aria-label="Keys history">
         {history?.map((t) => (
-          <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl bg-black/25 px-3 py-1.5 text-[14px]">
+          <li key={t.id} className="flex items-center justify-between gap-3 rounded-xl bg-black/25 px-3 py-1.5 tx-14">
             <span className="min-w-0 truncate">
               {t.reason ?? t.type.replace(/_/g, ' ').toLowerCase()} <span className="text-white/50">· {when(t.created_at)}</span>
             </span>
@@ -103,7 +103,7 @@ export function GetKeysPanel({ keys, agentName, onClose, onWallet }: { keys?: nu
       <button
         type="button"
         onClick={onWallet}
-        className="lx-tile mt-4 h-12 w-full rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] to-[#e08a00] font-display text-[20px] font-black text-[#4a1d00] shadow-[0_5px_0_#8a4a00]"
+        className="lx-tile mt-4 h-12 w-full rounded-full border-4 border-[#fff3a0] bg-gradient-to-b from-[#ffe46a] to-[#e08a00] font-display tx-20 font-black text-[#4a1d00] shadow-[0_5px_0_#8a4a00]"
       >
         Open wallet history
       </button>

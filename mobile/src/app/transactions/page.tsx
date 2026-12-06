@@ -41,7 +41,7 @@ export default function Transactions() {
             <Coin currency={t.currency} size={34} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-sm font-extrabold">{titleCase(t.type)}</p>
-              <p className="truncate text-[11px] text-white/55">{when(t.created_at)} · {t.reference}</p>
+              <p className="truncate text-[12px] text-white/55">{when(t.created_at)} · {t.reference}</p>
             </div>
             <p className={`font-display text-base font-black ${t.direction === 'in' ? 'text-mint-400' : 'text-candy-400'}`}>
               {t.direction === 'in' ? '+' : '−'}

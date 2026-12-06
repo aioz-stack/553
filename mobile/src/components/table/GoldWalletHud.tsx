@@ -37,16 +37,16 @@ export default function GoldWalletHud({ wallet, className = '' }: { wallet: Gold
   const tone = flash === 'up' ? 'text-[#7dff8a]' : flash === 'down' ? 'text-[#ff9a9a]' : 'text-white';
 
   return (
-    <div className={`lx-gold w-[330px] rounded-[26px] p-[4px] shadow-[0_6px_0_#7a3e00] ${className}`} role="group" aria-label="Gold wallet">
-      <div className="flex h-[68px] items-center gap-2 rounded-[22px] bg-gradient-to-b from-[#5a0609] to-[#2a0204] px-3">
+    <div className={`lx-gold w-[356px] rounded-[26px] p-[4px] shadow-[0_6px_0_#7a3e00] ${className}`} role="group" aria-label="Gold wallet">
+      <div className="flex min-h-[68px] items-center gap-2 rounded-[22px] py-1 bg-gradient-to-b from-[#5a0609] to-[#2a0204] px-3">
         <span className="-ml-1 shrink-0">
-          <GoldCoins size={52} />
+          <GoldCoins size={46} />
         </span>
-        <span className="flex flex-col leading-none">
-          <span className="font-display text-[16px] font-black uppercase tracking-wide text-[#ffe14d]">Total Gold</span>
-          {reserved > 0 && <span className="mt-1 font-display text-[14px] font-bold text-white/60">{fmt(reserved)} in play</span>}
+        <span className="flex min-w-0 flex-col leading-none">
+          <span className="font-display tx-16 font-black uppercase tracking-wide whitespace-nowrap text-[#ffe14d]">Total Gold</span>
+          {reserved > 0 && <span className="mt-1 font-display tx-14 font-bold whitespace-nowrap text-white/60">{fmt(reserved)} in play</span>}
         </span>
-        <span className={`ml-auto font-display text-[34px] font-black tabular-nums transition-colors drop-shadow-[0_2px_0_rgb(0_0_0/0.5)] ${tone}`} aria-label="Total Amount">
+        <span className={`ml-auto font-display tx-34 font-black tabular-nums transition-colors drop-shadow-[0_2px_0_rgb(0_0_0/0.5)] ${tone}`} aria-label="Total Amount">
           {total !== undefined ? fmt(total) : '…'}
         </span>
       </div>

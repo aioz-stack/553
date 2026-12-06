@@ -12,8 +12,8 @@ export function EntryTerms({ minEntry, bets, keyFee, chips, keys }: { minEntry: 
   const keysOk = keys === undefined || keys >= keyFee;
   const row = (label: string, value: string, ok = true) => (
     <div className="flex items-center justify-between gap-4 py-1">
-      <span className="text-[21px] font-bold text-white/70">{label}</span>
-      <span className={`font-display text-[24px] font-black ${ok ? 'text-[#ffe9b0]' : 'text-[#ff9aa8]'}`}>{value}</span>
+      <span className="tx-21 font-bold text-white/70">{label}</span>
+      <span className={`font-display tx-24 font-black ${ok ? 'text-[#ffe9b0]' : 'text-[#ff9aa8]'}`}>{value}</span>
     </div>
   );
 
@@ -24,7 +24,7 @@ export function EntryTerms({ minEntry, bets, keyFee, chips, keys }: { minEntry: 
       {chips !== undefined && row('Your Chips', fmtChips(Math.floor(chips)), chipsOk)}
       {keyFee > 0 && row('Key Entry Fee', keysLabel(keyFee), keysOk)}
       {keys !== undefined && keyFee > 0 && row('Your Keys', fmtChips(keys), keysOk)}
-      <p className="mt-1 text-center text-[18px] font-bold text-white/60">
+      <p className="mt-1 text-center tx-18 font-bold text-white/60">
         You choose your bet in the game, each round (hold 2× your bet).
         {keyFee > 0 && ` ${keysLabel(keyFee)} ${keyFee === 1 ? 'is' : 'are'} deducted once, when the game starts.`}
       </p>

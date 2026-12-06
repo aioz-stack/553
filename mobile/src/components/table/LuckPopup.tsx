@@ -239,8 +239,8 @@ export default function LuckPopup({
               </svg>
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="font-display text-[24px] font-black text-white">{tierName}</span>
-              <span className="font-display text-[22px] font-black text-[#ffe14d]">{betLabel ?? (betText ? betText(bet) : `Bet: ${fmt(bet)}`)}</span>
+              <span className="font-display tx-24 font-black text-white">{tierName}</span>
+              <span className="font-display tx-22 font-black text-[#ffe14d]">{betLabel ?? (betText ? betText(bet) : `Bet: ${fmt(bet)}`)}</span>
             </span>
           </div>
         </div>
@@ -262,10 +262,10 @@ export default function LuckPopup({
                 <Mark ok={preview?.order?.[lane]} />
                 <span className="lx-gold rounded-[14px] p-[3px]">
                   <span className="flex flex-col items-center whitespace-nowrap rounded-[11px] bg-gradient-to-b from-[#5a0609] to-[#2a0204] px-3 py-1 font-display font-black leading-tight text-white">
-                    <span className="text-[18px]">
+                    <span className="tx-18">
                       {lane.toUpperCase()} <span aria-label={`${lane} count`}>{rows[lane].length}/{SIZE[lane]}</span>
                     </span>
-                    {preview?.labels[lane] && <span className="text-[16px] text-[#ffe14d]">{preview.labels[lane]}</span>}
+                    {preview?.labels[lane] && <span className="tx-16 text-[#ffe14d]">{preview.labels[lane]}</span>}
                   </span>
                 </span>
               </span>
@@ -288,12 +288,12 @@ export default function LuckPopup({
           </svg>
         </button>
 
-        <p className="absolute left-[300px] top-[634px] z-10 w-[760px] text-center font-display text-[18px] font-bold text-white/80" role="status">
+        <p className="absolute left-[240px] top-[614px] z-10 w-[1000px] text-center font-display tx-18 font-bold leading-[1.12] text-white/85" role="status">
           {hint ?? 'Tap a card, then tap another card to swap them — or drag one onto another.'}
         </p>
 
         {/* actions */}
-        <div className="absolute left-[330px] top-[676px] z-10 flex items-center gap-6">
+        <div className="absolute left-[330px] top-[690px] z-10 flex items-center gap-6">
           <button
             type="button"
             onClick={() => onDeclare(rows)}
@@ -305,8 +305,8 @@ export default function LuckPopup({
                 <Clover size={70} />
               </span>
               <span className="flex flex-col items-center leading-none">
-                <span className="font-display text-[32px] font-black text-white drop-shadow-[0_2px_0_#2a0660]">{declaring ? 'Checking…' : 'Declared'}</span>
-                {!declaring && <span className="font-display text-[36px] font-black text-[#ffe14d] drop-shadow-[0_2px_0_#2a0660]">Luck</span>}
+                <span className="font-display tx-32 font-black text-white drop-shadow-[0_2px_0_#2a0660]">{declaring ? 'Checking…' : 'Declared'}</span>
+                {!declaring && <span className="font-display tx-36 font-black text-[#ffe14d] drop-shadow-[0_2px_0_#2a0660]">Luck</span>}
               </span>
             </span>
           </button>
@@ -324,7 +324,7 @@ export default function LuckPopup({
         </div>
 
         {/* Your Gold wallet: Total Amount, updated live while you arrange */}
-        {hud ?? <GoldWalletHud wallet={wallet ?? null} className="absolute left-[1080px] top-[668px] z-10" />}
+        {hud ?? <GoldWalletHud wallet={wallet ?? null} className="absolute left-[1080px] top-[694px] z-10" />}
 
         {/* decorative 553 chips */}
         <svg width="230" height="170" viewBox="0 0 230 170" className="pointer-events-none absolute bottom-[10px] left-[10px]" aria-hidden="true">
