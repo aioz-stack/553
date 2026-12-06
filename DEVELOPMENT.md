@@ -2291,3 +2291,38 @@ Replaces two earlier rules. "Betting timeout: automatic minimum bet" no longer h
 - Rewritten: `LeaveRulesTest.php` (before / after READY).
 - Updated: `BankerModesTest.php`, the shared `readyRound()` helper in `tests/Pest.php` (used by the round helpers), `LobbyMinPlayersTest`, `MultiplayerDealTest`, `CardRulesTest`, `ReconnectTest`, and `MultiplayerTable.test.tsx` (countdown, READY button, seat READY marks, leave after READY).
 - Removed: the two LobbyEntryTest auto-bet timeout tests (feature retired).
+
+## Web app design revamp: mobile-first panels (design and layout only)
+
+Only design, layout and responsiveness changed. No API call, permission, business rule or screen was removed or changed.
+
+**Shared pieces (every page picks these up):**
+- `resources/js/lib/useMediaQuery.ts` (new): `useMediaQuery(query)` and `useIsCompact()` (below `lg`, 1024 px). Without `matchMedia` (SSR, jsdom tests) it returns `false`, so tests still see the desktop markup.
+- `Components/AdminPanel/kit.tsx`:
+  - **Table:** below `lg`, each row becomes a card with label/value pairs (one column on phones, two from `md`). Action columns (`act`/`actions`, label `''`/`Action(s)`) sit along the card's bottom. From `lg` up it is the full table. There is an empty state with an icon, and earlier rows dim (not vanish) while reloading.
+  - **Dialog:** a bottom sheet on phones (rounded top, grab handle, safe-area padding, `92dvh`) and a centred modal from `sm`. Dialog footers stack full-width buttons on phones.
+  - Other components:
+    - **Panel:** tinted icon chip, responsive padding, and the actions wrap under the title on phones.
+    - **StatTile, Figure:** smaller on phones, with tabular numbers.
+    - **Segments:** scroll sideways on phones.
+    - **Pager:** full-width Prev/Next on phones.
+    - **Toast:** full-width above the bottom bar on phones.
+    - **Btn:** focus ring and press feedback.
+    - **ActionButton:** 36 px tall on phones.
+- `Components/DataTable.tsx` (Baseplate tables on the `/admin/*` platform pages, player and account pages) uses the same card layout below `lg`. In `Components/ui.tsx`:
+  - `Modal` is a bottom sheet on phones.
+  - `Card` and `StatCard` use responsive padding.
+  - `Tabs` scroll sideways on phones.
+- `Layouts/AdminPanelLayout.tsx` (Admin, Agent and Loader panels):
+  - **Bottom tab bar below `lg`:** panel home, Players, Approvals (with the pending badge) and the next main page. Loaders get their own pages. A **Menu** button opens the drawer. The links are the sidebar's own.
+  - **Drawer:** a close button, Escape to close, the page behind it locked from scrolling, the signed-in user card on phones, and long labels that wrap instead of being cut off.
+  - **Header:** compact on phones (smaller title, icon-only theme toggle, 40 px touch targets, safe-area top padding).
+  - A subtle background glow, and bottom padding so content clears the tab bar.
+- `Components/AdminPanel/HistoryFilters.tsx`: on phones, the search is full-width and the From/To dates sit side by side. Panel padding and grid gaps on the AdminPanel and LoaderPanel pages are tighter on phones.
+- `Components/AuthCard.tsx` (Register, Forgot Password, Reset Password) now uses Login's split layout: a form column, plus a brand panel on large screens.
+
+**Checked** in the browser preview at 375 px, 768 px and 1280 px, in light and dark:
+- At 375 px, a sweep of all 31 Super Admin panel, platform and account pages found no sideways overflow. The one case it found (a truncated reason cell on Allocations and Transactions) was fixed.
+- `npx tsc --noEmit`, `npm test` and `php artisan test --compact` pass.
+
+**Shop:** the web app has no shop page. The Keys shop (`GET /api/v1/shop`, `POST /api/v1/shop/key-exchanges`) is a player feature, shown only in `mobile` (`components/lobby/ShopModal.tsx`) and `mobile2`. The web side has only the Admin-side Shop Shares settings (`ShopSharesPanel`). A landscape web shop was not built; it would be a new player-facing web page.

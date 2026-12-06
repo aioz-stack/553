@@ -112,7 +112,7 @@ export default function Overview() {
           My Total Chips | Total Active Agents · Total Active Players | Total Player Wallets · Total Agent Wallets.
           Master Agent panel: no downline-agents and agent-wallets cards. Total Revenue / Available Revenue
           sit under Self Convert Revenue to Chips, below the registration links. */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-2">
         <StatTile
           tone="purple"
           title="My Total Chips Amount"
@@ -178,7 +178,7 @@ export default function Overview() {
 
       {/* Only the links this role may use: Admin → Incorporators + Players; Incorporator → Master Agents + Players;
           Master Agent → Players. The server enforces the same. Links are permanent (one code per account). */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:gap-5 lg:grid-cols-2">
         {(!d || d.links.agent) && (
           <CopyLink title={d?.links.agent_level ? `${d.links.agent_level} Registration Link` : 'Agent Registration Link'} url={d?.links.agent ?? null} icon={<I.userPlus className="h-7 w-7" />} hint={d?.links.agent_level ? `Registers ${d.links.agent_level}s under your account` : undefined} />
         )}
@@ -212,7 +212,7 @@ export default function Overview() {
       {/* Revenue of this account (own figures for every role, from GET /revenue):
           Total = every Shop share ever earned (cumulative, never reduced by a conversion);
           Available = the Revenue wallet, i.e. what Self Convert can still move into Chips. */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-2">
         <StatTile
           tone="red"
           title="Total Revenue"
@@ -259,7 +259,7 @@ export default function Overview() {
         <Panel title="My Chips Requests" icon={<I.clock className="h-6 w-6" />} actions={<Link href={`${panel.base}/load-logs`} className="text-sm font-bold text-[#6d28d9] hover:underline dark:text-[#c4b5fd]">View in Load Logs</Link>}>
           <ul className="divide-y divide-[#f0ecf9] text-sm dark:divide-white/[0.06]">
             {d.chip_requests.map((r) => (
-              <li key={r.reference} className="flex flex-wrap items-center gap-3 px-5 py-3">
+              <li key={r.reference} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
                 <span className="font-mono text-xs">{r.reference}</span>
                 <span className="text-[#857d9c] dark:text-white/45">{when(r.created_at)}</span>
                 <span className="ml-auto font-black">{fmt(r.amount, 2)} Chips</span>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useIsCompact } from '../lib/useMediaQuery';
 import { Empty, Spinner } from './ui';
 
 export interface Column<T> {
@@ -8,10 +9,55 @@ export interface Column<T> {
   align?: 'left' | 'right';
 }
 
+const isActionColumn = (c: Column<unknown>) => c.label === '' || ['act', 'action', 'actions'].includes(c.key);
+
 /**
- * Table markup and styling taken from Baseplate's Crud/Index page.
+ * Table markup and styling taken from Baseplate's Crud/Index page. Below `lg` each row is shown
+ * as a card (label / value pairs, row buttons at the bottom) so phones never scroll sideways.
  */
 export default function DataTable<T>({ columns, rows, loading, empty = 'Nothing to show yet.', rowKey }: { columns: Column<T>[]; rows: T[] | undefined; loading?: boolean; empty?: string; rowKey: (row: T) => string | number }) {
+  const compact = useIsCompact();
+
+  if (compact) {
+    const fields = columns.filter((c) => !isActionColumn(c as Column<unknown>));
+    const actions = columns.filter((c) => isActionColumn(c as Column<unknown>));
+    return (
+      <div>
+        {loading && (
+          <div className="py-8">
+            <Spinner />
+          </div>
+        )}
+        {!loading && (rows?.length ?? 0) === 0 && (
+          <div className="rounded-2xl border border-dashed border-gray-200 dark:border-gray-800">
+            <Empty>{empty}</Empty>
+          </div>
+        )}
+        {!loading && (rows?.length ?? 0) > 0 && (
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {rows?.map((row) => (
+              <li key={rowKey(row)} className="rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-700 shadow-theme-xs dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-300">
+                <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-2">
+                  {fields.map((column) => (
+                    <div key={column.key} className="contents">
+                      <dt className="pt-0.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">{column.label}</dt>
+                      <dd className="min-w-0 break-words text-right [&_.truncate]:max-w-full [&_.whitespace-nowrap]:whitespace-normal">{column.render(row)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {actions.map((column) => (
+                  <div key={column.key} className="mt-3 flex flex-wrap justify-end gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+                    {column.render(row)}
+                  </div>
+                ))}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
       <div className="overflow-x-auto">
@@ -91,7 +137,7 @@ export function Pager({ meta, onPage }: { meta?: { current_page: number; last_pa
   }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-1">
+    <div className="mt-6 flex flex-wrap items-center gap-1.5">
       {button(meta.current_page - 1, '« Previous', meta.current_page <= 1)}
       {pages}
       {button(meta.current_page + 1, 'Next »', meta.current_page >= meta.last_page)}

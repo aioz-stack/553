@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type SVGProps } from 'react';
 import { api, errorMessage, newIdempotencyKey } from '../../lib/api';
+import { useIsCompact } from '../../lib/useMediaQuery';
 
 /**
  * Admin Panel UI kit: premium black / deep-purple / metallic-gold look in dark mode,
@@ -109,12 +110,12 @@ export function ChipStack({ className = 'h-20 w-20' }: { className?: string }) {
 
 export function Panel({ children, className = '', title, icon, actions }: { children: ReactNode; className?: string; title?: ReactNode; icon?: ReactNode; actions?: ReactNode }) {
   return (
-    <section className={`rounded-2xl border border-[#e7e1f6] bg-white shadow-[0_6px_24px_rgb(76_29_149/0.07)] dark:border-white/[0.08] dark:bg-[#141022] dark:shadow-[0_8px_30px_rgb(0_0_0/0.45)] ${className}`}>
+    <section className={`min-w-0 rounded-2xl border border-[#e9e4f7] bg-white shadow-[0_1px_2px_rgb(28_21_48/0.04),0_8px_28px_-12px_rgb(76_29_149/0.14)] dark:border-white/[0.07] dark:bg-[#141022] dark:shadow-[0_10px_34px_-14px_rgb(0_0_0/0.7)] ${className}`}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center gap-3 border-b border-[#efeaf9] px-5 py-4 dark:border-white/[0.06]">
-          {icon && <span className="text-[#6d28d9] dark:text-[#f5c542]">{icon}</span>}
-          {title && <h2 className="text-lg font-extrabold tracking-tight text-[#1c1530] dark:text-white">{title}</h2>}
-          {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#f0ecf9] px-4 py-3.5 sm:px-5 sm:py-4 dark:border-white/[0.06]">
+          {icon && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f3eeff] text-[#6d28d9] [&>svg]:h-5 [&>svg]:w-5 dark:bg-[#f5c542]/10 dark:text-[#f5c542]">{icon}</span>}
+          {title && <h2 className="min-w-0 text-base font-extrabold tracking-tight text-[#1c1530] sm:text-lg dark:text-white">{title}</h2>}
+          {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">{actions}</div>}
         </header>
       )}
       {children}
@@ -133,18 +134,18 @@ const TILE: Record<string, string> = {
 /** Gradient statistic tile (the dashboard cards). */
 export function StatTile({ tone, icon, title, subtitle, value, footer, label }: { tone: keyof typeof TILE | string; icon: ReactNode; title: string; subtitle?: ReactNode; value: ReactNode; footer?: ReactNode; label?: string }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br p-5 text-white ring-1 ring-white/15 ${TILE[tone] ?? TILE.purple}`} role="group" aria-label={label ?? title}>
+    <div className={`relative min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white ring-1 ring-white/15 sm:p-5 ${TILE[tone] ?? TILE.purple}`} role="group" aria-label={label ?? title}>
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#f5c542]/70 to-transparent" />
-      <div className="relative flex items-center gap-4">
-        <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full border-2 border-white/35 bg-white/10 shadow-[inset_0_0_18px_rgb(255_255_255/0.18)]">{icon}</span>
+      <div className="relative flex items-center gap-3.5 sm:gap-4">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-white/35 bg-white/10 shadow-[inset_0_0_18px_rgb(255_255_255/0.18)] max-sm:[&>svg]:h-9 max-sm:[&>svg]:w-9 sm:h-[76px] sm:w-[76px]">{icon}</span>
         <div className="min-w-0">
-          <p className="text-base font-extrabold leading-tight text-[#fde68a] drop-shadow">{title}</p>
-          {subtitle && <p className="mt-0.5 text-xs font-medium text-white/75">{subtitle}</p>}
-          <p className="mt-1 truncate text-3xl font-black tracking-tight drop-shadow-[0_2px_0_rgb(0_0_0/0.25)] sm:text-4xl">{value}</p>
+          <p className="text-sm font-extrabold leading-tight text-[#fde68a] drop-shadow sm:text-base">{title}</p>
+          {subtitle && <p className="mt-0.5 text-[11px] font-medium text-white/75 sm:text-xs">{subtitle}</p>}
+          <p className="mt-1 truncate text-2xl font-black tracking-tight tabular-nums drop-shadow-[0_2px_0_rgb(0_0_0/0.25)] sm:text-3xl xl:text-4xl">{value}</p>
         </div>
       </div>
-      {footer && <div className="relative mt-3 text-xs font-semibold text-white/85">{footer}</div>}
+      {footer && <div className="relative mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-white/85">{footer}</div>}
     </div>
   );
 }
@@ -153,9 +154,9 @@ export function StatTile({ tone, icon, title, subtitle, value, footer, label }: 
 export function Figure({ label, value, tone = 'default', hint }: { label: string; value: ReactNode; tone?: 'default' | 'good' | 'warn' | 'bad' | 'gold'; hint?: ReactNode }) {
   const color = { default: 'text-[#1c1530] dark:text-white', good: 'text-emerald-600 dark:text-emerald-400', warn: 'text-amber-600 dark:text-amber-400', bad: 'text-rose-600 dark:text-rose-400', gold: 'text-[#a16207] dark:text-[#f5c542]' }[tone];
   return (
-    <div className="rounded-xl border border-[#ece7f8] bg-[#faf8ff] p-4 dark:border-white/[0.07] dark:bg-white/[0.03]">
-      <p className="text-xs font-bold uppercase tracking-wide text-[#6b6385] dark:text-white/55">{label}</p>
-      <p className={`mt-1 text-2xl font-black ${color}`}>{value}</p>
+    <div className="min-w-0 rounded-xl border border-[#ece7f8] bg-[#faf8ff] p-3.5 sm:p-4 dark:border-white/[0.07] dark:bg-white/[0.03]">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-[#6b6385] sm:text-xs dark:text-white/55">{label}</p>
+      <p className={`mt-1 truncate text-xl font-black tabular-nums sm:text-2xl ${color}`}>{value}</p>
       {hint && <p className="mt-0.5 text-xs text-[#857d9c] dark:text-white/45">{hint}</p>}
     </div>
   );
@@ -204,12 +205,64 @@ export interface Column<T> {
   render: (row: T, index: number) => ReactNode;
 }
 
+/** Columns that hold row buttons: shown as a full-width footer in the phone card layout. */
+const isActionColumn = (c: { key: string; label: ReactNode }) => ['act', 'action', 'actions'].includes(c.key) || c.label === '' || c.label === 'Action' || c.label === 'Actions';
+
+/**
+ * Data table. Below `lg` (phones, tablets) each row becomes a card with label / value pairs
+ * and its actions along the bottom, so nothing needs sideways scrolling; wider screens get the table.
+ */
 export function Table<T>({ columns, rows, empty = 'Nothing here yet.', loading, label, rowKey }: { columns: Column<T>[]; rows: T[] | null | undefined; empty?: ReactNode; loading?: boolean; label: string; rowKey: (row: T) => string | number }) {
+  const compact = useIsCompact();
+  const list = rows ?? [];
+  const status = (
+    <>
+      {loading && list.length === 0 && <p className="p-6 text-center text-sm text-[#857d9c] dark:text-white/50">Loading…</p>}
+      {!loading && list.length === 0 && (
+        <div className="flex flex-col items-center gap-2 px-6 py-10 text-center text-sm text-[#857d9c] dark:text-white/50">
+          <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f3eeff] text-[#8b5cf6] dark:bg-white/[0.05] dark:text-white/40">
+            <I.search className="h-5 w-5" />
+          </span>
+          {empty}
+        </div>
+      )}
+    </>
+  );
+
+  if (compact) {
+    const fields = columns.filter((c) => !isActionColumn(c));
+    const actions = columns.filter(isActionColumn);
+    return (
+      <div>
+        <ul aria-label={label} className={`grid grid-cols-1 gap-3 p-3 transition-opacity empty:hidden md:grid-cols-2 md:p-4 ${loading && list.length > 0 ? 'opacity-60' : ''}`}>
+          {list.map((row, i) => (
+            <li key={rowKey(row)} className="rounded-2xl border border-[#ece7f8] bg-[#fcfbff] p-3.5 text-sm text-[#2a2240] shadow-[0_1px_2px_rgb(28_21_48/0.04)] dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-white/85">
+              <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-2">
+                {fields.map((c) => (
+                  <div key={c.key} className="contents">
+                    <dt className="pt-0.5 text-[11px] font-bold uppercase tracking-wide text-[#857d9c] dark:text-white/45">{c.label}</dt>
+                    <dd className="min-w-0 break-words text-right [&_.truncate]:max-w-full [&_.whitespace-nowrap]:whitespace-normal">{c.render(row, i)}</dd>
+                  </div>
+                ))}
+              </dl>
+              {actions.map((c) => (
+                <div key={c.key} className="mt-3 flex flex-wrap justify-end gap-2 border-t border-[#efeaf9] pt-3 dark:border-white/[0.06] [&>*]:flex-wrap [&>*]:justify-end">
+                  {c.render(row, i)}
+                </div>
+              ))}
+            </li>
+          ))}
+        </ul>
+        {status}
+      </div>
+    );
+  }
+
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-sm" aria-label={label}>
+      <table className={`w-full min-w-[720px] text-left text-sm transition-opacity ${loading && list.length > 0 ? 'opacity-60' : ''}`} aria-label={label}>
         <thead>
-          <tr className="bg-[#f6f3fd] text-xs font-extrabold uppercase tracking-wide text-[#5b5274] dark:bg-white/[0.04] dark:text-white/60">
+          <tr className="border-b border-[#efeaf9] bg-[#f8f6fe] text-[11px] font-extrabold uppercase tracking-wider text-[#5b5274] dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-white/55">
             {columns.map((c) => (
               <th key={c.key} scope="col" className={`whitespace-nowrap px-4 py-3 ${c.className ?? ''}`}>
                 {c.label}
@@ -218,10 +271,10 @@ export function Table<T>({ columns, rows, empty = 'Nothing here yet.', loading, 
           </tr>
         </thead>
         <tbody className="divide-y divide-[#f0ecf9] dark:divide-white/[0.05]">
-          {(rows ?? []).map((row, i) => (
-            <tr key={rowKey(row)} className="text-[#2a2240] transition hover:bg-[#faf7ff] dark:text-white/85 dark:hover:bg-white/[0.03]">
+          {list.map((row, i) => (
+            <tr key={rowKey(row)} className="text-[#2a2240] transition-colors hover:bg-[#faf7ff] dark:text-white/85 dark:hover:bg-white/[0.03]">
               {columns.map((c) => (
-                <td key={c.key} className={`px-4 py-3 align-middle ${c.className ?? ''}`}>
+                <td key={c.key} className={`px-4 py-3.5 align-middle ${c.className ?? ''}`}>
                   {c.render(row, i)}
                 </td>
               ))}
@@ -229,15 +282,14 @@ export function Table<T>({ columns, rows, empty = 'Nothing here yet.', loading, 
           ))}
         </tbody>
       </table>
-      {loading && <p className="p-6 text-center text-sm text-[#857d9c] dark:text-white/50">Loading…</p>}
-      {!loading && (rows ?? []).length === 0 && <p className="p-8 text-center text-sm text-[#857d9c] dark:text-white/50">{empty}</p>}
+      {status}
     </div>
   );
 }
 
 export function SearchInput({ value, onChange, placeholder = 'Search…' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
-    <label className="relative block w-full sm:w-72">
+    <label className="relative block w-full min-w-0 sm:w-72">
       <span className="sr-only">Search</span>
       <I.search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b82a6] dark:text-white/45" />
       <input
@@ -253,13 +305,13 @@ export function SearchInput({ value, onChange, placeholder = 'Search…' }: { va
 
 export function Picker<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: Array<[T, string]>; label: string }) {
   return (
-    <label className="block">
+    <label className="block min-w-0 max-sm:flex-1">
       <span className="sr-only">{label}</span>
       <select
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className="h-10 rounded-xl border border-[#e3dcf5] bg-white px-3 text-sm font-semibold text-[#2a2240] outline-none ring-[#7c3aed]/30 focus:ring-4 dark:border-white/10 dark:bg-[#1b1530] dark:text-white"
+        className="h-10 w-full rounded-xl border border-[#e3dcf5] bg-white px-3 text-sm font-semibold text-[#2a2240] outline-none ring-[#7c3aed]/30 focus:ring-4 sm:w-auto dark:border-white/10 dark:bg-[#1b1530] dark:text-white"
       >
         {options.map(([v, l]) => (
           <option key={v} value={v}>
@@ -274,14 +326,14 @@ export function Picker<T extends string>({ value, onChange, options, label }: { 
 /** Segmented tabs (status filters, recent-transaction tabs). */
 export function Segments<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: Array<[T, ReactNode]>; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="tablist" aria-label={label} className="no-scrollbar -mx-1 flex max-w-full gap-2 overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible">
       {options.map(([v, l]) => (
         <button
           key={v}
           role="tab"
           aria-selected={value === v}
           onClick={() => onChange(v)}
-          className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
+          className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-bold transition sm:px-4 ${
             value === v
               ? 'bg-gradient-to-b from-[#8b5cf6] to-[#6d28d9] text-white shadow-[0_6px_16px_rgb(109_40_217/0.35)]'
               : 'border border-[#e3dcf5] bg-white text-[#3b3354] hover:border-[#c4b5fd] dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80 dark:hover:border-[#8b5cf6]/60'
@@ -296,14 +348,14 @@ export function Segments<T extends string>({ value, onChange, options, label }: 
 
 export function Pager({ meta, onPage }: { meta?: { current_page: number; last_page: number; total: number } | null; onPage: (p: number) => void }) {
   if (!meta || meta.last_page <= 1) {
-    return meta ? <p className="px-5 py-3 text-xs text-[#857d9c] dark:text-white/45">{meta.total} record{meta.total === 1 ? '' : 's'}</p> : null;
+    return meta ? <p className="px-4 py-3 text-xs text-[#857d9c] sm:px-5 dark:text-white/45">{meta.total} record{meta.total === 1 ? '' : 's'}</p> : null;
   }
   return (
-    <div className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f0ecf9] px-4 py-3 text-sm sm:px-5 dark:border-white/[0.06]">
       <span className="text-xs text-[#857d9c] dark:text-white/45">
         Page {meta.current_page} of {meta.last_page} · {meta.total} records
       </span>
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-sm:w-full max-sm:[&>button]:h-10 max-sm:[&>button]:flex-1">
         <Btn variant="ghost" size="sm" disabled={meta.current_page <= 1} onClick={() => onPage(meta.current_page - 1)}>
           ‹ Prev
         </Btn>
@@ -331,7 +383,7 @@ export function Btn({ variant = 'primary', size = 'md', className = '', ...props
     <button
       type="button"
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm'} ${BTN[variant]} ${className}`}
+      className={`inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#7c3aed]/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm'} ${BTN[variant]} ${className}`}
     />
   );
 }
@@ -365,7 +417,7 @@ export function ActionButton({ label, icon, onClick, tone = 'default', disabled,
     purple: 'border-violet-200 text-violet-700 hover:bg-violet-50 dark:border-violet-500/30 dark:text-violet-300 dark:hover:bg-violet-500/10',
   }[tone];
   return (
-    <button type="button" onClick={onClick} disabled={disabled} title={disabled && disabledHint ? `${label} — ${disabledHint}` : label} className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border bg-white px-2.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-45 dark:bg-white/[0.03] ${cls}`}>
+    <button type="button" onClick={onClick} disabled={disabled} title={disabled && disabledHint ? `${label} — ${disabledHint}` : label} className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border bg-white px-2.5 text-xs font-bold sm:h-8 transition disabled:cursor-not-allowed disabled:opacity-45 dark:bg-white/[0.03] ${cls}`}>
       <span className="[&>svg]:h-4 [&>svg]:w-4">{icon}</span>
       {label}
     </button>
@@ -382,7 +434,7 @@ export function Toast({ toast, onDone }: { toast: { ok: boolean; text: string } 
   }, [toast, onDone]);
   if (!toast) return null;
   return (
-    <div role="status" className={`fixed bottom-6 right-6 z-[100000] max-w-sm rounded-2xl px-5 py-3 text-sm font-bold text-white shadow-2xl ring-1 ring-white/20 ${toast.ok ? 'bg-gradient-to-r from-emerald-600 to-emerald-500' : 'bg-gradient-to-r from-rose-600 to-rose-500'}`}>
+    <div role="status" className={`fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[100000] rounded-2xl px-5 py-3 text-sm font-bold text-white shadow-2xl ring-1 ring-white/20 sm:inset-x-auto sm:right-6 sm:max-w-sm lg:bottom-6 ${toast.ok ? 'bg-gradient-to-r from-emerald-600 to-emerald-500' : 'bg-gradient-to-r from-rose-600 to-rose-500'}`}>
       {toast.text}
     </div>
   );
@@ -442,9 +494,9 @@ export function CopyLink({ title, url, icon, hint, shareable, concealable, foote
     setTimeout(() => setCopied(false), 1800);
   };
   return (
-    <Panel className="p-5">
-      <div className="flex items-start gap-4">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ede4ff] to-[#d8c7ff] text-[#6d28d9] dark:from-[#7c3aed]/30 dark:to-[#4c1d95]/30 dark:text-[#f5c542]">{icon}</span>
+    <Panel className="p-4 sm:p-5">
+      <div className="flex items-start gap-3 sm:gap-4">
+        <span className="flex h-12 w-12 shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ede4ff] to-[#d8c7ff] text-[#6d28d9] dark:from-[#7c3aed]/30 dark:to-[#4c1d95]/30 dark:text-[#f5c542]">{icon}</span>
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-extrabold text-[#1c1530] dark:text-white">{title}</h3>
           {hint && <p className="text-xs text-[#857d9c] dark:text-white/50">{hint}</p>}
@@ -488,11 +540,12 @@ export function Dialog({ open, title, onClose, children, wide }: { open: boolean
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-[#0b0614]/70 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-[#e7e1f6] bg-white p-6 shadow-2xl dark:border-[#f5c542]/20 dark:bg-[#151024] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="fixed inset-0 z-[99999] flex items-end justify-center bg-[#0b0614]/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border border-[#e7e1f6] bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:max-h-[90vh] sm:rounded-2xl sm:p-6 dark:border-[#f5c542]/20 dark:bg-[#151024] ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}>
+        <span aria-hidden className="mx-auto mb-3 block h-1.5 w-10 rounded-full bg-[#e3dcf5] sm:hidden dark:bg-white/15" />
         <div className="mb-4 flex items-center gap-3">
-          <h3 className="text-lg font-extrabold text-[#1c1530] dark:text-white">{title}</h3>
-          <button type="button" onClick={onClose} aria-label="Close" className="ml-auto rounded-lg p-1 text-[#857d9c] hover:bg-[#f3eeff] dark:text-white/50 dark:hover:bg-white/10">
+          <h3 className="min-w-0 text-lg font-extrabold text-[#1c1530] dark:text-white">{title}</h3>
+          <button type="button" onClick={onClose} aria-label="Close" className="ml-auto rounded-xl p-2 text-[#857d9c] hover:bg-[#f3eeff] dark:text-white/50 dark:hover:bg-white/10">
             <I.x className="h-5 w-5" />
           </button>
         </div>
@@ -579,7 +632,7 @@ export function AmountDialog({ action, onClose, onDone }: { action: AmountAction
             <input value={note} maxLength={255} onChange={(e) => setNote(e.target.value)} className={fieldClass} aria-label="Note" />
           </label>
           {error && <p role="alert" className="text-sm font-semibold text-rose-600 dark:text-rose-400">{error}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end max-sm:[&>button]:h-11">
             <Btn variant="ghost" onClick={onClose}>
               Cancel
             </Btn>
@@ -595,7 +648,7 @@ export function AmountDialog({ action, onClose, onDone }: { action: AmountAction
             {action.verb} <b className="text-[#6d28d9] dark:text-[#f5c542]">{fmt(amount, 2)} Chips</b> {action.target}?
           </p>
           {note && <p className="text-sm text-[#5b5274] dark:text-white/60">Note: {note}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end max-sm:[&>button]:h-11">
             <Btn variant="ghost" onClick={() => setStep('form')} disabled={busy}>
               Back
             </Btn>
@@ -651,7 +704,7 @@ export function ConfirmDialog({ action, onClose, onDone }: { action: ConfirmActi
             </label>
           )}
           {error && <p role="alert" className="text-sm font-semibold text-rose-600 dark:text-rose-400">{error}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end max-sm:[&>button]:h-11">
             <Btn variant="ghost" onClick={onClose} disabled={busy}>
               Cancel
             </Btn>

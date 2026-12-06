@@ -91,7 +91,7 @@ export default function CommissionLogs() {
 
       {!panel.isAgent && (
       <Panel title="Commission Rates" icon={<I.percent className="h-6 w-6" />}>
-        <div className="space-y-3 px-5 py-4">
+        <div className="space-y-3 px-4 py-4 sm:px-5">
           <p className="text-sm text-[#5b5274] dark:text-white/65">
             Percent of the platform fee collected from each player's game. The player's direct sponsor earns its rate; each upline level earns the difference up to its own rate (for example under a Master Agent: Master 40%, Incorporator 50−40 = 10%). {canEdit ? 'Individual agents can be given their own rate from the Agents page.' : 'Rates are set by the Administrator.'}
           </p>
@@ -114,7 +114,7 @@ export default function CommissionLogs() {
       {isStaff && <ShopSharesPanel onToast={setToast} />}
 
       <Panel title="Commission History" icon={<I.coins className="h-6 w-6" />}>
-        <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
           <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search agent, player or game #…" />
           <Picker label="Level" value={level} onChange={(v) => { setLevel(v); setPage(1); }} options={[['', 'All levels'], ...LEVELS]} />
           <Picker label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[['', 'All statuses'], ['pending', 'Pending'], ['approved', 'Approved'], ['paid', 'Paid'], ['rejected', 'Rejected'], ['reversed', 'Reversed']]} />

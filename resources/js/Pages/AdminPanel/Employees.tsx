@@ -181,7 +181,7 @@ export default function Employees() {
           </Btn>
         }
       >
-        <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
           <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name, username, email or role…" />
           <Picker label="Role" value={role} onChange={(v) => { setRole(v); setPage(1); }} options={[['', 'All roles'], ...((meta?.roles ?? []).map((r) => [r.value, r.label]) as Array<['loader' | 'admin', string]>)]} />
           <Picker label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }} options={[['', 'Any status'], ['active', 'Active'], ['inactive', 'Deactivated']]} />

@@ -52,7 +52,7 @@ export default function RevenueRates() {
       <ShopSharesPanel onToast={setToast} />
 
       <Panel title="Game Commission Rates" icon={<I.percent className="h-6 w-6" />}>
-        <div className="space-y-3 px-5 py-4">
+        <div className="space-y-3 px-4 py-4 sm:px-5">
           <p className="text-sm text-[#5b5274] dark:text-white/65">
             Percent of the platform fee collected from each player&apos;s game. The player&apos;s direct sponsor earns its rate; each upline level earns the difference up to its own rate (for example under a Master Agent: Master 40%, Incorporator 50−40 = 10%).{' '}
             {canEdit ? 'Individual agents can be given their own rate from the Agents page.' : 'Only the Administrator can change these rates.'}

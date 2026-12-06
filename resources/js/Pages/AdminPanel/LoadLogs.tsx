@@ -144,7 +144,7 @@ export default function LoadLogs() {
           </>
         }
       >
-        <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
           <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search ID, sender or account…" />
           <Picker label="Transaction type" value={direction} onChange={(v) => { setDirection(v); setPage(1); }} options={[['', 'All transactions'], ['load', 'Load Chips'], ['withdraw', 'Withdraw Chips'], ['request', 'Chips requests']]} />
           <Picker label="Account type" value={type} onChange={(v) => { setType(v); setPage(1); }} options={[['', 'All accounts'], ['agent', 'Incorporators'], ['master', 'Master Agents'], ['player', 'Players'], ...(panel.isAgent ? [] : ([['admin', 'Administrators']] as Array<['admin', string]>))]} />

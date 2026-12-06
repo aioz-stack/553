@@ -61,7 +61,7 @@ export default function ResetPassword() {
     <AdminPanelLayout title="Reset Password" subtitle="Set a new password for any Incorporator, Master Agent or Player">
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Panel title="Find an account" icon={<I.users className="h-6 w-6" />}>
-          <div className="space-y-4 px-5 py-4">
+          <div className="space-y-4 px-4 py-4 sm:px-5">
             <SearchInput value={q} onChange={setQ} placeholder="Username, account ID (e.g. PL-000123), name or email…" />
             {!term && <p className="text-sm text-[#6b6385] dark:text-white/55">Search agents and players of every level and status.</p>}
             {term && results.loading && !results.data && <p className="text-sm text-[#6b6385] dark:text-white/55">Searching…</p>}
@@ -92,7 +92,7 @@ export default function ResetPassword() {
         </Panel>
 
         <Panel title="New password" icon={<I.lock className="h-6 w-6" />}>
-          <div className="space-y-4 px-5 py-4">
+          <div className="space-y-4 px-4 py-4 sm:px-5">
             {!selected ? (
               <p className="text-sm text-[#6b6385] dark:text-white/55">Choose an account first.</p>
             ) : (

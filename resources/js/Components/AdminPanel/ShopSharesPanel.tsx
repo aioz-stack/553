@@ -115,7 +115,7 @@ export default function ShopSharesPanel({
             title="Shop Revenue Sharing (Key Purchases)"
             icon={<I.percent className="h-6 w-6" />}
         >
-            <div className="space-y-4 px-5 py-4">
+            <div className="space-y-4 px-4 py-4 sm:px-5">
                 <p className="text-sm text-[#5b5274] dark:text-white/65">
                     Percent of the Chips a player pays for Keys, shared by the
                     player&apos;s direct upline. Each scenario must total 100%.

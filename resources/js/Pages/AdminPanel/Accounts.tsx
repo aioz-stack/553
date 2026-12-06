@@ -304,7 +304,7 @@ export default function Accounts({ kind }: { kind: Kind }) {
   return (
     <AdminPanelLayout title={info.title} subtitle={info.subtitle}>
       <Panel title={info.title} icon={kind === 'pending' ? <I.clock className="h-6 w-6" /> : kind === 'banned' ? <I.ban className="h-6 w-6" /> : kind === 'archived' ? <I.archive className="h-6 w-6" /> : <I.users className="h-6 w-6" />} actions={data?.meta && <span className="text-sm font-bold text-[#6b6385] dark:text-white/55">{fmt(data.meta.total)} accounts</span>}>
-        <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
           <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search username, name, email or ID…" />
           {kind === 'agents' && <Picker label="Level" value={level} onChange={(v) => { setLevel(v); setPage(1); }} options={[['', 'All levels'], ['agent', 'Incorporators'], ['master', 'Master Agents']]} />}
           {(kind === 'pending' || kind === 'banned' || kind === 'archived') && <Picker label="Account type" value={type} onChange={(v) => { setType(v); setPage(1); }} options={[['', 'Agents and players'], ['agent', 'Agents'], ['player', 'Players']]} />}

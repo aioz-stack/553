@@ -98,7 +98,7 @@ export default function Withdrawals() {
           </>
         }
       >
-        <div className="px-5 py-4">
+        <div className="px-4 py-4 sm:px-5">
           <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search agent…" />
         </div>
         <Table label="Commission withdrawals" columns={cols} rows={data?.data} loading={loading && !data} rowKey={(r) => r.id} empty="No withdrawal requests." />

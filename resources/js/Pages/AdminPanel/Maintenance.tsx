@@ -78,7 +78,7 @@ export default function Maintenance() {
         icon={<I.shield className="h-6 w-6" />}
         actions={current && <span className="text-sm text-[#6b6385] dark:text-white/55">Since {when(current.changed_at)}</span>}
       >
-        <div className="flex flex-wrap items-center gap-4 px-5 py-4">
+        <div className="flex flex-wrap items-center gap-4 px-4 py-4 sm:px-5">
           <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-base font-black text-white shadow ${current?.mode === 'off' ? 'bg-emerald-600' : 'bg-rose-600'}`} aria-live="polite">
             <span className={`h-2.5 w-2.5 rounded-full bg-white ${current && current.mode !== 'off' ? 'animate-pulse' : ''}`} />
             {current ? (current.mode === 'off' ? 'OFF — normal operation' : current.label) : '…'}
@@ -91,7 +91,7 @@ export default function Maintenance() {
         </div>
       </Panel>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-2">
         {MODES.map((m) => {
           const active = current?.mode === m.value;
           return (
@@ -123,9 +123,9 @@ export default function Maintenance() {
 
       <Panel title="Recent changes" icon={<I.clock className="h-6 w-6" />}>
         <ul className="divide-y divide-[#f0ecf9] text-sm dark:divide-white/[0.06]">
-          {(data?.meta.history ?? []).length === 0 && <li className="px-5 py-4 text-[#857d9c] dark:text-white/45">No changes yet.</li>}
+          {(data?.meta.history ?? []).length === 0 && <li className="px-4 py-4 sm:px-5 text-[#857d9c] dark:text-white/45">No changes yet.</li>}
           {data?.meta.history.map((h, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-3 px-5 py-3">
+            <li key={i} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
               <span className="w-40 shrink-0 text-xs text-[#857d9c] dark:text-white/45">{when(h.at)}</span>
               <span>
                 {label(h.from)} → <b>{label(h.to)}</b>

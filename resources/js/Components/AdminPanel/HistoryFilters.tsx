@@ -43,13 +43,13 @@ export function HistoryFilters({
   dirty: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-end gap-3 px-5 py-4">
+    <div className="grid grid-cols-2 items-end gap-3 px-4 py-4 sm:flex sm:flex-wrap sm:px-5 [&>:first-child]:col-span-2">
       <SearchInput value={q} onChange={onQ} placeholder={placeholder} />
-      <label className="block w-[9.5rem]">
+      <label className="block min-w-0 sm:w-[9.5rem]">
         <span className="mb-1 block text-xs font-bold uppercase text-[#6b6385] dark:text-white/55">From</span>
         <input type="date" value={from} max={to || undefined} onChange={(e) => onFrom(e.target.value)} aria-label="From date" className={fieldClass} />
       </label>
-      <label className="block w-[9.5rem]">
+      <label className="block min-w-0 sm:w-[9.5rem]">
         <span className="mb-1 block text-xs font-bold uppercase text-[#6b6385] dark:text-white/55">To</span>
         <input type="date" value={to} min={from || undefined} onChange={(e) => onTo(e.target.value)} aria-label="To date" className={fieldClass} />
       </label>
@@ -65,7 +65,7 @@ export function HistoryFilters({
 
 export function LoadError({ error, onRetry }: { error: string; onRetry: () => void }) {
   return (
-    <div className="px-5 pb-4">
+    <div className="px-4 pb-4 sm:px-5">
       <Note tone="warn">
         <span className="font-semibold">Could not load the history: {error}</span>{' '}
         <button type="button" onClick={onRetry} className="font-bold underline">

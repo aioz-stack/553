@@ -37,7 +37,7 @@ export default function LoaderOverview() {
         </Note>
       )}
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
         {d?.loads && (
           <StatTile tone="purple" title="Load Transactions" subtitle="All Chips loads and requests" icon={<ChipStack className="h-16 w-16" />} value={fmt(d.loads.total)} label="Load transactions" footer={<Link href="/loader/load-logs" className="underline">{d.loads.pending} pending · {d.loads.completed} completed →</Link>} />
         )}
@@ -62,9 +62,9 @@ export default function LoaderOverview() {
 
       <Panel title="My recent activity" icon={<I.clock className="h-6 w-6" />}>
         <ul className="divide-y divide-[#f0ecf9] text-sm dark:divide-white/[0.06]">
-          {d && d.recent.length === 0 && <li className="px-5 py-4 text-[#857d9c] dark:text-white/45">Nothing yet.</li>}
+          {d && d.recent.length === 0 && <li className="px-4 py-4 sm:px-5 text-[#857d9c] dark:text-white/45">Nothing yet.</li>}
           {d?.recent.map((r, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-3 px-5 py-3">
+            <li key={i} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
               <span className="w-40 shrink-0 text-xs text-[#857d9c] dark:text-white/45">{when(r.at)}</span>
               <span className="font-semibold">{ACTIONS[r.action] ?? r.action}</span>
               {'target' in r.details && <span className="text-[#6b6385] dark:text-white/55">· {String(r.details.target)}</span>}
