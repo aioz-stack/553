@@ -12,7 +12,7 @@ import DealAnimation from '@/components/table/DealAnimation';
 import GoldWalletHud from '@/components/table/GoldWalletHud';
 import LuckPopup from '@/components/table/LuckPopup';
 import { useCardDrag } from '@/components/table/useCardDrag';
-import { fxAt, isUp, laneShown, RevealBanner, RevealFx, revealPlan, useRevealClock, type RevealPlan } from '@/components/table/RevealShow';
+import { fxAt, fxLanes, isUp, laneShown, RevealBanner, RevealFx, revealPlan, useRevealClock, type RevealPlan, type RevealSeat } from '@/components/table/RevealShow';
 import { Chip, Clover, LanternRoom, MiniCrest, PokerTable } from '@/components/table/TableArt';
 import { BankerRibbon, HandPanel, TableCrest, type Spot } from '@/components/table/TableLayout';
 import { Avatar } from '@/components/game';
@@ -384,7 +384,9 @@ export default function Practice() {
     setPhase('revealed');
     // After a submit, play the reveal show once for this round (not under reduced motion); the
     // result sound then plays when it ends (revealDone).
-    const plan = show && !reducedNow() && firstReveal(r.id) ? revealPlan(r.players, r.banker) : null;
+    // Lucky Hands and a failed declaration come from the settled round only (you are the one who can fail one here).
+    const seats: RevealSeat[] = r.players.map((p) => ({ ...p, lucky: p.lucky?.label ?? null, lucky_failed: p.is_you && !!r.result?.lucky_failed }));
+    const plan = show && !reducedNow() && firstReveal(r.id) ? revealPlan(seats, r.banker) : null;
     if (plan) setReveal({ id: r.id, plan });
     else resultSound(r);
     // The round settled: every wallet display reloads from the server.
@@ -411,7 +413,8 @@ export default function Practice() {
       setLuck(null);
       const failed = !!r.data.result?.lucky_failed;
       setNotice(failed ? 'noluck' : 'lucky');
-      play(failed ? 'lose' : 'lucky');
+      play(failed ? 'warn' : 'lucky');
+      if (!failed) setTimeout(() => play('coins'), 700);
       await settled(r.data);
     } catch (e) {
       if (e instanceof ApiError && e.code === 'not_lucky') {
@@ -714,7 +717,7 @@ export default function Practice() {
                       outcomes: p.lanes ?? null,
                       up: reveal?.plan ? (lane, i) => isUp(reveal.plan, now, seat, lane, i) : undefined,
                       laneShown: reveal?.plan ? (lane) => laneShown(reveal.plan, now, lane) : undefined,
-                      hit: fx?.kind === 'zap' && fx.seat === seat ? ((p.misplaced ?? []) as Lane[]) : undefined,
+                      ...fxLanes(fx, seat, p.misplaced),
                     }
                   : phase === 'arranging' && dealing === null
                     ? { kind: 'backs' }
@@ -854,7 +857,7 @@ export default function Practice() {
                   outcomes: me.lanes ?? null,
                   up: reveal?.plan ? (lane, i) => isUp(reveal.plan, now, me.seat, lane, i) : undefined,
                   laneShown: reveal?.plan ? (lane) => laneShown(reveal.plan, now, lane) : undefined,
-                  hit: fx?.kind === 'zap' && fx.seat === me.seat ? ((me.misplaced ?? []) as Lane[]) : undefined,
+                  ...fxLanes(fx, me.seat, me.misplaced),
                 }
               : undefined
           }
@@ -959,6 +962,12 @@ export default function Practice() {
 
         {notice && (
           <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/55">
+            {/* the same light as the reveal's LUCKY HAND! / FALSE LUCKY! effects, behind the popup */}
+            {notice === 'lucky' ? (
+              <span aria-hidden="true" className="rv-rays pointer-events-none absolute left-1/2 top-1/2 -ml-[420px] -mt-[420px] h-[840px] w-[840px] rounded-full bg-[repeating-conic-gradient(rgb(255_236_150/0.5)_0deg_9deg,transparent_9deg_24deg)] [animation-iteration-count:infinite] [mask-image:radial-gradient(closest-side,#000_35%,transparent)]" />
+            ) : (
+              <span aria-hidden="true" className="rv-warn pointer-events-none absolute inset-0 shadow-[inset_0_0_160px_60px_rgb(255_30_60/0.6)]" />
+            )}
             <div role="alertdialog" aria-label={notice === 'lucky' ? 'Declared Luck' : 'No luck'} className={`sp-pop lx-gold relative w-[640px] rounded-[44px] p-[10px] shadow-[0_12px_0_#7a3e00] ${notice === 'lucky' ? 'tb-winner' : ''}`}>
               <div className={`flex flex-col items-center rounded-[36px] px-8 pb-8 pt-6 text-center ${notice === 'lucky' ? 'bg-[radial-gradient(circle_at_50%_25%,#b06bff,#4a0f9a_70%)]' : 'bg-[radial-gradient(circle_at_50%_25%,#8f1015,#3a0204_70%)]'}`}>
                 <span className={notice === 'lucky' ? 'tb-clover-burst' : 'tb-sad'}>

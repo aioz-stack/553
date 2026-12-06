@@ -351,9 +351,15 @@ export default function DealAnimation({
     const timers: ReturnType<typeof setTimeout>[] = [];
     const later = (t: number, f: () => void) => timers.push(setTimeout(f, t));
     (Object.keys(CAPTION) as Array<keyof typeof CAPTION>).forEach((ph) => later(PHASES[ph], () => setPhase(ph)));
-    later(PHASES.riffle, () => play('deal'));
+    later(PHASES.split, () => play('deal'));
+    later(PHASES.riffle, () => play('shuffle'));
+    later(PHASES.merge, () => play('deal'));
     for (let p = 0; p < total; p++) later(landsAt(p), () => setLanded(p + 1));
     for (let p = 0; p < total; p += n) later(landsAt(p), () => play('tap'));
+    // Your cards turn over: two crisp snaps across the fan.
+    const { complete } = timing(n);
+    later(complete, () => play('flip'));
+    later(complete + 6 * FLIP_GAP, () => play('flip'));
     later(doneAt, finish);
     // Belt and braces: open arrangement as soon as every card animation has played out, even if a
     // throttled timer runs late. (A cancelled animation rejects: nothing happens then.)

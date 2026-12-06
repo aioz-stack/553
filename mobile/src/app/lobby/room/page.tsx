@@ -32,8 +32,8 @@ import { useLandscapeLock } from '@/lib/useLandscapeLock';
 // Seat centres on the stage, as in the reference: 1 top, 2 left, 3 right, 4 bottom.
 const SEAT_AT: Record<number, { x: number; y: number }> = {
   1: { x: 800, y: 170 },
-  2: { x: 262, y: 410 },
-  3: { x: 1338, y: 410 },
+  2: { x: 262, y: 455 },
+  3: { x: 1338, y: 455 },
   4: { x: 800, y: 650 },
 };
 const TILE = 196;
@@ -60,6 +60,16 @@ function PersonPlus() {
 }
 
 /** One seat tile: available (glow), reserved, occupied, or an empty frame under your own avatar. */
+/** One labelled figure in the lobby info card. */
+function InfoStat({ label, value, gold = false }: { label: string; value: ReactNode; gold?: boolean }) {
+  return (
+    <div className="min-w-0 rounded-[12px] bg-black/40 px-2.5 py-1">
+      <dt className="truncate font-display tx-16 font-bold uppercase tracking-wide text-white/65">{label}</dt>
+      <dd className={`truncate font-display tx-26 font-black leading-tight ${gold ? 'text-[#ffe14d]' : 'text-white'}`}>{value}</dd>
+    </div>
+  );
+}
+
 function SeatTile({
   seat,
   selected,
@@ -104,8 +114,13 @@ function SeatTile({
         {other && (
           <span key={seat.user_id} className={`cs-pop relative overflow-hidden rounded-[22px] border-[4px] ${seat.is_banker ? 'border-[#7cc8ff]' : 'border-white'} ${seat.is_connected === false ? 'grayscale' : ''}`}>
             <Avatar name={seat.name ?? ""} avatar={seat.avatar} userId={seat.user_id} size={150} square rim={false} />
-            {seat.state === 'reserved' && <span className="absolute inset-x-0 bottom-0 bg-black/65 py-0.5 text-center font-display tx-18 font-black text-[#ffe14d]">Reserved</span>}
-            {seat.is_connected === false && <span className="absolute inset-x-0 top-0 bg-black/70 text-center tx-15 font-bold text-white">offline</span>}
+            {/* one status strip at the bottom (the top corners carry the BANKER / owner marks) */}
+            {(seat.state === 'reserved' || seat.is_connected === false) && (
+              <span className="absolute inset-x-0 bottom-0 flex flex-col items-center bg-black/70 py-0.5 font-display txs-18 font-black leading-tight">
+                {seat.state === 'reserved' && <span className="text-[#ffe14d]">Reserved</span>}
+                {seat.is_connected === false && <span className="text-white/90">Offline</span>}
+              </span>
+            )}
           </span>
         )}
         {other && seat.is_owner && (
@@ -113,7 +128,7 @@ function SeatTile({
             <path d="M3 26 L1 6 L12 15 L20 2 L28 15 L39 6 L37 26Z" fill="#ffd34d" stroke="#8a4a00" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
         )}
-        {other && seat.is_banker && <span className="absolute -left-3 -top-3 rounded-full border-2 border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-2 font-display tx-14 font-black text-[#4a1d00]">BANKER</span>}
+        {other && seat.is_banker && <span className="absolute -left-4 -top-4 z-[1] rounded-full border-2 border-white bg-gradient-to-b from-[#ffd34d] to-[#e08a00] px-2.5 py-0.5 font-display txs-16 font-black text-[#4a1d00] shadow-[0_2px_0_#7a3e00]">BANKER</span>}
         {canKick && (
           <span
             role="button"
@@ -123,7 +138,7 @@ function SeatTile({
               e.stopPropagation();
               onKick();
             }}
-            className="absolute -right-3 -top-3 flex h-[36px] w-[36px] items-center justify-center rounded-full border-2 border-white bg-[#c0101a] font-black text-white"
+            className="absolute -right-4 -top-4 flex h-[48px] w-[48px] items-center justify-center rounded-full border-[3px] border-white bg-[#c0101a] tx-22 font-black text-white shadow-[0_3px_0_#5a0606]"
           >
             ✕
           </span>
@@ -344,36 +359,45 @@ export default function ChooseYourSeat() {
             <MiniCrest />
           </div>
 
-          {/* top-right: lobby info */}
+          {/* top-right: lobby info card (mode, name, the lobby's terms, your balance, players) */}
           {lobby && (
-            <div className="absolute right-[22px] top-[18px] z-20 flex w-[430px] flex-col items-end gap-1.5">
-              <div className="lx-gold w-full rounded-[24px] p-[5px] shadow-[0_6px_0_#7a3e00]">
-                <div className="flex h-[64px] items-center gap-3 rounded-[19px] bg-gradient-to-b from-[#b3141b] to-[#5a0609] px-4">
-                  <ChipMark size={44} />
-                  <span className="flex-1 text-center font-display tx-30 font-black text-white">{lobby.game_mode_label}</span>
-                  <TypeBadge type={lobby.type} className="tx-17" />
+            <div className="absolute right-[22px] top-[14px] z-20 w-[560px]">
+              <div className="lx-gold rounded-[26px] p-[5px] shadow-[0_6px_0_#7a3e00]">
+                <div className="rounded-[21px] bg-gradient-to-b from-[#3a1206] to-[#1a0602] px-3 pb-2.5 pt-2">
+                  <div className="flex items-center gap-2.5 rounded-[16px] bg-gradient-to-b from-[#b3141b] to-[#5a0609] px-3 py-1.5">
+                    <ChipMark size={36} />
+                    <span className="min-w-0 flex-1 truncate whitespace-nowrap font-display tx-30 font-black text-white">{lobby.game_mode_label}</span>
+                    <TypeBadge type={lobby.type} className="shrink-0 txs-16" />
+                  </div>
+                  <p className="mt-1 truncate px-1 font-display tx-22 font-black text-white">
+                    {lobby.name} <span className="text-[#ffe14d]">· ID {lobby.lobby_id}</span>
+                  </p>
+                  <dl className="mt-1.5 grid grid-cols-3 gap-1.5">
+                    <InfoStat label="Bets" value={(lobby.bet_chips ?? [lobby.min_bet]).map(fmtChips).join('/')} />
+                    <InfoStat label="Min Entry" value={fmtChips(lobby.min_entry)} />
+                    <InfoStat label="Players" value={<span key={players} className="cs-bump inline-block" aria-label={`${players} of ${lobby.max_players ?? 4} players`}>{players}/{lobby.max_players ?? 4}</span>} gold />
+                    <InfoStat label="Chips" value={chips !== undefined ? fmtChips(Math.floor(Number(chips))) : '…'} gold />
+                    {lobby.key_fee > 0 ? <InfoStat label={`Keys (−${lobby.key_fee})`} value={fmtChips(Number(lobby.my_keys))} gold /> : <InfoStat label="Key fee" value="None" />}
+                    <InfoStat label="Prep" value={`${lobby.preparation_seconds}s`} />
+                  </dl>
+                  {lobby.is_owner && !counting && lobby.table_status !== 'IN_GAME' && (
+                    <button type="button" onClick={() => setPanel('edit')} className="mt-2 min-h-[44px] w-full rounded-full border-[3px] border-[#ffd34d]/70 bg-black/30 font-display txs-20 font-black text-[#ffe14d]">
+                      ⚙ Edit lobby
+                    </button>
+                  )}
                 </div>
               </div>
-              <span className="max-w-full truncate rounded-full bg-black/60 px-4 py-0.5 font-display tx-21 font-black text-white">
-                {lobby.name} · <span className="text-[#ffe14d]">ID {lobby.lobby_id}</span>
-              </span>
-              <span className="rounded-full bg-black/55 px-4 py-0.5 font-display tx-19 font-black text-white/90">
-                Bets {(lobby.bet_chips ?? [lobby.min_bet]).map(fmtChips).join('/')} · Min Entry {fmtChips(lobby.min_entry)}
-                {lobby.key_fee > 0 ? ` · ${keysLabel(lobby.key_fee)}` : ''} · Prep {lobby.preparation_seconds}s
-              </span>
-              <span className="flex items-center gap-2 rounded-full bg-black/55 px-3 py-0.5 font-display tx-19 font-black text-white" aria-label="Your Chips">
-                <ChipMark size={24} /> Your Chips <span className="text-[#ffe14d]">{chips !== undefined ? fmtChips(Math.floor(Number(chips))) : '…'}</span>
-                {lobby.key_fee > 0 && (
-                  <>
-                    · Keys <span className="text-[#ffe14d]">{fmtChips(Number(lobby.my_keys))}</span>
-                  </>
-                )}
-              </span>
+            </div>
+          )}
+
+          {/* bottom-left: your bet (one of the lobby's three) and what it requires; changeable before the countdown */}
+          {lobby && (
+            <>
               {/* Your bet (one of the lobby's three) and what it requires; changeable before the countdown. */}
               {lobby.is_seated && lobby.my_bet && (
-                <div className="flex w-full flex-col items-end gap-1 rounded-[18px] bg-black/60 px-3 py-1.5" aria-label="Your bet">
+                <div className="absolute bottom-[116px] left-[30px] z-20 flex max-w-[560px] flex-col items-start gap-1.5 rounded-[22px] border-[3px] border-[#d9a441]/80 bg-gradient-to-b from-[#3a1206]/95 to-[#1a0602]/95 px-4 py-2.5 shadow-[0_6px_0_rgb(0_0_0/0.35)]" aria-label="Your bet">
                   <div className="flex items-center gap-2">
-                    <span className="font-display tx-18 font-black text-white/85">Your Bet</span>
+                    <span className="font-display tx-24 font-black text-[#ffe14d]">Your Bet</span>
                     {(lobby.bet_chips ?? []).map((b) => {
                       const on = Number(b) === Number(lobby.my_bet);
                       const locked = counting || lobby.table_status === 'IN_GAME';
@@ -384,28 +408,20 @@ export default function ChooseYourSeat() {
                           aria-pressed={on}
                           disabled={busy || locked || on}
                           onClick={() => act(() => api(`/lobbies/${lobby.id}/bet`, { method: 'POST', body: { bet: b } }), () => play('chip'))}
-                          className={`rounded-full border-2 px-3 font-display tx-18 font-black ${on ? 'border-[#ffe14d] bg-[#e08a00] text-[#3b1d00]' : 'border-white/40 text-white/85 disabled:opacity-50'}`}
+                          className={`min-h-[44px] min-w-[84px] rounded-full border-[3px] px-4 font-display tx-22 font-black ${on ? 'border-[#ffe14d] bg-[#e08a00] text-[#3b1d00]' : 'border-white/40 text-white/85 disabled:opacity-50'}`}
                         >
                           {fmtChips(b)}
                         </button>
                       );
                     })}
                   </div>
-                  <span className={`font-display tx-16 font-bold ${chips !== undefined && Number(chips) < Number(lobby.my_required_chips) ? 'text-[#ff9aa8]' : 'text-white/70'}`}>
+                  <span className={`font-display tx-18 font-bold leading-snug ${chips !== undefined && Number(chips) < Number(lobby.my_required_chips) ? 'text-[#ff9aa8]' : 'text-white/70'}`}>
                     Needs {fmtChips(Number(lobby.my_required_chips))} Chips (2× bet, min entry)
                     {lobby.key_fee > 0 ? ` · ${keysLabel(lobby.key_fee)} deducted at start` : ''}
                   </span>
                 </div>
               )}
-              <span className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-0.5 font-display tx-19 font-black text-white/90">
-                <span key={players} className="cs-bump inline-block text-[#ffe14d]" aria-label={`${players} of ${lobby.max_players ?? 4} players`}>{players}/{lobby.max_players ?? 4}</span> Players
-                {lobby.is_owner && !counting && lobby.table_status !== 'IN_GAME' && (
-                  <button type="button" onClick={() => setPanel('edit')} className="ml-1 rounded-full border-2 border-[#ffd34d]/70 px-3 tx-16 text-[#ffe14d]">
-                    ⚙ Edit lobby
-                  </button>
-                )}
-              </span>
-            </div>
+            </>
           )}
 
           {/* seats */}
@@ -494,11 +510,12 @@ export default function ChooseYourSeat() {
 
           {/* bottom actions */}
           {lobby?.is_seated && count === null && lobby.table_status !== 'IN_GAME' && !lobby.all_confirmed && (
-            <div className="absolute bottom-[26px] left-1/2 z-20 flex -translate-x-1/2 gap-10">
-              <CandyButton tone="blue" onClick={() => setPick(null)} disabled={busy || pick === null} className="h-[92px] w-[380px] tx-38">
+            // Bottom-right, clear of Seat 4 at the bottom of the table.
+            <div className="absolute bottom-[26px] right-[30px] z-20 flex gap-4">
+              <CandyButton tone="blue" onClick={() => setPick(null)} disabled={busy || pick === null} className="h-[92px] w-[300px] tx-32">
                 ⟳ Change Seat
               </CandyButton>
-              <CandyButton tone="gold" onClick={confirmSeat} disabled={busy || !needsConfirm} className="h-[92px] w-[400px] tx-40">
+              <CandyButton tone="gold" onClick={confirmSeat} disabled={busy || !needsConfirm} className="h-[92px] w-[330px] tx-34">
                 ✓ Confirm Seat
               </CandyButton>
             </div>
@@ -509,14 +526,14 @@ export default function ChooseYourSeat() {
             </button>
           )}
           {lobby && !lobby.is_seated && !gone && lobby.can_join && (
-            <div className="absolute bottom-[30px] left-1/2 z-20 -translate-x-1/2">
+            <div className="absolute bottom-[26px] right-[30px] z-20">
               <CandyButton tone="gold" onClick={() => joinHere()} disabled={busy} className="h-[92px] w-[380px] tx-40">
                 ▶ Join Lobby
               </CandyButton>
             </div>
           )}
           {(gone || lobby?.status === 'closed') && (
-            <div className="absolute bottom-[30px] left-1/2 z-20 -translate-x-1/2">
+            <div className="absolute bottom-[26px] right-[30px] z-20">
               <CandyButton tone="gold" onClick={() => router.replace('/lobby/')} className="h-[86px] w-[380px] tx-34">
                 Back to Lobby
               </CandyButton>

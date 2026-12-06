@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
  * Game sound effects synthesised with the Web Audio API (no audio files, so
  * nothing to license or download). The ON/OFF choice is stored per device.
  */
-export type SoundName = 'tap' | 'deal' | 'chip' | 'win' | 'lose' | 'lucky' | 'tick' | 'start' | 'flip' | 'boom' | 'zap';
+export type SoundName = 'tap' | 'deal' | 'chip' | 'win' | 'lose' | 'lucky' | 'tick' | 'start' | 'flip' | 'boom' | 'zap' | 'shuffle' | 'coins' | 'warn';
 
 const KEY = 'pusoy.sound';
 const listeners = new Set<(on: boolean) => void>();
@@ -135,6 +135,18 @@ export function play(name: SoundName): void {
       [0, 0.09, 0.2].forEach((t) => noise(ac, t, 0.08, 0.16, 'highpass', 2500));
       tone(ac, 880, 0, 0.25, 'sawtooth', 0.05);
       tone(ac, 220, 0.05, 0.3, 'square', 0.04);
+      break;
+    case 'shuffle':
+      // a riffle: a quick run of soft card clicks, slowing at the end
+      for (let i = 0; i < 16; i++) noise(ac, i * 0.028 + (i > 12 ? (i - 12) * 0.02 : 0), 0.025, 0.07, 'bandpass', 2600 + (i % 3) * 300);
+      break;
+    case 'coins':
+      [1568, 1760, 2093, 1976, 2349].forEach((f, i) => tone(ac, f, i * 0.06, 0.12, 'square', 0.035));
+      break;
+    case 'warn':
+      // a short two-beat buzzer
+      tone(ac, 180, 0, 0.18, 'sawtooth', 0.09);
+      tone(ac, 150, 0.22, 0.26, 'sawtooth', 0.09);
       break;
     case 'lucky':
       [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(ac, f, i * 0.07, 0.3, 'sine', 0.16));

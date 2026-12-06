@@ -568,7 +568,23 @@ body {
 @keyframes rv-bolt { 0% { opacity: 1; } 18% { opacity: .15; } 28% { opacity: 1; } 50% { opacity: .3; } 60% { opacity: 1; } 85% { opacity: .6; } 100% { opacity: 0; } }
 .rv-glow { animation: rv-glow 1.4s .25s ease-out both; }
 @keyframes rv-glow { 0% { transform: scale(.3); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
-.rv-hit { animation: rv-shake .45s .3s linear 3; filter: drop-shadow(0 0 10px #c9a8ff) drop-shadow(0 0 3px #fff) brightness(1.15); }
+.rv-hit { animation: rv-shake .45s .3s linear 3; filter: drop-shadow(0 0 12px #ff3b52) drop-shadow(0 0 3px #fff) brightness(1.12); }
+/* LUCKY HAND!: the seat's cards glow gold and lift slightly (no shake). */
+.rv-hit.rv-gold { animation: rv-lift .5s cubic-bezier(.2,1.5,.4,1) both; filter: drop-shadow(0 0 14px #ffd34d) drop-shadow(0 0 4px #fff6c2) brightness(1.18); }
+@keyframes rv-lift { from { translate: 0 0; scale: 1; } to { translate: 0 -6px; scale: 1.04; } }
+.rv-gold-wash { animation: rv-dim 2.3s ease both; }
+.rv-rays { animation: rv-rays 2.3s linear both; }
+@keyframes rv-rays { 0% { transform: scale(.4) rotate(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: .9; } 100% { transform: scale(1.1) rotate(70deg); opacity: 0; } }
+.rv-star { animation: rv-spark 1s cubic-bezier(.1,.7,.3,1) both; }
+.rv-coin { animation: rv-coin .7s cubic-bezier(.4,0,.3,1) both; box-shadow: 0 0 8px rgb(255 200 60 / .8); }
+@keyframes rv-coin { 0% { transform: translate(var(--ax), var(--ay)) scale(.4); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(var(--bx), var(--by)) scale(1); opacity: 0; } }
+.rv-warn { animation: rv-warn 1.8s ease-in-out both; }
+@keyframes rv-warn { 0%, 100% { opacity: 0; } 15%, 45% { opacity: 1; } 30%, 60% { opacity: .35; } 75% { opacity: .8; } }
+.rv-stamp { animation: rv-stamp .45s .25s cubic-bezier(.2,1.6,.4,1) both; background: rgb(40 0 6 / .55); rotate: -12deg; }
+@keyframes rv-stamp { 0% { transform: scale(2.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* Reduced motion: effects show as still frames (the reveal is skipped there anyway; this covers Medium/Low leftovers). */
+:root[data-motion='reduce'] .rv-rays, :root[data-motion='reduce'] .rv-star, :root[data-motion='reduce'] .rv-coin { display: none; }
+:root[data-motion='reduce'] .rv-hit, :root[data-motion='reduce'] .rv-warn { animation: none; }
 @keyframes rv-shake { 0%, 100% { translate: 0 0; } 20% { translate: -6px 2px; } 40% { translate: 5px -3px; } 60% { translate: -4px 3px; } 80% { translate: 3px -2px; } }
 :root[data-motion='reduce'] [class*='rv-'] { animation: none !important; transition: none !important; }
 
@@ -696,3 +712,9 @@ body {
 @utility txs-* {
   font-size: max(calc(--value(integer) * 1px), calc((8.5px + --value(integer) * 0.08px) / var(--ss, 1)));
 }
+
+/* Poker table ambient light: opacity only, on its own layer; static below High quality and under reduced motion. */
+.tb-ambient { opacity: .6; }
+:root[data-quality='high'] .tb-ambient { animation: tb-ambient 6s ease-in-out infinite; will-change: opacity; }
+@keyframes tb-ambient { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+:root[data-motion='reduce'] .tb-ambient { animation: none; }

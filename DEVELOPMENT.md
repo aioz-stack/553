@@ -2364,3 +2364,71 @@ home, single-player picker, practice table (betting, arrange, reveal), Shop (and
 `MultiplayerTable` shares `TableLayout` and `LuckPopup` with practice. Its own overlays were reviewed in code only, because local bots cannot fill lobby-mode tables.
 `npx tsc --noEmit` is clean.
 `npx vitest run` has 167 of 168 passing. The exception is `src/lib/perfGuard.test.ts`, a timing test in code this revamp did not touch, which also fails when run alone.
+
+## Mobile game visuals: Lucky Hand / False Lucky / Misarranged effects, table lighting, deal sounds
+
+All of this is client-side presentation. Every effect is driven by the settled round from the server, and no rule, payout, API or event changed.
+
+What already existed and was kept:
+- `DealAnimation`: gather → form → split → riffle → merge → deal. Cards are dealt one at a time, clockwise from the seat after the banker, mirroring `Deck::deal`.
+- `RevealShow`: Front → Middle → Back flips, then effects.
+- Motion quality (High/Medium/Low, reduced motion skips the shows).
+- The sound toggle.
+
+**New reveal effects** (`RevealShow.tsx`). `revealPlan` now schedules, one after another, after the Back result:
+1. **LUCKY HAND!** (`lucky`):
+   - The seat's cards glow gold and lift, with golden wash, turning rays, a star burst and Gold coins flying to the seat.
+   - Shows the Lucky Hand label and "2× bet reward · +N Gold".
+2. **PUSOY!** (`bomb`, existing): a seat lost all three lanes. Its lanes now also glow red.
+3. **FALSE LUCKY!** (`noluck`): a rejected declaration.
+   - Red vignette, an INVALID stamp on the cards, and coins flying out.
+   - Shows "2× bet penalty · −N Gold".
+   - It replaces the misarranged effect for that seat, so one penalty shows once.
+4. **MISARRANGED CARDS!** (`zap`, was titled "ARAYYY KOOOO!", kept as a small tag):
+   - Lightning, red pulse, and the out-of-order lanes shake with a red glow.
+
+Notes on the data and the amounts:
+- `RevealSeat` gained `lucky` (label) and `lucky_failed`.
+  - Multiplayer fills them from `arrangements[].lucky_type` / `lucky_failed`.
+  - Single Player fills them from `players[].lucky` and `result.lucky_failed`.
+- `fxLanes()` says which lanes of a seat to highlight (`TableLayout` `rows.gold` gives the gold variant).
+- Amounts are 2× the settled bets (2× every covered bet for a banker), the same arithmetic the existing PUSOY!/misarranged captions used.
+- Verified against a real practice round: the misarranged banker showed −1,300 Gold, matching the server's "Match −1,300".
+
+**Single Player declarations** settle immediately, with the existing DECLARED LUCK! / NO LUCK! popups.
+- These now have the same golden rays or red warning pulse behind them.
+- They play `lucky` + `coins` or the new `warn` sound.
+
+**Table:** `PokerTable` has an overhead lamp gradient, rail gloss, a gold pinstripe and dealer ring. A `.tb-ambient` glow breathes over the felt. It animates opacity only and only at High quality; it is static otherwise.
+
+**Sounds** (`lib/sound.ts`, synthesised, respects the existing sound toggle):
+- New `shuffle` (riffle), `coins` and `warn`.
+- The deal now plays: cut → riffle → square sounds, a tap per round of cards, and flips as your cards turn over.
+
+**Tests:** `RevealShow.test.ts` covers effect order, amounts, banker Lucky Hands and lane highlights.
+- `tsc` is clean.
+- The suite has 171/172 passing (the pre-existing `perfGuard` timing failure).
+
+Checked on screen at 800×360:
+- All four effects (via a temporary preview page, since deleted).
+- A real practice shuffle/deal, a misarranged submission, and a false declaration.
+
+Multiplayer uses the same plan and components. It was not run live, because local bots cannot fill lobby tables.
+
+## Mobile Choose Your Seat (lobby room) layout
+
+`mobile/src/app/lobby/room/page.tsx` has the same features and API calls; only the layout changed, for phones.
+
+- The lobby terms are now one gold card at the top right:
+  - The header shows the mode and Public/Private.
+  - The second line shows the name and ID.
+  - A 3×2 grid of labelled figures shows Bets, Min Entry, Players, Chips, Keys (−fee) or Key fee, and Prep.
+  - The owner's ⚙ Edit lobby button is in the card.
+  - It used to be a stack of pills that wrapped and ran into Seat 3.
+- Your Bet (the bet chips and what they require) moved bottom-left, above Leave Lobby.
+- Join Lobby, Change Seat / Confirm Seat and Back to Lobby moved bottom-right, so Seat 4's name is never covered.
+- The side seats sit slightly lower (y 455).
+- Reserved and Offline stack in one strip at the bottom of the avatar, so the BANKER tag no longer hides them.
+- The remove-player ✕ is a 48 px target.
+
+Checked at 800×360, 360×780 (rotated) and 1280×720, both unseated and seated. `page.test.tsx` now checks the labelled figures.

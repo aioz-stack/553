@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fxAt, isUp, laneShown, REVEAL, revealPlan, type RevealSeat } from './RevealShow';
+import { fxAt, fxLanes, isUp, laneShown, REVEAL, revealPlan, type RevealSeat } from './RevealShow';
 
 const hand = (n: number) => ({
   front: [`${n}a`, `${n}b`, `${n}c`],
@@ -68,5 +68,54 @@ describe('revealPlan', () => {
     expect(fxAt(plan, plan.fx[2].t + 10)?.kind).toBe('zap');
     expect(isUp(null, 0, 1, 'front', 0)).toBe(true);
     expect(laneShown(null, 0, 'front')).toBe(true);
+  });
+});
+
+describe('revealPlan special effects: Lucky Hand and false declarations', () => {
+  // Banker CardBot (3). You declared a 3-Flush that the server accepted; LuckyBot's declaration was rejected;
+  // AceBot is misarranged; LuckyBot also has is_foul (a rejected declaration is scored as one penalty, not two).
+  const seats: RevealSeat[] = [
+    { seat: 1, is_banker: false, bet: 100, ...hand(1), lanes: null, lucky: '3-Flush' },
+    { seat: 2, is_banker: false, bet: 50, ...hand(2), lanes: null, lucky_failed: true, is_foul: true },
+    { seat: 3, is_banker: true, bet: 0, ...hand(3), lanes: null },
+    { seat: 4, is_banker: false, bet: 500, ...hand(4), lanes: L, is_foul: true, misplaced: ['back'] },
+  ];
+  const plan = revealPlan(seats, 3);
+
+  it('plays LUCKY HAND! first, then FALSE LUCKY!, then MISARRANGED CARDS! — one at a time, after the Back result', () => {
+    expect(plan.fx.map((f) => [f.kind, f.seat])).toEqual([
+      ['lucky', 1],
+      ['noluck', 2],
+      ['zap', 4],
+    ]);
+    expect(plan.fx[0].t).toBeGreaterThanOrEqual(plan.lanes.back.result);
+    plan.fx.slice(1).forEach((f, i) => expect(f.t).toBe(plan.fx[i].end));
+    expect(plan.done).toBe(plan.fx[plan.fx.length - 1].end + REVEAL.tail);
+  });
+
+  it('shows the 2× amount from the settled bets and the Lucky Hand label', () => {
+    expect(plan.fx[0]).toMatchObject({ amount: 200, label: '3-Flush' });
+    expect(plan.fx[1].amount).toBe(100);
+    expect(plan.fx[2].amount).toBe(1000);
+  });
+
+  it('a banker Lucky Hand is worth 2× every bet it covers', () => {
+    const p = revealPlan(
+      [
+        { seat: 1, is_banker: true, bet: 0, ...hand(1), lanes: null, lucky: '3-Straight' },
+        { seat: 2, is_banker: false, bet: 50, ...hand(2), lanes: null },
+        { seat: 3, is_banker: false, bet: 70, ...hand(3), lanes: null },
+      ],
+      1,
+    );
+    expect(p.fx).toEqual([expect.objectContaining({ kind: 'lucky', seat: 1, amount: 240 })]);
+  });
+
+  it('highlights the right lanes: gold for a Lucky Hand, the out-of-order lanes for a misarranged hand', () => {
+    expect(fxLanes(plan.fx[0], 1)).toEqual({ hit: ['front', 'middle', 'back'], gold: true });
+    expect(fxLanes(plan.fx[0], 2)).toEqual({});
+    expect(fxLanes(plan.fx[1], 2)).toEqual({ hit: ['front', 'middle', 'back'] });
+    expect(fxLanes(plan.fx[2], 4, ['back'])).toEqual({ hit: ['back'] });
+    expect(fxLanes(null, 4)).toEqual({});
   });
 });

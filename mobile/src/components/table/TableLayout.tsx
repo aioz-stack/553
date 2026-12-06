@@ -52,7 +52,7 @@ export function RankPill({ text }: { text: string }) {
 export type PanelCards =
   | { kind: 'empty' } // nothing dealt yet: faint slots
   | { kind: 'backs' } // dealt, still private: 3 / 5 / 5 card backs
-  | { kind: 'rows'; rows: Record<Lane, string[]>; labels?: Record<Lane, string> | null; outcomes?: Record<Lane, number> | null; up?: (lane: Lane, i: number) => boolean; laneShown?: (lane: Lane) => boolean; hit?: Lane[] };
+  | { kind: 'rows'; rows: Record<Lane, string[]>; labels?: Record<Lane, string> | null; outcomes?: Record<Lane, number> | null; up?: (lane: Lane, i: number) => boolean; laneShown?: (lane: Lane) => boolean; hit?: Lane[]; gold?: boolean };
 
 /** Three card rows (3 / 5 / 5), each with its hand ranking and result vs the banker. */
 export function HandRows({ cards, size, label }: { cards: PanelCards; size: 'small' | 'large'; label: string }) {
@@ -65,7 +65,7 @@ export function HandRows({ cards, size, label }: { cards: PanelCards; size: 'sma
         const shown = cards.kind === 'rows' && (!cards.laneShown || cards.laneShown(lane));
         return (
           <div key={lane} className="flex items-center gap-2">
-            <div className={`relative shrink-0 ${cards.kind === 'rows' && cards.hit?.includes(lane) ? 'rv-hit' : ''}`} style={{ width: c.w + c.step * (n - 1), height: c.h }}>
+            <div className={`relative shrink-0 ${cards.kind === 'rows' && cards.hit?.includes(lane) ? (cards.gold ? 'rv-hit rv-gold' : 'rv-hit') : ''}`} style={{ width: c.w + c.step * (n - 1), height: c.h }}>
               {Array.from({ length: n }, (_, i) => {
                 const code = rows[i];
                 const style = { width: c.w, height: c.h, fontSize: c.f };

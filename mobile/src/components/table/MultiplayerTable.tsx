@@ -6,7 +6,7 @@ import LandscapeStage from '@/components/LandscapeStage';
 import { Avatar, ChipIcon } from '@/components/game';
 import DealAnimation from '@/components/table/DealAnimation';
 import LuckPopup, { dealtRows, type Rows } from '@/components/table/LuckPopup';
-import { fxAt, isUp, laneShown, RevealBanner, RevealFx, revealPlan, useRevealClock, type RevealPlan, type RevealSeat } from '@/components/table/RevealShow';
+import { fxAt, fxLanes, isUp, laneShown, RevealBanner, RevealFx, revealPlan, useRevealClock, type RevealPlan, type RevealSeat } from '@/components/table/RevealShow';
 import { Chip, LanternRoom, MiniCrest, PokerTable } from '@/components/table/TableArt';
 import { BankerRibbon, HandPanel, TableCrest, type Spot } from '@/components/table/TableLayout';
 import { api, errorText } from '@/lib/api';
@@ -356,7 +356,8 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
     if (!watched || reducedNow() || !firstTime(`pusoy.mp.revealed.${session.id}`)) return;
     const seats: RevealSeat[] = session.arrangements.map((a) => {
       const r = resultOf(a.user_id);
-      return { seat: viewSeat(seatOf(a.user_id)), is_banker: a.user_id === bankerId, bet: num(r?.bet), front: a.front, middle: a.middle, back: a.back, is_foul: a.is_foul, lanes: r?.lanes ?? null };
+      const lucky = a.lucky_type && !a.lucky_failed ? (LUCKY_LABELS[a.lucky_type] ?? a.lucky_type) : null;
+      return { seat: viewSeat(seatOf(a.user_id)), is_banker: a.user_id === bankerId, bet: num(r?.bet), front: a.front, middle: a.middle, back: a.back, is_foul: a.is_foul, lanes: r?.lanes ?? null, lucky, lucky_failed: !!a.lucky_failed };
     });
     setReveal({ id: session.id, plan: revealPlan(seats, bankerView) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -380,6 +381,8 @@ export default function MultiplayerTable({ table, session, userId, chips, live, 
       ? {
           up: (lane: 'front' | 'middle' | 'back', i: number) => isUp(reveal.plan, now, viewSeat(realSeat), lane, i),
           laneShown: (lane: 'front' | 'middle' | 'back') => laneShown(reveal.plan, now, lane),
+          // The seat a LUCKY HAND! / PUSOY! / FALSE LUCKY! / MISARRANGED CARDS! effect is about lights up.
+          ...fxLanes(fxAt(reveal.plan, now), viewSeat(realSeat)),
         }
       : {};
   // The server placed your bet at the betting timeout (the entry tier's minimum).

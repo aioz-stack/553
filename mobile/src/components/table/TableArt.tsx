@@ -162,6 +162,7 @@ export function LanternRoom({ className = '' }: { className?: string }) {
 export function PokerTable() {
   const id = useId().replace(/:/g, '');
   return (
+    <>
     <svg viewBox="0 0 1600 900" width="1600" height="900" className="absolute inset-0" aria-hidden="true">
       <defs>
         <linearGradient id={`${id}rail`} x1="0" y1="0" x2="0" y2="1">
@@ -179,6 +180,16 @@ export function PokerTable() {
           <stop offset="0.75" stopColor="#13802f" />
           <stop offset="1" stopColor="#0b5e22" />
         </radialGradient>
+        {/* overhead lamp: a warm pool of light in the middle of the felt, falling off to the rail */}
+        <radialGradient id={`${id}lamp`} cx="0.5" cy="0.42" r="0.55">
+          <stop offset="0" stopColor="#fff6d0" stopOpacity="0.22" />
+          <stop offset="0.55" stopColor="#fff6d0" stopOpacity="0.06" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.28" />
+        </radialGradient>
+        <linearGradient id={`${id}railgloss`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="0.18" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
         <pattern id={`${id}grain`} width="6" height="6" patternUnits="userSpaceOnUse">
           <rect width="6" height="6" fill="transparent" />
           <circle cx="1" cy="1" r="0.7" fill="#000" opacity="0.06" />
@@ -190,13 +201,18 @@ export function PokerTable() {
       <rect x="110" y="300" width="1380" height="600" rx="300" fill="#5a0609" />
       {/* rail */}
       <rect x="95" y="128" width="1410" height="730" rx="365" fill={`url(#${id}rail)`} stroke="#4a0407" strokeWidth="4" />
+      <rect x="95" y="128" width="1410" height="730" rx="365" fill={`url(#${id}railgloss)`} />
       {/* gold trim */}
       <rect x="140" y="170" width="1320" height="580" rx="290" fill="none" stroke={`url(#${id}gold)`} strokeWidth="14" />
       <rect x="152" y="182" width="1296" height="556" rx="278" fill="#5a0609" />
       {/* felt */}
       <rect x="160" y="190" width="1280" height="540" rx="270" fill={`url(#${id}felt)`} />
       <rect x="160" y="190" width="1280" height="540" rx="270" fill={`url(#${id}grain)`} />
+      <rect x="160" y="190" width="1280" height="540" rx="270" fill={`url(#${id}lamp)`} />
       <rect x="190" y="215" width="1220" height="490" rx="245" fill="none" stroke="#5be07a" strokeOpacity="0.35" strokeWidth="3" />
+      {/* gold pinstripe and the dealer's line, printed on the felt */}
+      <rect x="235" y="250" width="1130" height="420" rx="210" fill="none" stroke="#ffd34d" strokeOpacity="0.22" strokeWidth="2" strokeDasharray="2 10" strokeLinecap="round" />
+      <ellipse cx="800" cy="455" rx="150" ry="92" fill="none" stroke="#ffd34d" strokeOpacity="0.18" strokeWidth="3" />
       <rect x="160" y="190" width="1280" height="540" rx="270" fill="none" stroke="#000" strokeOpacity="0.25" strokeWidth="10" />
       {/* ornaments on the rail */}
       {[
@@ -211,6 +227,9 @@ export function PokerTable() {
         </g>
       ))}
     </svg>
+    {/* ambient light: a soft glow that slowly breathes over the felt (its own composited layer, High quality only) */}
+    <div aria-hidden="true" className="tb-ambient pointer-events-none absolute left-[160px] top-[190px] h-[540px] w-[1280px] rounded-[270px] bg-[radial-gradient(ellipse_at_50%_40%,rgb(255_240_190/0.16),transparent_60%)]" />
+    </>
   );
 }
 

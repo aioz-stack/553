@@ -56,7 +56,12 @@ describe('Choose Your Seat', () => {
     expect(screen.getByRole('button', { name: /Seat 2: reserved by Demo 9/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Seat 3: occupied by Demo 10/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Seat 4: available' })).toBeEnabled();
-    expect(screen.getByText(/Bets 5\/10\/15 · Min Entry 100 · 1 Key · Prep 45s/)).toBeInTheDocument();
+    // The lobby's terms, one labelled figure each (Bets, Min Entry, Players, Chips, Keys with the fee, Prep).
+    const stat = (label: string) => screen.getByText(label, { selector: 'dt' }).nextElementSibling;
+    expect(stat('Bets')).toHaveTextContent('5/10/15');
+    expect(stat('Min Entry')).toHaveTextContent('100');
+    expect(stat('Keys (−1)')).toHaveTextContent('3');
+    expect(stat('Prep')).toHaveTextContent('45s');
     // Your bet and what it needs (2× the bet or the Minimum Entry) plus the Keys fee at the start.
     expect(screen.getByLabelText('Your bet')).toHaveTextContent('Needs 100 Chips (2× bet, min entry) · 1 Key deducted at start');
     expect(screen.getByRole('button', { name: '10', pressed: true })).toBeDisabled();
