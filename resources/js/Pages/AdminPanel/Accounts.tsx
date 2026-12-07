@@ -34,8 +34,8 @@ import type { Account, PageMeta } from './types';
 type Kind = 'agents' | 'players' | 'pending' | 'banned' | 'archived';
 
 const AGENT_PAGE: Partial<Record<Kind, { title: string; subtitle: string; empty: string }>> = {
-  agents: { title: 'My Agents', subtitle: 'Master Agents in your downline', empty: 'No agents yet. Share your Agent Registration Link to recruit.' },
-  players: { title: 'My Players', subtitle: 'Active players in your downline — load Chips to the players registered to you', empty: 'No active players yet. Share your Player Registration Link.' },
+  agents: { title: 'My Agents', subtitle: 'Master Agents in your downline — load or withdraw their Chips', empty: 'No agents yet. Share your Agent Registration Link to recruit.' },
+  players: { title: 'My Players', subtitle: 'Active players in your downline — load or withdraw their Chips', empty: 'No active players yet. Share your Player Registration Link.' },
   pending: { title: 'Pending Users', subtitle: 'Registrations through your links, waiting for the Administrator’s approval', empty: 'No registrations are waiting.' },
 };
 
@@ -49,6 +49,9 @@ const PAGE: Record<Kind, { title: string; subtitle: string; empty: string }> = {
 
 interface AccountDetail extends Account {
   email: string;
+  last_login_at: string | null;
+  last_seen_at: string | null;
+  games_played: number;
   links: { player: string | null; agent: string | null; agent_level: string | null } | null;
   downline: { agents: number; players: number } | null;
   transactions: Array<{ reference: string; type: string; currency: string; amount: string; direction: 'in' | 'out'; reason: string | null; created_at: string }>;
@@ -74,7 +77,7 @@ export default function Accounts({ kind }: { kind: Kind }) {
   const [level, setLevel] = useState<'' | 'agent' | 'master'>('');
   const [type, setType] = useState<'' | 'player' | 'agent'>('');
   const [page, setPage] = useState(1);
-  const { data, loading, reload } = useApi<{ data: Account[]; meta: PageMeta }>(`${panel.api}/accounts`, {
+  const { data, loading, reload } = useApi<{ data: Account[]; meta: PageMeta & { my_chips?: string | null } }>(`${panel.api}/accounts`, {
     kind,
     q: q.trim() || undefined,
     level: kind === 'agents' && level ? level : undefined,
@@ -135,12 +138,51 @@ export default function Accounts({ kind }: { kind: Kind }) {
   };
 
   // Chips actions, in the same order for every role: Load Chips, then Withdraw Chips right after it.
-  // Agents get them only for players registered to them (the server checks the same).
+  // Agents get them for the agents and players in their own downline (the server checks the same).
+  // Balances come from the list, which is re-read after every move.
+  const myChips = data?.meta?.my_chips ?? null;
+  const who = (a: Account): [string, string] => ['Account', `${a.username} · ${a.account_type_label}`];
   const load = (a: Account, path: string, target: string) => (
-    <ActionButton label="Load Chips" tone="green" icon={<I.plus />} disabled={txLocked} disabledHint={TX_LOCKED_HINT} onClick={() => setAmount({ title: `Load Chips · ${a.username}`, verb: 'Load', target, path, variant: 'success' })} />
+    <ActionButton
+      label="Load Chips"
+      tone="green"
+      icon={<I.plus />}
+      disabled={txLocked}
+      disabledHint={TX_LOCKED_HINT}
+      onClick={() =>
+        setAmount({
+          title: `Load Chips · ${a.username}`,
+          verb: 'Load',
+          target,
+          path,
+          facts: [who(a), [`${a.username}'s current Chips`, fmt(a.chips, 2)], ...(myChips != null ? ([['Your available Chips', fmt(myChips, 2)]] as Array<[string, string]>) : [])],
+          limit: myChips,
+          limitLabel: 'Your available Chips',
+          variant: 'success',
+        })
+      }
+    />
   );
   const withdraw = (a: Account, path: string, target: string) => (
-    <ActionButton label="Withdraw Chips" tone="red" icon={<I.minus />} disabled={txLocked} disabledHint={TX_LOCKED_HINT} onClick={() => setAmount({ title: `Withdraw Chips · ${a.username}`, verb: 'Withdraw', target, path, limit: a.chips, limitLabel: `${a.username}'s Chips`, variant: 'danger' })} />
+    <ActionButton
+      label="Withdraw Chips"
+      tone="red"
+      icon={<I.minus />}
+      disabled={txLocked}
+      disabledHint={TX_LOCKED_HINT}
+      onClick={() =>
+        setAmount({
+          title: `Withdraw Chips · ${a.username}`,
+          verb: 'Withdraw',
+          target,
+          path,
+          facts: [who(a), [`${a.username}'s current Chips`, fmt(a.chips, 2)], ['Available to withdraw', fmt(a.chips, 2)]],
+          limit: a.chips,
+          limitLabel: 'Available to withdraw',
+          variant: 'danger',
+        })
+      }
+    />
   );
 
   const chipsActions = (a: Account) =>
@@ -298,6 +340,9 @@ export default function Accounts({ kind }: { kind: Kind }) {
     ...(d.downline ? ([['Downline', `${d.downline.agents} agents · ${d.downline.players} players`]] as Array<[string, ReactNode]>) : []),
     ['Registered', when(d.registered_at)],
     ['Approved', when(d.approved_at)],
+    ['Last sign-in', d.last_login_at ? when(d.last_login_at) : 'Never'],
+    ['Last active', d.last_seen_at ? when(d.last_seen_at) : '—'],
+    ...(d.account_type === 'player' ? ([['Games played', fmt(d.games_played)]] as Array<[string, ReactNode]>) : []),
     ...(d.status_reason ? ([['Status reason', d.status_reason]] as Array<[string, ReactNode]>) : []),
   ];
 
@@ -305,6 +350,7 @@ export default function Accounts({ kind }: { kind: Kind }) {
     <AdminPanelLayout title={info.title} subtitle={info.subtitle}>
       <Panel title={info.title} icon={kind === 'pending' ? <I.clock className="h-6 w-6" /> : kind === 'banned' ? <I.ban className="h-6 w-6" /> : kind === 'archived' ? <I.archive className="h-6 w-6" /> : <I.users className="h-6 w-6" />} actions={data?.meta && <span className="text-sm font-bold text-[#6b6385] dark:text-white/55">{fmt(data.meta.total)} accounts</span>}>
         <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
+          {agent && myChips != null && <span className="text-sm font-bold text-[#6b6385] dark:text-white/55">Your available Chips: <b className="text-[#1c1530] dark:text-white">{fmt(myChips, 2)}</b></span>}
           <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search username, name, email or ID…" />
           {kind === 'agents' && <Picker label="Level" value={level} onChange={(v) => { setLevel(v); setPage(1); }} options={[['', 'All levels'], ['agent', 'Incorporators'], ['master', 'Master Agents']]} />}
           {(kind === 'pending' || kind === 'banned' || kind === 'archived') && <Picker label="Account type" value={type} onChange={(v) => { setType(v); setPage(1); }} options={[['', 'Agents and players'], ['agent', 'Agents'], ['player', 'Players']]} />}

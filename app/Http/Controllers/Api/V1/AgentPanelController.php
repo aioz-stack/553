@@ -26,10 +26,10 @@ use Illuminate\Http\Request;
  * The Agent Panel (Incorporators and Master Agents): the same screens as the Admin
  * Panel — Overview, Load Logs, Revenue Logs, Revenue Commission Withdrawal, Agents / Players —
  * served by the same code, limited to the signed-in agent and its own downline. Agents can
- * load Chips to their own players, request Chips and request commission withdrawals, and approve
+ * load and withdraw Chips for the agents and players in their downline, request Chips and request commission withdrawals, and approve
  * or reject the registrations made through their OWN links (RegistrationController /
  * RegistrationReview: Incorporators → Master Agents and Players, Master Agents → Players).
- * Bans, archive, withdrawal of Chips and rate changes stay with the Administrators (those routes
+ * Bans, archive, commission withdrawals and rate changes stay with the Administrators (those routes
  * are not registered here and the services refuse them for agents).
  */
 class AgentPanelController extends PanelController
@@ -89,18 +89,22 @@ class AgentPanelController extends PanelController
         ]]);
     }
 
-    /** Load Chips to one of the agent's own players (the same Load Logs record as the Administrators'). */
+    /**
+     * Load Chips from the agent's own Chips to an agent or player in its downline (Incorporator:
+     * its Master Agents and every player below it; Master Agent: its players). The same Load Logs
+     * record and ledger transfer as the Administrators'; accounts outside the downline are 404.
+     */
     public function load(Request $request, User $user): JsonResponse
     {
-        abort_unless(in_array($user->id, $this->team()['players'], true), 404);
+        abort_unless($this->inTeam($user), 404);
 
         return parent::load($request, $user);
     }
 
-    /** Withdraw Chips from one of the agent's own players back into the agent's Chips. */
+    /** Withdraw Chips from an agent or player in the agent's downline back into the agent's own Chips. */
     public function withdraw(Request $request, User $user): JsonResponse
     {
-        abort_unless(in_array($user->id, $this->team()['players'], true), 404);
+        abort_unless($this->inTeam($user), 404);
 
         return parent::withdraw($request, $user);
     }
@@ -149,7 +153,15 @@ class AgentPanelController extends PanelController
     /** @return array<string, mixed> */
     protected function accountExtras(User $u): array
     {
-        return ['can_load' => $u->isPlayer() && $u->status === UserStatus::Active && in_array($u->id, $this->team()['owned'], true)];
+        return ['can_load' => $u->status === UserStatus::Active && $this->inTeam($u)];
+    }
+
+    /** Is this account an agent or player in the signed-in agent's downline? */
+    private function inTeam(User $user): bool
+    {
+        $team = $this->team();
+
+        return in_array($user->id, $user->isAgent() ? $team['agents'] : ($user->isPlayer() ? $team['players'] : []), true);
     }
 
     /** @return array<string, mixed> */

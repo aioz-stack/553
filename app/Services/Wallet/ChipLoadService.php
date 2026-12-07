@@ -38,8 +38,8 @@ class ChipLoadService
 
     public function load(User $actor, User $account, int $amount, ?string $note = null, ?string $idempotencyKey = null): ChipLoad
     {
-        // Agents load only their own registered players (AllocationService enforces ownership);
-        // Loader Accounts load from their employer Admin's Chips; withdrawing stays with the Admins.
+        // Agents load only accounts in their own downline (AllocationService enforces it);
+        // Loader Accounts load from their employer Admin's Chips.
         [$funder, $processor] = $this->funderFor($actor);
         $this->authorize($funder, $account, allowAgents: true);
         $this->assertAmount($amount);
@@ -55,10 +55,10 @@ class ChipLoadService
 
     public function withdraw(User $actor, User $account, int $amount, ?string $note = null, ?string $idempotencyKey = null): ChipLoad
     {
-        // Agents withdraw only from their own registered players, back into their own Chips.
+        // Agents withdraw only from agents and players in their own downline, back into their own Chips.
         $this->authorize($actor, $account, allowAgents: true);
-        if ($actor->isAgent() && ! $actor->agent?->owns($account)) {
-            throw new BusinessRuleException('Agents may withdraw Chips only from their own registered players.', 403, 'forbidden');
+        if ($actor->isAgent() && ! app(\App\Services\Agent\TeamService::class)->canMoveChips($actor, $account)) {
+            throw new BusinessRuleException('Agents may withdraw Chips only from agents and players in their own downline.', 403, 'forbidden');
         }
         $this->assertAmount($amount);
 
@@ -219,7 +219,8 @@ class ChipLoadService
 
     private function authorize(User $actor, User $account, bool $allowAgents = false): void
     {
-        $agentLoad = $allowAgents && $actor->isAgent() && $actor->isActive() && $account->isPlayer();
+        // Agents: downline only (TeamService::canMoveChips, checked by load() via AllocationService and by withdraw()).
+        $agentLoad = $allowAgents && $actor->isAgent() && $actor->isActive() && ($account->isPlayer() || $account->isAgent());
 
         if (! $agentLoad && ! $actor->isSuperAdmin() && ! ($actor->isAdministrator() && $actor->hasAbility(Ability::AllocatePoints))) {
             throw new BusinessRuleException('You are not allowed to move Chips.', 403, 'forbidden');

@@ -294,7 +294,12 @@ class PanelController extends Controller
         $page = $query->latest('users.id')->paginate($this->perPage($request));
         $balances = $this->balancesFor(collect($page->items()));
 
-        return $this->paged($page, fn (User $u) => $this->presentAccount($u, $balances));
+        // The signed-in account's own Chips: what Load Chips can draw on (shown in the dialog, re-read after each move).
+        $me = $request->user();
+
+        return $this->paged($page, fn (User $u) => $this->presentAccount($u, $balances), [
+            'my_chips' => $me->isLoader() ? null : Points::decimal($this->chips->chipsBalance($me)),
+        ]);
     }
 
     /** One account with its recent transactions (Archive details, account drawer). */
@@ -306,6 +311,9 @@ class PanelController extends Controller
 
         return response()->json(['data' => $this->presentAccount($user) + [
             'email' => $user->email,
+            'last_login_at' => $user->last_login_at?->toIso8601String(),
+            'last_seen_at' => $user->last_seen_at?->toIso8601String(),
+            'games_played' => \App\Models\GamePlayer::query()->where('user_id', $user->id)->count(),
             'links' => $user->isPlayer() ? null : $this->referrals->links($user),
             'downline' => $user->agent ? [
                 'agents' => Agent::query()->where('parent_agent_id', $user->agent->id)->count(),

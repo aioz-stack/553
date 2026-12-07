@@ -96,8 +96,8 @@ test('an agent loads Chips to its own players from the panel, and nothing else',
         && empty(array_diff([$t['pMaster']->id, $t['master']->id, $t['agent']->id, $t['super']->id], $e->recipients())));
     // Wallet balance changes are signalled too (Team Overview totals), never to outsiders.
     Event::assertDispatched(PanelUpdated::class, fn (PanelUpdated $e) => $e->kind === 'wallet' && in_array($t['agent']->id, $e->recipients(), true) && ! in_array($t['other']->id, $e->recipients(), true));
-    // The Incorporator sees its Master Agent's player but it is not its own: no loading to it.
-    $this->actingAs($t['agent'])->postJson("/api/v1/agent/panel/accounts/{$t['pMaster']->id}/load", ['amount' => '10'])->assertForbidden();
+    // The Incorporator's hierarchy includes its Master Agent's player: it can load it too.
+    $this->actingAs($t['agent'])->postJson("/api/v1/agent/panel/accounts/{$t['pMaster']->id}/load", ['amount' => '10'])->assertCreated();
     expect(app(WalletService::class)->reconcile()['ok'])->toBeTrue();
 });
 
@@ -169,7 +169,8 @@ test('an agent withdraws Chips only from its own players, back into its own Chip
 
     $this->actingAs($t['master'])->postJson("/api/v1/agent/panel/accounts/{$t['pMaster']->id}/withdraw", ['amount' => '999'])->assertStatus(422)->assertJsonPath('error', 'insufficient_balance');
     $this->actingAs($t['master'])->postJson("/api/v1/agent/panel/accounts/{$t['pMaster2']->id}/withdraw", ['amount' => '1'])->assertNotFound();
-    $this->actingAs($t['agent'])->postJson("/api/v1/agent/panel/accounts/{$t['pMaster']->id}/withdraw", ['amount' => '1'])->assertForbidden();
+    // A Master Agent cannot touch its Incorporator (upline).
+    $this->actingAs($t['master'])->postJson("/api/v1/agent/panel/accounts/{$t['agent']->id}/withdraw", ['amount' => '1'])->assertNotFound();
     $this->actingAs($t['master'])->postJson("/api/v1/agent/panel/accounts/{$t['pOther']->id}/withdraw", ['amount' => '1'])->assertNotFound();
     $this->actingAs($t['master'])->postJson("/api/v1/agent/panel/accounts/{$t['master2']->id}/withdraw", ['amount' => '1'])->assertNotFound();
     expect(app(WalletService::class)->reconcile()['ok'])->toBeTrue();
@@ -205,4 +206,69 @@ test('Admin Reset Password: Super Admin and Administrators reset agent and playe
 
     // Search for the Reset Password page: every agent and player, any status.
     $this->actingAs($t['super'])->getJson('/api/v1/admin/panel/accounts?kind=all&q=tmaster2')->assertOk()->assertJsonPath('data.0.username', 'tmaster2');
+});
+
+test('an Incorporator loads and withdraws Chips for its Master Agents and downline players: real ledger transfers', function () {
+    $t = agpTree();
+    $this->actingAs($t['agent']);
+
+    // Agents page: every Master Agent is actionable; the list carries the Incorporator's own Chips.
+    $agents = $this->getJson('/api/v1/agent/panel/accounts?kind=agents')->assertOk()->assertJsonPath('meta.my_chips', '1000.00');
+    expect(collect($agents->json('data'))->pluck('can_load', 'username')->all())->toBe(['tmaster2' => true, 'tmaster' => true]);
+    // Active Players page: its own player and its Master Agents' players.
+    expect(collect($this->getJson('/api/v1/agent/panel/accounts?kind=players')->json('data'))->pluck('can_load', 'username')->sortKeys()->all())
+        ->toBe(['pagent' => true, 'pmaster' => true, 'pmaster2' => true]);
+
+    // Load a Master Agent: Incorporator allocation wallet → Master Agent allocation wallet, once per key.
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['master']->id}/load", ['amount' => '300', 'idempotency_key' => 'L1'])->assertCreated()
+        ->assertJsonPath('data.direction', 'load')->assertJsonPath('data.account.username', 'tmaster')->assertJsonPath('data.sender.username', 'tagent');
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['master']->id}/load", ['amount' => '300', 'idempotency_key' => 'L1'])->assertCreated(); // double click
+    expect(balance($t['agent'], Currency::CH, WalletType::Allocation))->toBe(70_000)
+        ->and(balance($t['master'], Currency::CH, WalletType::Allocation))->toBe(130_000);
+
+    $tx = ChipLoad::query()->where('account_id', $t['master']->id)->where('direction', ChipLoad::LOAD)->where('sender_id', $t['agent']->id)->sole()->transaction;
+    expect($tx->reference)->not->toBeEmpty()
+        ->and((int) $tx->source_balance_before)->toBe(100_000)->and((int) $tx->source_balance_after)->toBe(70_000)
+        ->and((int) $tx->destination_balance_before)->toBe(100_000)->and((int) $tx->destination_balance_after)->toBe(130_000);
+
+    // Withdraw from a Master Agent back into the Incorporator's Chips; never more than it holds.
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['master']->id}/withdraw", ['amount' => '50', 'idempotency_key' => 'W1'])->assertCreated()->assertJsonPath('data.direction', 'withdraw');
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['master']->id}/withdraw", ['amount' => '50', 'idempotency_key' => 'W1'])->assertCreated();
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['master']->id}/withdraw", ['amount' => '99999'])->assertStatus(422)->assertJsonPath('error', 'insufficient_balance');
+    expect(balance($t['agent'], Currency::CH, WalletType::Allocation))->toBe(75_000)
+        ->and(balance($t['master'], Currency::CH, WalletType::Allocation))->toBe(125_000);
+
+    // A player under a Master Agent: load into the player wallet, then withdraw part of it.
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['pMaster2']->id}/load", ['amount' => '40'])->assertCreated();
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['pMaster2']->id}/withdraw", ['amount' => '15'])->assertCreated();
+    expect(balance($t['pMaster2'], Currency::CH, WalletType::Player))->toBe(2_500)
+        ->and(balance($t['agent'], Currency::CH, WalletType::Allocation))->toBe(72_500);
+
+    // Over the Incorporator's own Chips, zero and negative amounts are refused; nothing moves.
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['pAgent']->id}/load", ['amount' => '1000'])->assertStatus(422)->assertJsonPath('error', 'insufficient_balance');
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['pAgent']->id}/load", ['amount' => '0'])->assertStatus(422);
+    $this->postJson("/api/v1/agent/panel/accounts/{$t['pAgent']->id}/load", ['amount' => '-5'])->assertStatus(422);
+    expect(balance($t['pAgent'], Currency::CH, WalletType::Player))->toBe(0);
+
+    // Outside the hierarchy: another Incorporator and its player, the Super Admin, itself.
+    foreach ([$t['other'], $t['pOther'], $t['super'], $t['agent']] as $outsider) {
+        $this->postJson("/api/v1/agent/panel/accounts/{$outsider->id}/load", ['amount' => '1'])->assertNotFound();
+        $this->postJson("/api/v1/agent/panel/accounts/{$outsider->id}/withdraw", ['amount' => '1'])->assertNotFound();
+    }
+
+    // The detail view: profile, balance, activity and the transactions just made.
+    $this->getJson("/api/v1/agent/panel/accounts/{$t['master']->id}")->assertOk()
+        ->assertJsonPath('data.username', 'tmaster')->assertJsonPath('data.chips', '1250.00')->assertJsonPath('data.status', 'active')
+        ->assertJsonPath('data.transactions.0.direction', 'out')->assertJsonStructure(['data' => ['registered_at', 'last_login_at', 'last_seen_at', 'games_played']]);
+
+    expect(app(WalletService::class)->reconcile()['ok'])->toBeTrue();
+});
+
+test('an Incorporator cannot move Chips for inactive accounts in its downline', function () {
+    $t = agpTree();
+    $t['master']->forceFill(['status' => 'suspended'])->save();
+
+    $this->actingAs($t['agent'])->postJson("/api/v1/agent/panel/accounts/{$t['master']->id}/load", ['amount' => '1'])->assertStatus(409);
+    $this->actingAs($t['agent'])->postJson("/api/v1/agent/panel/accounts/{$t['master']->id}/withdraw", ['amount' => '1'])->assertStatus(409);
+    expect(collect($this->actingAs($t['agent'])->getJson('/api/v1/agent/panel/accounts?kind=agents')->json('data'))->firstWhere('username', 'tmaster')['can_load'])->toBeFalse();
 });

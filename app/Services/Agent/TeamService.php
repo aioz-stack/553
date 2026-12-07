@@ -102,6 +102,26 @@ class TeamService
     }
 
     /**
+     * May this agent load / withdraw Chips for $account? Only an active agent, and only for an
+     * agent or player in its own downline (Incorporator: its Master Agents and every player below
+     * it; Master Agent: its players). Never itself, its upline or another branch.
+     */
+    public function canMoveChips(User $agentUser, User $account): bool
+    {
+        if (! $agentUser->isAgent() || ! $agentUser->isActive() || $agentUser->agent === null || $account->id === $agentUser->id) {
+            return false;
+        }
+
+        if (! $account->isAgent() && ! $account->isPlayer()) {
+            return false;
+        }
+
+        [$agents, $players] = $this->downline($agentUser);
+
+        return in_array($account->id, $account->isAgent() ? $agents : $players, true);
+    }
+
+    /**
      * The user's downline, split into agent and player user ids (the user excluded).
      *
      * @return array{0: list<int>, 1: list<int>}

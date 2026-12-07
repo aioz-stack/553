@@ -252,13 +252,13 @@ class AllocationService
         }
 
         if ($actor->isAgent()) {
-            $agent = $actor->agent;
-
-            if (! $recipient->isPlayer() || $agent === null || ! $agent->owns($recipient)) {
-                throw new BusinessRuleException('Agents may allocate only to their own registered players.', 403, 'forbidden');
+            // Agents load only accounts in their own downline (Incorporator: its Master Agents and
+            // every player below it; Master Agent: its players) — never sideways or upward.
+            if (! app(\App\Services\Agent\TeamService::class)->canMoveChips($actor, $recipient)) {
+                throw new BusinessRuleException('Agents may allocate only to agents and players in their own downline.', 403, 'forbidden');
             }
 
-            return [TransactionType::AgentAllocation, $this->wallets->for($actor, $currency, WalletType::Allocation), WalletType::Player];
+            return [TransactionType::AgentAllocation, $this->wallets->for($actor, $currency, WalletType::Allocation), $targetType];
         }
 
         throw new BusinessRuleException('Players cannot allocate or credit points.', 403, 'forbidden');

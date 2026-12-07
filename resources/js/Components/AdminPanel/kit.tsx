@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type SVGProps } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode, type SVGProps } from 'react';
 import { api, errorMessage, newIdempotencyKey } from '../../lib/api';
 import { useIsCompact } from '../../lib/useMediaQuery';
 
@@ -565,7 +565,10 @@ export interface AmountAction {
   target: string;
   path: string;
   limitLabel?: string;
+  /** Most that can move (the amount is checked against it here; the server checks it again). */
   limit?: string | null;
+  /** Read-only facts shown on both steps, e.g. [['Account', 'agent_john'], ['Current Chips', '120.00']]. */
+  facts?: Array<[string, string]>;
   variant?: BtnVariant;
 }
 
@@ -591,7 +594,19 @@ export function AmountDialog({ action, onClose, onDone }: { action: AmountAction
     }
   }, [action]);
 
-  const valid = /^\d{1,13}(\.\d{1,2})?$/.test(amount) && Number(amount) > 0;
+  const wellFormed = /^\d{1,13}(\.\d{1,2})?$/.test(amount) && Number(amount) > 0;
+  const overLimit = wellFormed && action?.limit != null && Math.round(Number(amount) * 100) > Math.round(Number(action.limit) * 100);
+  const valid = wellFormed && !overLimit;
+  const facts = action?.facts?.length ? (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-[#f6f3fd] px-4 py-3 text-sm dark:bg-white/[0.04]">
+      {action.facts.map(([k, v]) => (
+        <Fragment key={k}>
+          <dt className="text-[#6b6385] dark:text-white/55">{k}</dt>
+          <dd className="text-right font-bold text-[#1c1530] dark:text-white">{v}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  ) : null;
 
   const submit = async () => {
     if (!action || busy) return;
@@ -618,7 +633,8 @@ export function AmountDialog({ action, onClose, onDone }: { action: AmountAction
           }}
           className="space-y-4"
         >
-          {action.limit != null && (
+          {facts}
+          {action.limit != null && !action.facts?.length && (
             <p className="text-sm text-[#5b5274] dark:text-white/65">
               {action.limitLabel ?? 'Available'}: <b className="text-[#1c1530] dark:text-white">{fmt(action.limit, 2)} Chips</b>
             </p>
@@ -631,6 +647,11 @@ export function AmountDialog({ action, onClose, onDone }: { action: AmountAction
             <span className="mb-1 block text-sm font-bold text-[#3b3354] dark:text-white/80">Note (optional)</span>
             <input value={note} maxLength={255} onChange={(e) => setNote(e.target.value)} className={fieldClass} aria-label="Note" />
           </label>
+          {overLimit && (
+            <p role="alert" className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+              Amount exceeds {action.limitLabel ?? 'the available balance'}: {fmt(action.limit, 2)} Chips.
+            </p>
+          )}
           {error && <p role="alert" className="text-sm font-semibold text-rose-600 dark:text-rose-400">{error}</p>}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end max-sm:[&>button]:h-11">
             <Btn variant="ghost" onClick={onClose}>
@@ -644,6 +665,7 @@ export function AmountDialog({ action, onClose, onDone }: { action: AmountAction
       )}
       {action && step === 'confirm' && (
         <div className="space-y-5">
+          {facts}
           <p className="text-base text-[#2a2240] dark:text-white/90">
             {action.verb} <b className="text-[#6d28d9] dark:text-[#f5c542]">{fmt(amount, 2)} Chips</b> {action.target}?
           </p>

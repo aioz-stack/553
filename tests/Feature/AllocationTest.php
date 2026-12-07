@@ -67,7 +67,7 @@ test('agents cannot allocate to players they do not own', function () {
     $this->allocations->allocate(superAdmin(), $agentA, Currency::CH, 1_000_00);
 
     expect(fn () => $this->allocations->allocate($agentA, $foreignPlayer, Currency::CH, 10_00))
-        ->toThrow(BusinessRuleException::class, 'own registered players');
+        ->toThrow(BusinessRuleException::class, 'in their own downline');
 });
 
 test('players can never credit themselves or anyone', function () {
