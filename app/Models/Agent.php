@@ -17,6 +17,16 @@ class Agent extends Model
         return ['level' => AgentLevel::class];
     }
 
+    protected static function booted(): void
+    {
+        // Keep users.access_level (Incorporator / Master Agent) in step with this agent's level.
+        static::saved(function (Agent $agent) {
+            if ($agent->wasRecentlyCreated || $agent->wasChanged('level')) {
+                User::query()->find($agent->user_id)?->setRelation('agent', $agent)->syncAccessLevel();
+            }
+        });
+    }
+
     /** The upline agent (null = directly under the Administrator). */
     public function parent(): BelongsTo
     {

@@ -9,6 +9,7 @@ use App\Models\WalletTransaction;
 use App\Services\Users\UserManagementService;
 use App\Services\Wallet\WalletService;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DevelopmentDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -28,7 +29,7 @@ function seededBalances(): array
 }
 
 test('db:seed works on a fresh database: the Super Admin issues a Chips float and loads it down the hierarchy', function () {
-    $this->seed(DatabaseSeeder::class);
+    $this->seed([DatabaseSeeder::class, DevelopmentDataSeeder::class]);
 
     expect(seededBalances())->toBe([
         'super' => 480_000_00, // 1,000,000 issued − 500,000 admin − 2 × 10,000 agents
@@ -41,12 +42,12 @@ test('db:seed works on a fresh database: the Super Admin issues a Chips float an
 });
 
 test('db:seed can run again: nothing is created or moved twice', function () {
-    $this->seed(DatabaseSeeder::class);
+    $this->seed([DatabaseSeeder::class, DevelopmentDataSeeder::class]);
     $users = User::query()->count();
     $transactions = WalletTransaction::query()->count();
     $balances = seededBalances();
 
-    $this->seed(DatabaseSeeder::class);
+    $this->seed([DatabaseSeeder::class, DevelopmentDataSeeder::class]);
 
     expect(User::query()->count())->toBe($users)
         ->and(WalletTransaction::query()->count())->toBe($transactions)
@@ -61,10 +62,26 @@ test('db:seed finishes a half-seeded database (accounts created, no Chips or pla
         $users->create($super, $role, ['name' => $name, 'username' => $name, 'email' => "{$name}@pusoy.test", 'password' => 'password']);
     }
 
-    $this->seed(DatabaseSeeder::class);
+    $this->seed([DatabaseSeeder::class, DevelopmentDataSeeder::class]);
 
     expect(seededBalances()['player'])->toBe(1_000_00)
         ->and(User::query()->where('username', 'superadmin')->count())->toBe(1)
         ->and(User::query()->where('username', 'like', 'demo%')->count())->toBe(12)
         ->and(app(WalletService::class)->reconcile()['ok'])->toBeTrue();
+});
+
+test('the live db:seed creates no accounts; demo accounts are opt-in', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    expect(User::query()->count())->toBe(0);
+});
+
+test('users.access_level shows each account\'s rank in the hierarchy', function () {
+    $this->seed([DatabaseSeeder::class, DevelopmentDataSeeder::class]);
+    $level = fn (string $username) => User::query()->where('username', $username)->value('access_level');
+
+    expect($level('superadmin'))->toBe('1 - Super Admin')
+        ->and($level('admin'))->toBe('2 - Administrator')
+        ->and($level('agent'))->toBe('4 - Incorporator')
+        ->and($level('demo1'))->toBe('6 - Player');
 });

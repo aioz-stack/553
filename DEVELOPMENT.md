@@ -58,7 +58,8 @@ composer install
 npm install
 cp .env.example .env          # then set DB_DATABASE=553 (already done in this checkout)
 php artisan key:generate
-php artisan migrate --seed    # roles, permissions, rooms, local demo accounts
+php artisan migrate --seed    # roles, permissions, rooms (no accounts)
+php artisan db:seed --class=DevelopmentDataSeeder   # optional: local demo accounts
 npm run build                 # or: npm run dev
 ```
 
@@ -71,7 +72,7 @@ php artisan reverb:start --host=0.0.0.0 --port=8080 # websockets
 php artisan schedule:work                           # pusoy:sweep every minute
 ```
 
-Local demo accounts (password `password`, created only when `APP_ENV=local`):
+Local demo accounts (password `password`; opt-in with `db:seed --class=DevelopmentDataSeeder`, refused in production):
 
 | Username | Role |
 | --- | --- |

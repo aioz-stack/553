@@ -10,9 +10,11 @@ use App\Models\User;
 use App\Services\Users\UserManagementService;
 use App\Services\Wallet\AllocationService;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 /**
- * Local development accounts (password for all: "password").
+ * Local development accounts (password for all: "password"). Opt-in only — not part of DatabaseSeeder:
+ *   php artisan db:seed --class=DevelopmentDataSeeder
  *
  *   superadmin            Super Admin
  *   admin                 Administrator (all abilities except audit logs)
@@ -32,6 +34,10 @@ class DevelopmentDataSeeder extends Seeder
      */
     public function run(UserManagementService $users, AllocationService $allocations): void
     {
+        if (app()->isProduction()) {
+            throw new RuntimeException('DevelopmentDataSeeder creates demo accounts and is for local development only.');
+        }
+
         $find = fn (string $username) => User::query()->where('username', $username)->first();
 
         $make = fn (?User $actor, Role $role, string $username, string $name) => $find($username) ?? $users->create($actor, $role, [

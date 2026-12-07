@@ -40,7 +40,9 @@ php artisan storage:link
 php artisan optimize                 # config, routes, views, events cache
 ```
 
-Do **not** run `DevelopmentDataSeeder` in production (it only runs automatically when `APP_ENV=local`).
+Do **not** run `DevelopmentDataSeeder` or `DummyAgentsSeeder` in production — they create demo accounts and refuse to run when `APP_ENV=production`. `DatabaseSeeder` creates no accounts.
+
+`users.access_level` shows each account's rank: `1 - Super Admin`, `2 - Administrator`, `3 - Loader`, `4 - Incorporator`, `5 - Master Agent`, `6 - Player` (display only; permissions still come from role and abilities).
 
 ### Permissions
 

@@ -174,6 +174,55 @@ class User extends Authenticatable
     }
 
     /**
+     * Hierarchy rank written to users.access_level, top to bottom. Display only: it grants nothing.
+     */
+    public const ACCESS_LEVELS = [
+        'super_admin' => '1 - Super Admin',
+        'admin' => '2 - Administrator',
+        'loader' => '3 - Loader',
+        'agent' => '4 - Incorporator',
+        'master' => '5 - Master Agent',
+        'player' => '6 - Player',
+    ];
+
+    protected static function booted(): void
+    {
+        // Agents get their Incorporator / Master level once their agents row exists (see Agent::booted).
+        static::saving(function (User $user) {
+            if ($user->role !== null && ($user->isDirty('role') || $user->access_level === null)) {
+                $user->access_level = $user->accessLevel();
+            }
+        });
+    }
+
+    /** "1 - Super Admin" … "6 - Player". Reads the agent level without caching the agent relation. */
+    public function accessLevel(): string
+    {
+        $key = match (true) {
+            $this->isSuperAdmin() => 'super_admin',
+            $this->isAdministrator() => 'admin',
+            $this->isLoader() => 'loader',
+            $this->isAgent() => ($this->relationLoaded('agent')
+                ? $this->agent?->level?->value
+                : ($this->exists ? Agent::query()->where('user_id', $this->id)->first()?->level?->value : null)) ?? 'agent',
+            default => 'player',
+        };
+
+        return self::ACCESS_LEVELS[$key] ?? self::ACCESS_LEVELS['player'];
+    }
+
+    /** Re-derives users.access_level (after a role or agent-level change) without touching updated_at. */
+    public function syncAccessLevel(): void
+    {
+        $level = $this->accessLevel();
+        if ($this->access_level !== $level) {
+            $this->timestamps = false;
+            $this->forceFill(['access_level' => $level])->saveQuietly();
+            $this->timestamps = true;
+        }
+    }
+
+    /**
      * The account type shown in the Admin Panel: admin, agent (Incorporator), master or player.
      */
     public function accountType(): string
