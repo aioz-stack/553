@@ -35,7 +35,8 @@ npm ci && npm run build              # or upload public/build from a local build
 php artisan migrate --force
 php artisan db:seed --class=RolesAndPermissionsSeeder --force
 php artisan db:seed --class=GameRoomSeeder --force
-php artisan pusoy:create-super-admin <username> <email>   # prompts for a password (min 12 chars)
+php artisan db:seed --class=SuperAdminSeeder --force   # Super Admins admin + csrloader3 (initial password: password — change at once)
+php artisan pusoy:create-super-admin <username> <email>   # optional: another Super Admin (prompts; min 12 chars)
 php artisan storage:link
 php artisan optimize                 # config, routes, views, events cache
 ```

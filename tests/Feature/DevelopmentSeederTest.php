@@ -11,6 +11,7 @@ use App\Services\Wallet\WalletService;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DevelopmentDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
@@ -20,7 +21,7 @@ function seededBalances(): array
 
     return [
         'super' => balance($u('superadmin'), Currency::CH, WalletType::Allocation),
-        'admin' => balance($u('admin'), Currency::CH, WalletType::Allocation),
+        'admin' => balance($u('demoadmin'), Currency::CH, WalletType::Allocation),
         'agent' => balance($u('agent'), Currency::CH, WalletType::Allocation),
         'agent2' => balance($u('agent2'), Currency::CH, WalletType::Allocation),
         'player' => balance($u('player'), Currency::CH),
@@ -58,7 +59,7 @@ test('db:seed finishes a half-seeded database (accounts created, no Chips or pla
     // What an interrupted run leaves behind: the first accounts exist, nothing else.
     $super = CreateSuperAdmin::bootstrap('Super Admin', 'superadmin', 'superadmin@pusoy.test', 'password');
     $users = app(UserManagementService::class);
-    foreach ([['admin', Role::Administrator], ['agent', Role::Agent], ['agent2', Role::Agent]] as [$name, $role]) {
+    foreach ([['demoadmin', Role::Administrator], ['agent', Role::Agent], ['agent2', Role::Agent]] as [$name, $role]) {
         $users->create($super, $role, ['name' => $name, 'username' => $name, 'email' => "{$name}@pusoy.test", 'password' => 'password']);
     }
 
@@ -66,14 +67,28 @@ test('db:seed finishes a half-seeded database (accounts created, no Chips or pla
 
     expect(seededBalances()['player'])->toBe(1_000_00)
         ->and(User::query()->where('username', 'superadmin')->count())->toBe(1)
-        ->and(User::query()->where('username', 'like', 'demo%')->count())->toBe(12)
+        ->and(User::query()->where('username', 'like', 'demo%')->where('role', Role::Player->value)->count())->toBe(12)
         ->and(app(WalletService::class)->reconcile()['ok'])->toBeTrue();
 });
 
-test('the live db:seed creates no accounts; demo accounts are opt-in', function () {
+test('the live db:seed creates only the starting Super Admins; demo accounts are opt-in', function () {
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class); // re-run: nothing doubles
+
+    $users = User::query()->orderBy('username')->get();
+
+    expect($users->pluck('username')->all())->toBe(['admin', 'csrloader3'])
+        ->and($users->every(fn (User $u) => $u->isSuperAdmin() && $u->isActive() && $u->access_level === '1 - Super Admin'))->toBeTrue()
+        ->and(Hash::check('password', $users[0]->password))->toBeTrue();
+});
+
+test('re-seeding never overwrites an existing account with the same username', function () {
+    $existing = CreateSuperAdmin::bootstrap('Owner', 'admin', 'owner@example.com', 'a-changed-password');
+
     $this->seed(DatabaseSeeder::class);
 
-    expect(User::query()->count())->toBe(0);
+    expect(Hash::check('a-changed-password', $existing->fresh()->password))->toBeTrue()
+        ->and(User::query()->where('username', 'admin')->count())->toBe(1);
 });
 
 test('users.access_level shows each account\'s rank in the hierarchy', function () {
@@ -81,7 +96,7 @@ test('users.access_level shows each account\'s rank in the hierarchy', function 
     $level = fn (string $username) => User::query()->where('username', $username)->value('access_level');
 
     expect($level('superadmin'))->toBe('1 - Super Admin')
-        ->and($level('admin'))->toBe('2 - Administrator')
+        ->and($level('demoadmin'))->toBe('2 - Administrator')
         ->and($level('agent'))->toBe('4 - Incorporator')
         ->and($level('demo1'))->toBe('6 - Player');
 });

@@ -17,7 +17,7 @@ use RuntimeException;
  *   php artisan db:seed --class=DevelopmentDataSeeder
  *
  *   superadmin            Super Admin
- *   admin                 Administrator (all abilities except audit logs)
+ *   demoadmin             Administrator (all abilities except audit logs)
  *   agent / agent2        Agents (agent owns player + demo1..demo6)
  *   player                Player owned by agent
  *   demo1..demo12         Players (demo7..demo12 owned by agent2)
@@ -49,9 +49,9 @@ class DevelopmentDataSeeder extends Seeder
 
         $super = $find('superadmin') ?? CreateSuperAdmin::bootstrap('Super Admin', 'superadmin', 'superadmin@pusoy.test', 'password');
 
-        $admin = $find('admin');
+        $admin = $find('demoadmin');
         if ($admin === null) {
-            $admin = $make($super, Role::Administrator, 'admin', 'Platform Admin');
+            $admin = $make($super, Role::Administrator, 'demoadmin', 'Platform Admin');
             $users->syncPermissions($super, $admin, array_values(array_diff(
                 array_map(fn (Ability $a) => $a->value, Ability::cases()),
                 [Ability::ViewAuditLogs->value],

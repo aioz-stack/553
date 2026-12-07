@@ -77,7 +77,7 @@ Local demo accounts (password `password`; opt-in with `db:seed --class=Developme
 | Username | Role |
 | --- | --- |
 | `superadmin` | Super Admin |
-| `admin` | Administrator (all abilities except audit logs) |
+| `demoadmin` | Administrator (all abilities except audit logs) |
 | `agent`, `agent2` | Agents (`agent` owns `player`, `demo1`–`demo6`) |
 | `player`, `demo1`…`demo12` | Players (Chips from a fresh seed: 1,000 each; Gold from the Out of Gold claim) |
 
