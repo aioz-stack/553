@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Enums\UserStatus;
 use App\Models\User;
 use App\Services\Users\ReferralService;
+use App\Support\PlatformAccess;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -32,16 +33,22 @@ function paAccounts(): array
     return compact('super', 'admin', 'loader', 'agent', 'master', 'player');
 }
 
-test('login matrix: Web App for every role (players included); Mobile Game for Players only', function () {
+test('login matrix: Web App for staff and agents (players blocked for now); Mobile Game for Players only', function () {
     $a = paAccounts();
 
     foreach ($a as $role => $user) {
         $isPlayer = $role === 'player';
 
-        // Web App (browser session): every role signs in and goes to /dashboard (players stay there).
-        $this->post('/login', ['username' => $user->username, 'password' => 'secret123'])->assertRedirect('/dashboard')->assertSessionHasNoErrors();
-        $this->assertAuthenticatedAs($user);
-        $this->post('/logout');
+        // Web App (browser session): staff and agents sign in and go to /dashboard; players are refused.
+        $web = $this->post('/login', ['username' => $user->username, 'password' => 'secret123']);
+        if ($isPlayer) {
+            $web->assertSessionHasErrors(['platform' => PlatformAccess::MOBILE_ONLY_MESSAGE]);
+            $this->assertGuest();
+        } else {
+            $web->assertRedirect('/dashboard')->assertSessionHasNoErrors();
+            $this->assertAuthenticatedAs($user);
+            $this->post('/logout');
+        }
         app('auth')->forgetGuards();
 
         // Mobile Game (app token) — any platform value the request claims.
@@ -59,7 +66,24 @@ test('login matrix: Web App for every role (players included); Mobile Game for P
     }
 });
 
-test('a player signs in on the web, lands on the player dashboard, and can log out', function () {
+test('player web sign-in is off by default: refused, and an existing player web session is signed out', function () {
+    $a = paAccounts();
+
+    $this->post('/login', ['username' => 'paplayer', 'password' => 'secret123'])->assertSessionHasErrors(['platform' => PlatformAccess::MOBILE_ONLY_MESSAGE]);
+    $this->assertGuest();
+    expect($a['player']->fresh()->last_login_at)->toBeNull();
+
+    $this->actingAs($a['player'])->get('/dashboard')->assertRedirect('/')->assertSessionHasErrors('platform');
+    $this->assertGuest();
+    $this->actingAs($a['player'])->getJson('/api/v1/wallet')->assertForbidden()->assertJsonPath('error', 'mobile_only');
+
+    // The Mobile Game API sign-in is unaffected.
+    app('auth')->forgetGuards();
+    $this->postJson('/api/v1/auth/login', ['username' => 'paplayer', 'password' => 'secret123', 'platform' => 'android'])->assertOk()->assertJsonStructure(['data' => ['token']]);
+});
+
+test('with PLAYER_WEB_LOGIN on, a player signs in on the web, lands on the player dashboard, and can log out', function () {
+    config(['pusoy.features.player_web_login' => true]);
     paAccounts();
     $this->post('/login', ['username' => 'paplayer', 'password' => 'secret123'])->assertRedirect('/dashboard');
     $this->get('/dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page->component('Dashboard')->where('auth.user.role', 'player'));
@@ -71,6 +95,7 @@ test('a player signs in on the web, lands on the player dashboard, and can log o
 });
 
 test('wrong credentials, and pending players, are refused with a clear message', function () {
+    config(['pusoy.features.player_web_login' => true]);
     $a = paAccounts();
     $this->post('/login', ['username' => 'paplayer', 'password' => 'wrong-pass'])->assertSessionHasErrors(['username' => 'The provided credentials do not match our records.']);
     $this->post('/login', ['username' => 'nobody', 'password' => 'secret123'])->assertSessionHasErrors('username');
@@ -97,7 +122,8 @@ test('an app token of a non-player cannot be used (and is revoked); a player tok
     $this->withToken($token)->getJson('/api/v1/wallet')->assertOk();
 });
 
-test('a player web session works for player pages and its API, never for the Admin, agent or Loader panels', function () {
+test('with PLAYER_WEB_LOGIN on, a player web session works for player pages and its API, never for the Admin, agent or Loader panels', function () {
+    config(['pusoy.features.player_web_login' => true]);
     $a = paAccounts();
 
     $this->actingAs($a['player'])->get('/dashboard')->assertOk();
@@ -118,8 +144,8 @@ test('a player web session works for player pages and its API, never for the Adm
 
 test('existing features keep working on the right platform: maintenance and the player switch still apply', function () {
     paAccounts();
-    // Player sign-in switched off: the web sign-in refuses players too.
-    config(['pusoy.features.player_login' => false]);
+    // Player sign-in switched off: the web sign-in refuses players too (even with player web login on).
+    config(['pusoy.features.player_login' => false, 'pusoy.features.player_web_login' => true]);
     $this->post('/login', ['username' => 'paplayer', 'password' => 'secret123'])->assertSessionHasErrors(['username' => User::SIGN_IN_DISABLED_MESSAGE]);
     $this->assertGuest();
     config(['pusoy.features.player_login' => true]);

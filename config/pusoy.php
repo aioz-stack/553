@@ -25,6 +25,9 @@ return [
         // Platform lock: Players only in the Mobile Game (app token); Admins, staff and every agent
         // level only in the Web App (browser session). See App\Support\PlatformAccess.
         'platform_lock' => (bool) env('PLATFORM_LOGIN_LOCK', true),
+        // Players may also sign in to the Web App dashboard (browser session). Off for now: players
+        // use the Mobile Game only. The API / app-token sign-in is not affected.
+        'player_web_login' => (bool) env('PLAYER_WEB_LOGIN', false),
     ],
 
     // Player-created private rooms play for Chips, fee-free, and use this

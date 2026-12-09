@@ -12,11 +12,11 @@ use Laravel\Sanctum\PersonalAccessToken;
  * | Role                                          | Web App (session) | Mobile Game (app token) |
  * | Super Admin, Administrator, Loader (staff)    | allowed           | blocked                 |
  * | Incorporator, Master Agent                    | allowed           | blocked                 |
- * | Player                                        | allowed           | allowed                 |
+ * | Player                                        | blocked (*)       | allowed                 |
  *
- * Players sign in to the Web App too, and land on the player dashboard. They still never reach the
- * Admin, Incorporator / Master Agent or Loader panels: those pages and APIs are guarded by the
- * staff / agent / loader gates (and the services check again).
+ * (*) Player web sign-in is off for now. PLAYER_WEB_LOGIN=true lets players into the Web App again:
+ * they land on the player dashboard and still never reach the Admin, Incorporator / Master Agent or
+ * Loader panels (those pages and APIs are guarded by the staff / agent / loader gates).
  *
  * The platform is how the account is signed in, not anything the request claims: the Web App
  * uses the browser session (POST /login), the Mobile Game a Sanctum app token
@@ -39,10 +39,10 @@ final class PlatformAccess
         return (bool) config('pusoy.features.platform_lock', true);
     }
 
-    /** May this account use the Web App (browser session)? Every role, players included. */
+    /** May this account use the Web App (browser session)? Players only while PLAYER_WEB_LOGIN is on. */
     public static function allowsWeb(User $user): bool
     {
-        return true;
+        return ! self::enabled() || ! $user->isPlayer() || (bool) config('pusoy.features.player_web_login', false);
     }
 
     /** May this account use the Mobile Game (app token)? */

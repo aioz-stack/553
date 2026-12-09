@@ -39,7 +39,7 @@ class Login extends Controller
                 throw ValidationException::withMessages(['username' => $user->status->blockedMessage()]);
             }
 
-            // Web App: every role (players land on the player dashboard; panels stay role-gated).
+            // Web App: staff and agents; players only while PLAYER_WEB_LOGIN is on (they use the Mobile Game).
             if (! \App\Support\PlatformAccess::allowsWeb($user)) {
                 Auth::logout();
 

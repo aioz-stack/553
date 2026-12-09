@@ -82,7 +82,7 @@ test('a stale session (not used recently) is simply replaced, and that device is
 });
 
 test('web sign-in while the account is active in the app: refused with the message, and the app is signed out', function () {
-    config(['pusoy.features.platform_lock' => true]);
+    config(['pusoy.features.platform_lock' => true, 'pusoy.features.player_web_login' => true]);
     $player = psPlayer();
     $token = psLogin($this)->json('data.token');
     app('auth')->forgetGuards();

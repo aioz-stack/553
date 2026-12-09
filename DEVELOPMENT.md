@@ -2515,3 +2515,15 @@ On average the medium bot gives up about 0.05 bets of expected result per oppone
 - Checked live: reloading `/lobby/room/?id=…` stays in the lobby, and opening `/play/?table=…` returns to it. Seat, confirmation and ready state were unchanged on the server.
 
 **Limit:** several players refreshing at once is covered by the backend test, not by a live multi-client run.
+
+### 2026-12-09 — Player web login disabled (for now)
+
+- Players can no longer sign in to the Web App dashboard (`POST /login`): they get "Player accounts can only access
+  Pusoy553 through the official Mobile Game application." An existing player browser session is signed out on its next
+  request (`EnsurePlatformAccess`). Staff and agents are unchanged.
+- The Mobile Game API (`POST /api/v1/auth/login`, app tokens) is **not** affected: players still sign in there.
+- Switch: `PLAYER_WEB_LOGIN` (config `pusoy.features.player_web_login`, default **false**). Set it to `true`, then
+  `php artisan config:clear` (or `config:cache` on the server) to let players into the Web App again. It only applies
+  while `PLATFORM_LOGIN_LOCK` is on. Web registration tells players to sign in with the mobile app while it is off.
+- Tests: `tests/Feature/PlatformAccessTest.php` (players refused on the web, old sessions signed out, app login still
+  works; the earlier player-web tests now run with the switch on) and `PlayerSessionsTest`.
